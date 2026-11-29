@@ -1,0 +1,280 @@
+name: Build & Publish PaperMC Plugin JAR
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+    inputs:
+      paper_api_version:
+        description: 'Optional paper-api version override (leave blank to auto-detect latest 26.3)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Temurin Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+          cache: 'maven'
+
+      - name: Set up Node.js 22 (for Resource Pack generation)
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+
+      - name: Verify Java environment
+        shell: bash
+        run: |
+          java -version
+          echo "JAVA_HOME=${JAVA_HOME:-<unset>}"
+
+      - name: Resolve latest PaperMC 26.3 API version
+        id: paper_ver
+        shell: bash
+        run: |
+          if [ -n "${{ github.event.inputs.paper_api_version }}" ]; then
+            echo "version=${{ github.event.inputs.paper_api_version }}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          META_URL="https://repo.papermc.io/repository/maven-public/io/papermc/paper/paper-api/maven-metadata.xml"
+          META_XML=$(curl -fsSL "$META_URL" || true)
+          LATEST_26_3=$(echo "$META_XML" | grep -oE '<version>26\.3\.build\.[0-9]+-stable</version>' | sed -E 's#</?version>##g' | tail -n 1 || true)
+          if [ -z "$LATEST_26_3" ]; then
+            LATEST_26_3=$(echo "$META_XML" | grep -oE '<version>26\.3[^<]*-stable</version>' | sed -E 's#</?version>##g' | tail -n 1 || true)
+          fi
+          if [ -n "$LATEST_26_3" ]; then
+            echo "Resolved Paper 26.3 stable version: $LATEST_26_3"
+            echo "version=$LATEST_26_3" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "Falling back to pom.xml default Paper version"
+          echo "version=26.3.build.265-stable" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare Resource Packs & Embed Auto-Load Metadata into JAR
+        id: build_packs
+        shell: bash
+        run: |
+          PACK_DIR="${RUNNER_TEMP}/onepiece-packs"
+          rm -rf "$PACK_DIR"
+          mkdir -p "$PACK_DIR" src/main/resources/bundled-packs
+
+          JAVA_PACK_NAME="onepiece-java-26.3-pack.zip"
+          JAVA_PACK_PATH="${PACK_DIR}/${JAVA_PACK_NAME}"
+          PE_PACK_NAME="onepiece-pe-bedrock-pack.mcpack"
+          PE_PACK_PATH="${PACK_DIR}/${PE_PACK_NAME}"
+          GEYSER_MAP_PATH="${PACK_DIR}/onepiece_mappings.json"
+
+          if [ -f "packs/${JAVA_PACK_NAME}" ] && [ -f "src/main/resources/bundled-packs/${PE_PACK_NAME}" ] && [ -f "src/main/resources/bundled-packs/onepiece_mappings.json" ]; then
+            cp "packs/${JAVA_PACK_NAME}" "$JAVA_PACK_PATH"
+            cp "src/main/resources/bundled-packs/${PE_PACK_NAME}" "$PE_PACK_PATH"
+            cp "src/main/resources/bundled-packs/onepiece_mappings.json" "$GEYSER_MAP_PATH"
+          else
+            echo "Generating fresh Java 26.3 & Bedrock PE resource packs from TypeScript sources..."
+            npm install --no-audit --no-fund --legacy-peer-deps
+            npx tsx scripts/generate-packs.ts --out-dir "$PACK_DIR" --bundle-dir "src/main/resources/bundled-packs"
+          fi
+
+          JAVA_PACK_SHA1=$(sha1sum "$JAVA_PACK_PATH" | awk '{print $1}')
+          PE_PACK_SHA1=$(sha1sum "$PE_PACK_PATH" | awk '{print $1}')
+          GEYSER_MAP_SHA1=$(sha1sum "$GEYSER_MAP_PATH" | awk '{print $1}')
+
+          JAVA_FIXED_URL="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/${JAVA_PACK_NAME}"
+          cat > src/main/resources/bundled-packs/pack-meta.properties <<EOF
+          java.pack.url=${JAVA_FIXED_URL}
+          java.pack.sha1=${JAVA_PACK_SHA1}
+          bedrock.pack.sha1=${PE_PACK_SHA1}
+          geyser.mapping.sha1=${GEYSER_MAP_SHA1}
+          EOF
+
+          echo "Java Pack URL : ${JAVA_FIXED_URL}"
+          echo "Java Pack SHA1: ${JAVA_PACK_SHA1}"
+          echo "PE Pack SHA1  : ${PE_PACK_SHA1}"
+
+          echo "java_pack_path=$JAVA_PACK_PATH" >> "$GITHUB_OUTPUT"
+          echo "java_pack_name=$JAVA_PACK_NAME" >> "$GITHUB_OUTPUT"
+          echo "java_pack_sha1=$JAVA_PACK_SHA1" >> "$GITHUB_OUTPUT"
+          echo "pe_pack_path=$PE_PACK_PATH" >> "$GITHUB_OUTPUT"
+          echo "pe_pack_name=$PE_PACK_NAME" >> "$GITHUB_OUTPUT"
+          echo "geyser_map_path=$GEYSER_MAP_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Build plugin JAR with Maven
+        run: mvn clean package -B -Dpaper.api.version="${{ steps.paper_ver.outputs.version }}"
+
+      - name: Locate and verify compiled JAR
+        id: verify_jar
+        shell: bash
+        run: |
+          if [ ! -d "target" ]; then
+            echo "::error::Maven target/ directory not found."
+            exit 1
+          fi
+
+          mapfile -t VALID_JARS < <(find target -maxdepth 1 -type f -name '*.jar' \
+            ! -name '*-sources.jar' \
+            ! -name '*-javadoc.jar' \
+            ! -name '*-plain.jar' \
+            ! -name 'original-*.jar' | sort)
+
+          if [ "${#VALID_JARS[@]}" -eq 0 ]; then
+            echo "::error::No valid runnable .jar file found in target/."
+            exit 1
+          fi
+
+          if [ "${#VALID_JARS[@]}" -gt 1 ]; then
+            echo "::error::Multiple valid .jar files found in target/: ${VALID_JARS[*]}"
+            exit 1
+          fi
+
+          JAR_PATH="${VALID_JARS[0]}"
+          if [ ! -f "$JAR_PATH" ] || [ ! -s "$JAR_PATH" ] || [[ "$JAR_PATH" != *.jar ]]; then
+            echo "::error::Selected JAR '$JAR_PATH' is missing, empty, or invalid."
+            exit 1
+          fi
+
+          echo "Verified JAR: $JAR_PATH"
+          echo "jar_path=$JAR_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Paper plugin JAR artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: paper-plugin-jar
+          path: ${{ steps.verify_jar.outputs.jar_path }}
+          if-no-files-found: error
+
+      - name: Prepare JAR and Resource Pack release assets
+        id: prepare_asset
+        shell: bash
+        run: |
+          SRC_JAR="${{ steps.verify_jar.outputs.jar_path }}"
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          SAFE_REPO=$(echo "$REPO_NAME" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9._-]+/-/g; s/^-+//; s/-+$//')
+          if [ -z "$SAFE_REPO" ]; then
+            SAFE_REPO="paper-plugin"
+          fi
+
+          TMP_DIR=$(mktemp -d)
+          ASSET_NAME="${SAFE_REPO}-build-${GITHUB_RUN_NUMBER}.jar"
+          ASSET_PATH="${TMP_DIR}/${ASSET_NAME}"
+          cp "$SRC_JAR" "$ASSET_PATH"
+
+          JAVA_PACK_PATH="${{ steps.build_packs.outputs.java_pack_path }}"
+          JAVA_PACK_NAME="${{ steps.build_packs.outputs.java_pack_name }}"
+          PE_PACK_PATH="${{ steps.build_packs.outputs.pe_pack_path }}"
+          PE_PACK_NAME="${{ steps.build_packs.outputs.pe_pack_name }}"
+          GEYSER_MAP_PATH="${{ steps.build_packs.outputs.geyser_map_path }}"
+
+          for f in "$ASSET_PATH" "$JAVA_PACK_PATH" "$PE_PACK_PATH" "$GEYSER_MAP_PATH"; do
+            if [ ! -f "$f" ] || [ ! -s "$f" ]; then
+              echo "::error::Failed to prepare release asset '$f'."
+              exit 1
+            fi
+          done
+
+          echo "asset_path=$ASSET_PATH" >> "$GITHUB_OUTPUT"
+          echo "asset_name=$ASSET_NAME" >> "$GITHUB_OUTPUT"
+          echo "java_pack_path=$JAVA_PACK_PATH" >> "$GITHUB_OUTPUT"
+          echo "java_pack_name=$JAVA_PACK_NAME" >> "$GITHUB_OUTPUT"
+          echo "pe_pack_path=$PE_PACK_PATH" >> "$GITHUB_OUTPUT"
+          echo "pe_pack_name=$PE_PACK_NAME" >> "$GITHUB_OUTPUT"
+          echo "geyser_map_path=$GEYSER_MAP_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Resource Packs artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: onepiece-resource-packs
+          path: |
+            ${{ steps.prepare_asset.outputs.java_pack_path }}
+            ${{ steps.prepare_asset.outputs.pe_pack_path }}
+            ${{ steps.prepare_asset.outputs.geyser_map_path }}
+          if-no-files-found: error
+
+      - name: Publish JAR and Resource Packs to GitHub Releases
+        id: publish_release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          TAG="build-${{ github.run_number }}-${{ github.run_attempt }}"
+          TITLE="Plugin & Resource Packs Build #${{ github.run_number }}"
+          ASSET_PATH="${{ steps.prepare_asset.outputs.asset_path }}"
+          ASSET_NAME="${{ steps.prepare_asset.outputs.asset_name }}"
+          JAVA_PACK_PATH="${{ steps.prepare_asset.outputs.java_pack_path }}"
+          JAVA_PACK_NAME="${{ steps.prepare_asset.outputs.java_pack_name }}"
+          JAVA_PACK_SHA1="${{ steps.build_packs.outputs.java_pack_sha1 }}"
+          PE_PACK_PATH="${{ steps.prepare_asset.outputs.pe_pack_path }}"
+          PE_PACK_NAME="${{ steps.prepare_asset.outputs.pe_pack_name }}"
+          GEYSER_MAP_PATH="${{ steps.prepare_asset.outputs.geyser_map_path }}"
+
+          NOTES=$(cat <<EOF
+          Automatically built PaperMC 26.3 plugin JAR + Auto-Load Java & Bedrock PE 16×16 Resource Packs (216 Pixel Art items).
+
+          ### Cài đặt nhanh (Tự động nạp cho cả PC & PE)
+          - **Chỉ cần thả duy nhất file \`${ASSET_NAME}\` vào thư mục \`plugins/\`!**
+          - **PC (Java):** Plugin tự đẩy gói \`${JAVA_PACK_NAME}\` (SHA-1: \`${JAVA_PACK_SHA1}\`) ngay khi người chơi vào server.
+          - **PE (Bedrock / Geyser):** Plugin tự động giải nén \`${PE_PACK_NAME}\` và \`onepiece_mappings.json\` vào thư mục Geyser khi server khởi động (bật \`enable-custom-content: true\` trong Geyser rồi restart 1 lần).
+
+          ### Tệp đính kèm (tên cố định cho auto-load)
+          - **Plugin JAR:** \`${ASSET_NAME}\`
+          - **Java Edition Pack (PC 26.3):** \`${JAVA_PACK_NAME}\`
+          - **Bedrock / PE Pack (Geyser):** \`${PE_PACK_NAME}\`
+          - **Geyser v2 Mapping:** \`onepiece_mappings.json\`
+          EOF
+          )
+
+          gh release create "$TAG" "$ASSET_PATH" "$JAVA_PACK_PATH" "$PE_PACK_PATH" "$GEYSER_MAP_PATH" \
+            --target "${{ github.sha }}" \
+            --title "$TITLE" \
+            --notes "$NOTES" \
+            --latest
+
+          echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Write build and release summary
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if [ "${{ steps.verify_jar.outcome }}" != "success" ]; then
+            {
+              echo "### PaperMC Plugin Build Failed"
+              echo "The Maven build or JAR verification failed before artifact upload."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if [ "${{ steps.publish_release.outcome }}" = "success" ]; then
+            TAG="${{ steps.publish_release.outputs.release_tag }}"
+            ASSET_NAME="${{ steps.prepare_asset.outputs.asset_name }}"
+            JAVA_PACK_NAME="${{ steps.prepare_asset.outputs.java_pack_name }}"
+            PE_PACK_NAME="${{ steps.prepare_asset.outputs.pe_pack_name }}"
+            RELEASE_URL=$(gh release view "$TAG" --json url --jq '.url')
+            {
+              echo "### PaperMC Plugin & Auto-Load Resource Packs Release Succeeded"
+              echo "- **Release URL:** ${RELEASE_URL}"
+              echo "- **Plugin JAR:** \`${ASSET_NAME}\`"
+              echo "- **Java Pack (.zip):** \`${JAVA_PACK_NAME}\` (SHA-1 embedded)"
+              echo "- **PE Bedrock Pack (.mcpack):** \`${PE_PACK_NAME}\` (bundled in JAR for Geyser auto-sync)"
+              echo "- **Geyser Mapping:** \`onepiece_mappings.json\` (bundled in JAR)"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Release publishing failed. All files remain available in the Actions Artifacts section."
+            {
+              echo "### PaperMC Plugin Build Succeeded (Release Failed)"
+              echo "> **Warning:** Automatic GitHub Release publishing failed, but the JAR and Resource Pack artifacts succeeded."
+              echo "- **Download Backup Artifacts:** \`paper-plugin-jar\` and \`onepiece-resource-packs\` in the Actions Artifacts section."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
