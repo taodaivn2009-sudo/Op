@@ -82,3 +82,68 @@ test('GitHub Actions workflows use Node 24 compatible action versions (no @v4 ch
   assert.equal(generatedWorkflow.content.includes('actions/checkout@v6'), true);
   assert.equal(generatedWorkflow.content.includes('actions/upload-artifact@v6'), true);
 });
+
+test('3D transformations (BlockDisplay, TextDisplay, synced glow) and Gear 5 Nika stay 100% in sync between disk and generated project', () => {
+  const generatedFiles = buildFullProject(buildDefaultPluginConfig());
+  const byPath = new Map(generatedFiles.map((f) => [f.path, f.content]));
+
+  const syncedPaths = [
+    'src/main/java/com/onepiece/fruits/manager/ScoreboardManager.java',
+    'src/main/java/com/onepiece/fruits/manager/VisualAuraManager.java',
+    'src/main/java/com/onepiece/fruits/fruit/SkillEffects.java',
+    'src/main/java/com/onepiece/fruits/fruit/ParameciaFruits.java',
+    'src/main/java/com/onepiece/fruits/manager/FruitManager.java',
+    'src/main/java/com/onepiece/fruits/listener/PlayerLifecycleListener.java',
+    'src/main/java/com/onepiece/fruits/listener/CombatListener.java',
+    'src/main/java/com/onepiece/fruits/task/PassiveTickTask.java',
+    'src/main/java/com/onepiece/fruits/command/FruitCommand.java',
+  ];
+
+  for (const relPath of syncedPaths) {
+    const diskContent = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8');
+    const genContent = byPath.get(relPath);
+    assert.ok(genContent, `Expected generated file ${relPath}`);
+    assert.equal(genContent, diskContent, `Generated ${relPath} must match on-disk source byte-for-byte`);
+  }
+
+  const visual = byPath.get('src/main/java/com/onepiece/fruits/manager/VisualAuraManager.java')!;
+  for (const token of [
+    'BlockDisplay',
+    'TextDisplay',
+    'Display.Brightness',
+    'syncPlayerGlowColor',
+    'player.setGlowing(true)',
+    'forceRefresh',
+    'announceTransformation',
+    'cleanupPlayer',
+    'gomu_gear5',
+    'zoan_tori_phoenix',
+    'zoan_uo_seiryu',
+    'zoan_hito_daibutsu',
+    'race_sulong',
+  ]) {
+    assert.equal(visual.includes(token), true, `VisualAuraManager.java missing ${token}`);
+  }
+
+  const scoreboard = byPath.get('src/main/java/com/onepiece/fruits/manager/ScoreboardManager.java')!;
+  assert.equal(scoreboard.includes('syncPlayerGlowColor'), true);
+  assert.equal(scoreboard.includes('clearPlayerGlow'), true);
+
+  const paramecia = byPath.get('src/main/java/com/onepiece/fruits/fruit/ParameciaFruits.java')!;
+  for (const token of ['gomu_gear5', '45_000L', 'KAMINARI', 'GIGANT', 'BAJRANG GUN', 'forceRefresh']) {
+    assert.equal(paramecia.includes(token), true, `ParameciaFruits.java missing ${token}`);
+  }
+
+  const passive = byPath.get('src/main/java/com/onepiece/fruits/task/PassiveTickTask.java')!;
+  assert.equal(passive.includes('BLOCK_NOTE_BLOCK_BASEDRUM'), true);
+  assert.equal(passive.includes('forceRefresh'), true);
+
+  const combat = byPath.get('src/main/java/com/onepiece/fruits/listener/CombatListener.java')!;
+  assert.equal(combat.includes('TOON FORCE'), true);
+  assert.equal(combat.includes('ENTITY_SLIME_SQUISH'), true);
+
+  const cmd = byPath.get('src/main/java/com/onepiece/fruits/command/FruitCommand.java')!;
+  assert.equal(cmd.includes('case "gear" -> handleGear'), true);
+  assert.equal(cmd.includes('GEAR 5: THẦN MẶT TRỜI NIKA'), true);
+});
+

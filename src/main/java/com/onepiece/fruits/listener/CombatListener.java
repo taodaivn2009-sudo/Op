@@ -267,7 +267,15 @@ public final class CombatListener implements Listener {
                 if (gear == 4 && !defenderProfile.isGomuSnakeman()) {
                     event.setDamage(event.getDamage() * 0.80); // Boundman đàn hồi giảm 20%
                 } else if (gear == 5) {
-                    event.setDamage(event.getDamage() * 0.78); // Nika cơ thể hoạt hình đàn hồi giảm 22%
+                    event.setDamage(event.getDamage() * 0.72); // Nika cơ thể hoạt hình đàn hồi giảm 28%
+                    if (event.getDamager() instanceof LivingEntity meleeAtk && !meleeAtk.equals(defender) && Math.random() < 0.35) {
+                        Vector bounce = meleeAtk.getLocation().toVector().subtract(defender.getLocation().toVector());
+                        if (bounce.lengthSquared() < 0.01) bounce = defender.getLocation().getDirection();
+                        meleeAtk.setVelocity(bounce.normalize().multiply(1.35).setY(0.52));
+                        defender.getWorld().spawnParticle(Particle.CLOUD, defender.getLocation().add(0, 1.0, 0), 14, 0.45, 0.45, 0.45, 0.05, null, true);
+                        defender.getWorld().playSound(defender.getLocation(), Sound.ENTITY_SLIME_SQUISH, 0.9f, 1.45f);
+                        defender.sendActionBar(Component.text("☀ GEAR 5 TOON FORCE: Bật nảy cao su phản đòn! ☀", NamedTextColor.WHITE));
+                    }
                 }
             }
             if ("bari_bari".equalsIgnoreCase(defFruitId)) {

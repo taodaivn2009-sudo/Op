@@ -229,6 +229,9 @@ public final class FruitManager {
             profile.setFruitMasteryXp(0.0);
         }
         applyPhysicalStats(target, profile);
+        if (plugin.getVisualAuraManager() != null) {
+            plugin.getVisualAuraManager().forceRefresh(target, profile);
+        }
         storage.saveProfileAsync(profile);
         syncPlayerPluginItems(target, profile);
         announceFruitReceived(target, fruit, isFirstJoin);
@@ -306,6 +309,9 @@ public final class FruitManager {
         }
         boolean hadFruit = !NO_FRUIT_ID.equalsIgnoreCase(profile.getFruitId()) && getFruit(profile.getFruitId()) != null;
         profile.resetFruitProgressionOnly();
+        if (plugin.getVisualAuraManager() != null) {
+            plugin.getVisualAuraManager().forceRefresh(target, profile);
+        }
         storage.saveProfileAsync(profile);
         syncPlayerPluginItems(target, profile);
 

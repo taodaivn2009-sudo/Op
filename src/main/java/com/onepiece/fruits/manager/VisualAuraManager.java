@@ -6,17 +6,37 @@ import com.onepiece.fruits.model.FruitType;
 import com.onepiece.fruits.model.PlayerProfile;
 import com.onepiece.fruits.race.RaceProgress;
 import com.onepiece.fruits.race.RaceType;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.Particle;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.entity.BlockDisplay;
+import org.bukkit.entity.Display;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.TextDisplay;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
+import org.bukkit.util.Transformation;
 import org.bukkit.util.Vector;
+import org.joml.AxisAngle4f;
+import org.joml.Vector3f;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public final class VisualAuraManager {
 
@@ -24,6 +44,9 @@ public final class VisualAuraManager {
     private final FruitManager fruitManager;
     private BukkitTask auraTask;
     private int frame = 0;
+
+    private final Map<UUID, TransformRig> activeRigs = new ConcurrentHashMap<>();
+    private final Set<UUID> pluginGlowing = ConcurrentHashMap.newKeySet();
 
     public VisualAuraManager(OnePiecePlugin plugin, FruitManager fruitManager) {
         this.plugin = plugin;
@@ -35,19 +58,31 @@ public final class VisualAuraManager {
         if (!plugin.getConfig().getBoolean("races.visual-aura-enabled", true)) {
             return;
         }
-        // Chạy mỗi 4 tick (5 khung hình/giây) với force=true để hiển thị mượt trên cả PC & PE/Bedrock
+        // Chạy mỗi 2 tick (10 khung hình/giây) để mô hình biến hình 3D BlockDisplay & TextDisplay bám mượt theo cơ thể trên cả PC & PE
         this.auraTask = new BukkitRunnable() {
             @Override
             public void run() {
                 frame++;
+                Set<UUID> onlineIds = ConcurrentHashMap.newKeySet();
                 for (Player player : Bukkit.getOnlinePlayers()) {
-                    if (player.isDead() || !player.isValid()) continue;
+                    onlineIds.add(player.getUniqueId());
+                    if (player.isDead() || !player.isValid()) {
+                        cleanupPlayer(player);
+                        continue;
+                    }
                     PlayerProfile profile = fruitManager.getCachedProfile(player.getUniqueId());
                     if (profile == null) continue;
                     renderAllVisuals(player, profile);
                 }
+                for (UUID staleId : new ArrayList<>(activeRigs.keySet())) {
+                    if (!onlineIds.contains(staleId)) {
+                        TransformRig rig = activeRigs.remove(staleId);
+                        if (rig != null) rig.removeAll();
+                        pluginGlowing.remove(staleId);
+                    }
+                }
             }
-        }.runTaskTimer(plugin, 10L, 4L);
+        }.runTaskTimer(plugin, 10L, 2L);
     }
 
     public void stop() {
@@ -55,11 +90,83 @@ public final class VisualAuraManager {
             auraTask.cancel();
             auraTask = null;
         }
+        for (TransformRig rig : activeRigs.values()) {
+            rig.removeAll();
+        }
+        activeRigs.clear();
+        for (UUID id : new ArrayList<>(pluginGlowing)) {
+            Player p = Bukkit.getPlayer(id);
+            if (p != null && p.isOnline()) {
+                p.setGlowing(false);
+                if (plugin.getScoreboardManager() != null) {
+                    plugin.getScoreboardManager().clearPlayerGlow(p.getName());
+                }
+            }
+        }
+        pluginGlowing.clear();
+    }
+
+    /**
+     * Dọn sạch toàn bộ thực thể 3D BlockDisplay/TextDisplay và viền phát sáng của người chơi khi thoát, chết hoặc tắt dạng.
+     */
+    public void cleanupPlayer(Player player) {
+        if (player == null) return;
+        UUID id = player.getUniqueId();
+        TransformRig rig = activeRigs.remove(id);
+        if (rig != null) {
+            rig.removeAll();
+        }
+        if (pluginGlowing.remove(id)) {
+            player.setGlowing(false);
+            if (plugin.getScoreboardManager() != null) {
+                plugin.getScoreboardManager().clearPlayerGlow(player.getName());
+            }
+        }
+    }
+
+    /**
+     * Cập nhật tức thời kích thước, mô hình biến hình 3D, bảng tên dạng trên đầu và viền phát sáng ngay khi bấm chiêu!
+     */
+    public void forceRefresh(Player player, PlayerProfile profile) {
+        if (player == null || !player.isOnline() || player.isDead() || profile == null) return;
+        updatePlayerScale(player, profile);
+        DevilFruit fruit = fruitManager.getFruit(profile.getFruitId());
+        Location base = player.getLocation();
+        double yawRad = Math.toRadians(base.getYaw());
+        Vector forward = new Vector(-Math.sin(yawRad), 0, Math.cos(yawRad)).normalize();
+        Vector right = new Vector(-Math.cos(yawRad), 0, -Math.sin(yawRad)).normalize();
+        syncTransformationPresentation(player, profile, fruit, base, forward, right);
+    }
+
+    /**
+     * Hiển thị Title biến hình cho bản thân + thông báo trực quan cho mọi người chơi lân cận trong 28 block.
+     */
+    public void announceTransformation(Player player, String formTitle, String subtitle, NamedTextColor color) {
+        if (player == null || !player.isOnline()) return;
+        NamedTextColor safeColor = color != null ? color : NamedTextColor.GOLD;
+        Title title = Title.title(
+                Component.text(formTitle, safeColor, TextDecoration.BOLD),
+                Component.text(subtitle, NamedTextColor.YELLOW),
+                Title.Times.times(Duration.ofMillis(150), Duration.ofMillis(1400), Duration.ofMillis(350))
+        );
+        player.showTitle(title);
+
+        Component nearbyMsg = plugin.prefix()
+                .append(Component.text(player.getName(), NamedTextColor.WHITE, TextDecoration.BOLD))
+                .append(Component.text(" vừa biến hình thành ", NamedTextColor.GRAY))
+                .append(Component.text(formTitle, safeColor, TextDecoration.BOLD))
+                .append(Component.text("!", safeColor));
+        for (Entity entity : player.getWorld().getNearbyEntities(player.getLocation(), 28.0, 20.0, 28.0)) {
+            if (entity instanceof Player other && !other.equals(player)) {
+                other.sendMessage(nearbyMsg);
+                other.sendActionBar(Component.text("⚡ " + player.getName() + " → " + formTitle, safeColor, TextDecoration.BOLD));
+            }
+        }
     }
 
     /**
      * Đồng bộ kích thước cơ thể thật (Attribute.SCALE — Paper 1.21+/26.3, hiển thị tốt cả PC & PE/Geyser)
-     * kết hợp giữa Chủng Tộc (Giant 1.35x / Titan 1.60x, Buccaneer 1.18x, Oni 1.12x) và Biến Hình Zoan (lên tới 1.75x Đại Phật!).
+     * kết hợp giữa Chủng Tộc (Giant 1.35x / Titan 1.65x, Buccaneer 1.18x, Oni 1.12x) và Biến Hình Zoan/Gomu Gear (lên tới 1.80x!).
      */
     public void updatePlayerScale(Player player, PlayerProfile profile) {
         if (player == null || profile == null) return;
@@ -71,7 +178,11 @@ public final class VisualAuraManager {
         if (race != null) {
             targetScale = race.getBaseScale();
             if (race == RaceType.GIANT && profile.isTitanFormActive()) {
-                targetScale = 1.60;
+                targetScale = 1.65;
+            } else if (race == RaceType.ONI && profile.isAwakenedDemonActive()) {
+                targetScale = Math.max(targetScale, 1.32);
+            } else if (race == RaceType.MINK && profile.isSulongActive()) {
+                targetScale = Math.max(targetScale, 1.18);
             }
         }
 
@@ -84,9 +195,10 @@ public final class VisualAuraManager {
             if ("gomu_gomu".equalsIgnoreCase(profile.getFruitId())) {
                 int gear = profile.getActiveGomuGear();
                 double gearScale = switch (gear) {
-                    case 3 -> 1.28;
-                    case 4 -> profile.isGomuSnakeman() ? 1.22 : 1.38;
-                    case 5 -> 1.24;
+                    case 2 -> 1.08;
+                    case 3 -> 1.34;
+                    case 4 -> profile.isGomuSnakeman() ? 1.28 : 1.45;
+                    case 5 -> 1.32;
                     default -> 1.0;
                 };
                 targetScale = Math.max(targetScale, gearScale);
@@ -94,13 +206,14 @@ public final class VisualAuraManager {
             String form = profile.getActiveFruitForm();
             if (!form.isEmpty()) {
                 double formScale = switch (form) {
-                    case "goro_amaru" -> 1.45;
-                    case "doku_demon" -> 1.42;
-                    case "yuki_monster" -> 1.32;
-                    case "gasu_shinokuni" -> 1.25;
-                    case "neko_awakened" -> 1.30;
-                    case "giraffe_awakened" -> 1.42;
-                    case "seiryu_flame_dragon" -> 1.72;
+                    case "goro_amaru" -> 1.50;
+                    case "doku_demon" -> 1.48;
+                    case "yuki_monster" -> 1.38;
+                    case "gasu_shinokuni" -> 1.32;
+                    case "pika_lightform" -> 1.15;
+                    case "neko_awakened" -> 1.35;
+                    case "giraffe_awakened" -> 1.48;
+                    case "seiryu_flame_dragon" -> 1.78;
                     default -> 1.0;
                 };
                 targetScale = Math.max(targetScale, formScale);
@@ -116,23 +229,22 @@ public final class VisualAuraManager {
     private double getZoanScale(String fruitId) {
         if (fruitId == null) return 1.0;
         return switch (fruitId.toLowerCase()) {
-            case "neko_leopard" -> 1.18;
-            case "tori_falcon" -> 1.08;
-            case "inu_wolf" -> 1.18;
-            case "ushi_giraffe" -> 1.32;
-            case "ryu_pteranodon" -> 1.28;
-            case "zou_mammoth" -> 1.52;
-            case "tori_phoenix" -> 1.16;
-            case "uo_seiryu" -> 1.48;
-            case "hito_daibutsu" -> 1.75;
-            case "inu_okuchi" -> 1.28;
-            default -> 1.12;
+            case "neko_leopard" -> 1.24;
+            case "tori_falcon" -> 1.14;
+            case "inu_wolf" -> 1.24;
+            case "ushi_giraffe" -> 1.38;
+            case "ryu_pteranodon" -> 1.34;
+            case "zou_mammoth" -> 1.58;
+            case "tori_phoenix" -> 1.22;
+            case "uo_seiryu" -> 1.55;
+            case "hito_daibutsu" -> 1.80;
+            case "inu_okuchi" -> 1.34;
+            default -> 1.18;
         };
     }
 
     private void renderAllVisuals(Player player, PlayerProfile profile) {
-        // Cập nhật scale mỗi 3 khung (0.6s) phòng trường hợp hết thời gian Titan/Zoan
-        if (frame % 3 == 0) {
+        if (frame % 4 == 0) {
             updatePlayerScale(player, profile);
         }
 
@@ -141,6 +253,16 @@ public final class VisualAuraManager {
         double yawRad = Math.toRadians(base.getYaw());
         Vector forward = new Vector(-Math.sin(yawRad), 0, Math.cos(yawRad)).normalize();
         Vector right = new Vector(-Math.cos(yawRad), 0, -Math.sin(yawRad)).normalize();
+
+        DevilFruit fruit = fruitManager.getFruit(profile.getFruitId());
+
+        // 0. LỚP HIỂN THỊ BIẾN HÌNH 3D THẬT (BlockDisplay + TextDisplay trên đầu + Viền phát sáng đồng bộ màu) — Chạy 10 FPS!
+        syncTransformationPresentation(player, profile, fruit, base, forward, right);
+
+        // Các hiệu ứng hạt bổ trợ chạy ở 5 FPS (mỗi 4 tick) để nhẹ server & mượt cho cả Java PC + Bedrock PE
+        if (frame % 2 != 0) {
+            return;
+        }
 
         // 1. HIỂN THỊ HAKI (Vũ Trang / Quan Sát / Bá Vương)
         if (profile.isArmamentActive()) {
@@ -154,11 +276,10 @@ public final class VisualAuraManager {
         }
 
         // 2. HIỂN THỊ TRÁI BIẾN HÌNH ZOAN, GOMU GEARS 2-5, HÌNH THÁI ĐẶC BIỆT & HÀO QUANG LOGIA
-        DevilFruit fruit = fruitManager.getFruit(profile.getFruitId());
         if (fruit != null && !profile.isSubmergedInDeepWater() && !profile.isFruitNullified()) {
             if (profile.isZoanHybridActive() && fruit.getType().isZoan()) {
                 renderZoanTransformation(world, base, forward, right, fruit.getId());
-            } else if (fruit.getType() == FruitType.LOGIA && frame % 2 == 0) {
+            } else if (fruit.getType() == FruitType.LOGIA && frame % 4 == 0) {
                 renderLogiaBodyShimmer(world, base, fruit);
             }
             renderFruitFormVisuals(world, base, forward, right, profile, fruit);
@@ -177,13 +298,501 @@ public final class VisualAuraManager {
     }
 
     // =========================================================================
+    // 0. HỆ THỐNG BIẾN HÌNH 3D THẬT (BLOCK DISPLAY + TEXT DISPLAY + GLOWING)
+    //    HIỂN THỊ RÕ RÀNG CHO CẢ BẢN THÂN (F5) VÀ MỌI NGƯỜI CHƠI KHÁC (PC & PE)
+    // =========================================================================
+    private void syncTransformationPresentation(Player player, PlayerProfile profile, DevilFruit fruit,
+                                                Location base, Vector forward, Vector right) {
+        String formKey = resolveActiveFormKey(profile, fruit);
+        UUID id = player.getUniqueId();
+
+        if (formKey.isEmpty()) {
+            TransformRig existing = activeRigs.remove(id);
+            if (existing != null) {
+                existing.removeAll();
+            }
+            if (pluginGlowing.remove(id)) {
+                player.setGlowing(false);
+                if (plugin.getScoreboardManager() != null) {
+                    plugin.getScoreboardManager().clearPlayerGlow(player.getName());
+                }
+            }
+            return;
+        }
+
+        FormVisualDef def = getFormVisualDef(formKey);
+        if (def == null) {
+            return;
+        }
+
+        // Bật viền phát sáng toàn thân đúng màu dạng biến hình & đồng bộ lên tất cả Scoreboard!
+        pluginGlowing.add(id);
+        if (!player.isGlowing()) {
+            player.setGlowing(true);
+        }
+        if (plugin.getScoreboardManager() != null) {
+            plugin.getScoreboardManager().syncPlayerGlowColor(player, def.glowColor);
+        }
+
+        double scale = 1.0;
+        AttributeInstance scaleAttr = player.getAttribute(Attribute.SCALE);
+        if (scaleAttr != null) {
+            scale = Math.max(0.85, Math.min(1.85, scaleAttr.getValue()));
+        }
+
+        TransformRig rig = activeRigs.get(id);
+        World world = player.getWorld();
+        if (rig == null || !formKey.equals(rig.formKey) || !rig.isValidInWorld(world)) {
+            if (rig != null) {
+                rig.removeAll();
+            }
+            rig = spawnTransformRig(world, base, formKey, def);
+            activeRigs.put(id, rig);
+        }
+
+        updateTransformRigPositions(rig, def, base, forward, right, scale);
+    }
+
+    private String resolveActiveFormKey(PlayerProfile profile, DevilFruit fruit) {
+        if (fruit != null && !profile.isSubmergedInDeepWater() && !profile.isFruitNullified()) {
+            if ("gomu_gomu".equalsIgnoreCase(fruit.getId())) {
+                int gear = profile.getActiveGomuGear();
+                if (gear == 5) return "gomu_gear5";
+                if (gear == 4) return profile.isGomuSnakeman() ? "gomu_gear4_snake" : "gomu_gear4_bound";
+                if (gear == 3) return "gomu_gear3";
+                if (gear == 2) return "gomu_gear2";
+            }
+            String specialForm = profile.getActiveFruitForm();
+            if (specialForm != null && !specialForm.isEmpty()) {
+                return specialForm.toLowerCase();
+            }
+            if (profile.isZoanHybridActive() && fruit.getType().isZoan()) {
+                return "zoan_" + fruit.getId().toLowerCase();
+            }
+        }
+        if (profile.isSulongActive()) return "race_sulong";
+        if (profile.isFlameAwakeningActive()) return "race_flame_awakening";
+        if (profile.isTitanFormActive()) return "race_titan";
+        if (profile.isAwakenedDemonActive()) return "race_oni_demon";
+        return "";
+    }
+
+    private TransformRig spawnTransformRig(World world, Location base, String formKey, FormVisualDef def) {
+        List<BlockDisplay> displays = new ArrayList<>(def.parts.size());
+        for (PartSpec part : def.parts) {
+            BlockDisplay bd = world.spawn(base, BlockDisplay.class, entity -> {
+                entity.setBlock(part.material.createBlockData());
+                entity.setPersistent(false);
+                entity.setInvulnerable(true);
+                entity.setGravity(false);
+                entity.setBillboard(Display.Billboard.FIXED);
+                entity.setBrightness(new Display.Brightness(15, 15));
+                entity.setTeleportDuration(2);
+                entity.setViewRange(2.5f);
+                entity.setTransformation(buildCenteredTransform(part.sx, part.sy, part.sz, part.tiltZ));
+            });
+            displays.add(bd);
+        }
+
+        TextDisplay banner = world.spawn(base.clone().add(0, 2.5, 0), TextDisplay.class, entity -> {
+            entity.text(Component.text(def.bannerText, def.glowColor, TextDecoration.BOLD));
+            entity.setPersistent(false);
+            entity.setInvulnerable(true);
+            entity.setGravity(false);
+            entity.setBillboard(Display.Billboard.CENTER);
+            entity.setBrightness(new Display.Brightness(15, 15));
+            entity.setTeleportDuration(2);
+            entity.setViewRange(2.5f);
+            entity.setShadowed(true);
+            entity.setSeeThrough(false);
+            entity.setBackgroundColor(Color.fromARGB(170, 14, 12, 24));
+            entity.setTransformation(new Transformation(
+                    new Vector3f(0f, 0f, 0f),
+                    new AxisAngle4f(),
+                    new Vector3f(1.22f, 1.22f, 1.22f),
+                    new AxisAngle4f()
+            ));
+        });
+
+        return new TransformRig(formKey, displays, banner);
+    }
+
+    private void updateTransformRigPositions(TransformRig rig, FormVisualDef def,
+                                             Location base, Vector forward, Vector right, double scale) {
+        float bodyYaw = base.getYaw();
+        double flapSin = Math.sin(frame * 0.38);
+        double bobSin = Math.sin(frame * 0.25) * 0.08;
+        double orbitAngle = frame * 0.22;
+
+        for (int i = 0; i < rig.parts.size() && i < def.parts.size(); i++) {
+            BlockDisplay bd = rig.parts.get(i);
+            if (!bd.isValid()) continue;
+            PartSpec p = def.parts.get(i);
+
+            double rx = p.right;
+            double ry = p.up;
+            double rz = p.forward;
+
+            switch (p.anim) {
+                case WING_LEFT -> {
+                    double factor = Math.min(1.8, Math.abs(p.right));
+                    ry += flapSin * 0.26 * factor;
+                    rz -= Math.abs(flapSin) * 0.14 * factor;
+                }
+                case WING_RIGHT -> {
+                    double factor = Math.min(1.8, Math.abs(p.right));
+                    ry += flapSin * 0.26 * factor;
+                    rz -= Math.abs(flapSin) * 0.14 * factor;
+                }
+                case FLOAT_BOB -> ry += Math.sin(frame * 0.28 + i * 0.65) * 0.09;
+                case TAIL_SWAY -> rx += Math.sin(frame * 0.34 + i * 0.7) * 0.18 * (i + 1) * 0.35;
+                case ORBIT -> {
+                    double radius = Math.max(0.75, Math.abs(p.right));
+                    double ang = orbitAngle + p.phase;
+                    rx = Math.cos(ang) * radius;
+                    rz = Math.sin(ang) * radius;
+                    ry += Math.sin(ang * 1.5) * 0.12;
+                }
+                case HALO_RING -> {
+                    double radius = Math.max(0.85, Math.abs(p.right));
+                    double ang = (frame * 0.12) + p.phase;
+                    rx = Math.cos(ang) * radius;
+                    ry = p.up + Math.sin(ang) * radius;
+                }
+                case STATIC -> ry += bobSin * 0.35;
+            }
+
+            Location target = base.clone()
+                    .add(right.clone().multiply(rx * scale))
+                    .add(forward.clone().multiply(rz * scale))
+                    .add(0, ry * scale, 0);
+            target.setYaw(bodyYaw);
+            target.setPitch(0f);
+            bd.teleport(target);
+        }
+
+        if (rig.banner != null && rig.banner.isValid()) {
+            Location tagLoc = base.clone().add(0, (2.48 * scale) + bobSin * 0.4, 0);
+            tagLoc.setYaw(bodyYaw);
+            tagLoc.setPitch(0f);
+            rig.banner.teleport(tagLoc);
+        }
+    }
+
+    private Transformation buildCenteredTransform(float sx, float sy, float sz, float tiltZRad) {
+        return new Transformation(
+                new Vector3f(-sx / 2.0f, -sy / 2.0f, -sz / 2.0f),
+                new AxisAngle4f(tiltZRad, 0f, 0f, 1f),
+                new Vector3f(sx, sy, sz),
+                new AxisAngle4f()
+        );
+    }
+
+    private FormVisualDef getFormVisualDef(String formKey) {
+        return switch (formKey) {
+            // ======================== GOMU GOMU GEARS 2 -> 5 (SUN GOD NIKA) ========================
+            case "gomu_gear5" -> new FormVisualDef("☀ GEAR 5: THẦN MẶT TRỜI NIKA ☀", NamedTextColor.WHITE, List.of(
+                    // Tóc xoăn trắng bồng bềnh phát sáng trên đỉnh đầu (cao hơn tầm mắt -> không che góc nhìn thứ nhất)
+                    part(Material.WHITE_WOOL, 0.0, 2.06, -0.04, 0.56f, 0.28f, 0.56f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.SNOW_BLOCK, -0.24, 2.16, -0.06, 0.32f, 0.24f, 0.32f, 0.25f, AnimMode.FLOAT_BOB),
+                    part(Material.SNOW_BLOCK, 0.24, 2.16, -0.06, 0.32f, 0.24f, 0.32f, -0.25f, AnimMode.FLOAT_BOB),
+                    part(Material.WHITE_CONCRETE, 0.0, 2.26, -0.10, 0.34f, 0.24f, 0.34f, 0f, AnimMode.FLOAT_BOB),
+                    // Dải lụa mây trắng Hagoromo uốn vòng cực nổi bật sau vai
+                    part(Material.WHITE_CONCRETE, -1.05, 1.42, -0.24, 0.30f, 0.28f, 0.30f, 0.2f, AnimMode.FLOAT_BOB),
+                    part(Material.WHITE_WOOL, -0.82, 1.80, -0.38, 0.34f, 0.30f, 0.34f, 0.35f, AnimMode.FLOAT_BOB),
+                    part(Material.QUARTZ_BLOCK, -0.42, 2.08, -0.48, 0.36f, 0.28f, 0.32f, 0.2f, AnimMode.FLOAT_BOB),
+                    part(Material.WHITE_CONCRETE, 0.0, 2.18, -0.52, 0.42f, 0.30f, 0.32f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.QUARTZ_BLOCK, 0.42, 2.08, -0.48, 0.36f, 0.28f, 0.32f, -0.2f, AnimMode.FLOAT_BOB),
+                    part(Material.WHITE_WOOL, 0.82, 1.80, -0.38, 0.34f, 0.30f, 0.34f, -0.35f, AnimMode.FLOAT_BOB),
+                    part(Material.WHITE_CONCRETE, 1.05, 1.42, -0.24, 0.30f, 0.28f, 0.30f, -0.2f, AnimMode.FLOAT_BOB),
+                    // 2 Tia Sáng Mặt Trời / Sét Nika xoay quanh thân
+                    orbitPart(Material.GLOWSTONE, 1.08, 1.25, 0.22f, 0.22f, 0.22f, 0.0),
+                    orbitPart(Material.GLOWSTONE, 1.08, 1.25, 0.22f, 0.22f, 0.22f, Math.PI)
+            ));
+            case "gomu_gear4_bound" -> new FormVisualDef("★ GEAR 4: BOUNDMAN ★", NamedTextColor.RED, List.of(
+                    // Vai & lưng phồng Haki đen-đỏ đồ sộ + khăn hơi nước trắng
+                    part(Material.BLACK_CONCRETE, -0.62, 1.38, -0.18, 0.48f, 0.56f, 0.48f, 0f, AnimMode.STATIC),
+                    part(Material.BLACK_CONCRETE, 0.62, 1.38, -0.18, 0.48f, 0.56f, 0.48f, 0f, AnimMode.STATIC),
+                    part(Material.RED_NETHER_BRICKS, 0.0, 1.28, -0.40, 0.78f, 0.68f, 0.34f, 0f, AnimMode.STATIC),
+                    part(Material.WHITE_WOOL, -0.78, 1.72, -0.34, 0.30f, 0.26f, 0.30f, 0.25f, AnimMode.FLOAT_BOB),
+                    part(Material.WHITE_WOOL, -0.38, 1.94, -0.44, 0.32f, 0.26f, 0.30f, 0.12f, AnimMode.FLOAT_BOB),
+                    part(Material.WHITE_WOOL, 0.0, 2.02, -0.48, 0.36f, 0.26f, 0.30f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.WHITE_WOOL, 0.38, 1.94, -0.44, 0.32f, 0.26f, 0.30f, -0.12f, AnimMode.FLOAT_BOB),
+                    part(Material.WHITE_WOOL, 0.78, 1.72, -0.34, 0.30f, 0.26f, 0.30f, -0.25f, AnimMode.FLOAT_BOB)
+            ));
+            case "gomu_gear4_snake" -> new FormVisualDef("★ GEAR 4: SNAKEMAN ★", NamedTextColor.LIGHT_PURPLE, List.of(
+                    part(Material.OBSIDIAN, -0.54, 1.36, -0.18, 0.36f, 0.46f, 0.36f, 0f, AnimMode.STATIC),
+                    part(Material.OBSIDIAN, 0.54, 1.36, -0.18, 0.36f, 0.46f, 0.36f, 0f, AnimMode.STATIC),
+                    part(Material.PURPLE_CONCRETE, 0.0, 1.30, -0.38, 0.62f, 0.58f, 0.28f, 0f, AnimMode.STATIC),
+                    part(Material.WHITE_WOOL, -0.74, 1.75, -0.32, 0.28f, 0.24f, 0.28f, 0.2f, AnimMode.FLOAT_BOB),
+                    part(Material.WHITE_WOOL, 0.0, 2.04, -0.46, 0.34f, 0.24f, 0.28f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.WHITE_WOOL, 0.74, 1.75, -0.32, 0.28f, 0.24f, 0.28f, -0.2f, AnimMode.FLOAT_BOB)
+            ));
+            case "gomu_gear3" -> new FormVisualDef("★ GEAR 3: BÓNG XƯƠNG ★", NamedTextColor.GOLD, List.of(
+                    // Nắm đấm khổng lồ bọc Haki đen-đỏ bên tay phải
+                    part(Material.OBSIDIAN, 0.90, 1.02, 0.42, 0.72f, 0.72f, 0.72f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.RED_CONCRETE, 0.90, 1.02, 0.74, 0.56f, 0.52f, 0.24f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.BLACK_CONCRETE, 0.66, 1.08, 0.10, 0.44f, 0.42f, 0.44f, 0f, AnimMode.STATIC)
+            ));
+            case "gomu_gear2" -> new FormVisualDef("★ GEAR 2: TĂNG TỐC HƠI NƯỚC ★", NamedTextColor.RED, List.of(
+                    part(Material.PINK_STAINED_GLASS, -0.52, 1.48, -0.34, 0.32f, 0.40f, 0.32f, 0.15f, AnimMode.FLOAT_BOB),
+                    part(Material.PINK_STAINED_GLASS, 0.52, 1.48, -0.34, 0.32f, 0.40f, 0.32f, -0.15f, AnimMode.FLOAT_BOB),
+                    part(Material.RED_STAINED_GLASS, 0.0, 1.56, -0.42, 0.36f, 0.44f, 0.28f, 0f, AnimMode.FLOAT_BOB)
+            ));
+
+            // ======================== 10 TRÁI ZOAN & THẦN THOẠI ========================
+            case "zoan_tori_phoenix" -> new FormVisualDef("✦ PHƯỢNG HOÀNG LỬA XANH ✦", NamedTextColor.AQUA, List.of(
+                    // Đôi cánh lửa xanh vỗ 3D rộng 3.2 block + đuôi phượng
+                    part(Material.CYAN_STAINED_GLASS, -0.68, 1.48, -0.38, 0.62f, 0.44f, 0.20f, 0.22f, AnimMode.WING_LEFT),
+                    part(Material.SEA_LANTERN, -1.25, 1.72, -0.52, 0.68f, 0.46f, 0.22f, 0.30f, AnimMode.WING_LEFT),
+                    part(Material.DIAMOND_BLOCK, -1.80, 1.92, -0.68, 0.58f, 0.34f, 0.18f, 0.36f, AnimMode.WING_LEFT),
+                    part(Material.CYAN_STAINED_GLASS, 0.68, 1.48, -0.38, 0.62f, 0.44f, 0.20f, -0.22f, AnimMode.WING_RIGHT),
+                    part(Material.SEA_LANTERN, 1.25, 1.72, -0.52, 0.68f, 0.46f, 0.22f, -0.30f, AnimMode.WING_RIGHT),
+                    part(Material.DIAMOND_BLOCK, 1.80, 1.92, -0.68, 0.58f, 0.34f, 0.18f, -0.36f, AnimMode.WING_RIGHT),
+                    part(Material.SEA_LANTERN, 0.0, 0.85, -0.60, 0.30f, 0.28f, 0.46f, 0f, AnimMode.TAIL_SWAY),
+                    part(Material.GOLD_BLOCK, 0.0, 0.72, -1.08, 0.24f, 0.22f, 0.52f, 0f, AnimMode.TAIL_SWAY)
+            ));
+            case "zoan_uo_seiryu" -> new FormVisualDef("✦ THANH LONG KAIDO ✦", NamedTextColor.AQUA, List.of(
+                    // Sừng rồng trắng cong + vảy rồng xanh ngọc sau lưng + mây lửa bay quanh
+                    part(Material.QUARTZ_BLOCK, -0.32, 2.08, -0.02, 0.20f, 0.46f, 0.20f, 0.35f, AnimMode.STATIC),
+                    part(Material.QUARTZ_BLOCK, 0.32, 2.08, -0.02, 0.20f, 0.46f, 0.20f, -0.35f, AnimMode.STATIC),
+                    part(Material.PRISMARINE, 0.0, 1.65, -0.45, 0.40f, 0.52f, 0.34f, 0f, AnimMode.STATIC),
+                    part(Material.CYAN_CONCRETE, 0.0, 1.12, -0.52, 0.38f, 0.50f, 0.40f, 0f, AnimMode.STATIC),
+                    part(Material.PRISMARINE, 0.0, 0.68, -0.95, 0.30f, 0.32f, 0.68f, 0f, AnimMode.TAIL_SWAY),
+                    orbitPart(Material.ORANGE_STAINED_GLASS, 1.15, 1.20, 0.36f, 0.30f, 0.36f, 0.0),
+                    orbitPart(Material.MAGMA_BLOCK, 1.15, 1.55, 0.32f, 0.28f, 0.32f, 2.09),
+                    orbitPart(Material.ORANGE_STAINED_GLASS, 1.15, 0.90, 0.36f, 0.30f, 0.36f, 4.18)
+            ));
+            case "seiryu_flame_dragon" -> new FormVisualDef("🔥 HỎA LONG ĐẠI CỰ 🔥", NamedTextColor.GOLD, List.of(
+                    part(Material.MAGMA_BLOCK, -0.40, 2.12, -0.02, 0.26f, 0.60f, 0.26f, 0.38f, AnimMode.STATIC),
+                    part(Material.MAGMA_BLOCK, 0.40, 2.12, -0.02, 0.26f, 0.60f, 0.26f, -0.38f, AnimMode.STATIC),
+                    part(Material.RED_STAINED_GLASS, -0.95, 1.52, -0.45, 0.72f, 0.68f, 0.32f, 0.25f, AnimMode.WING_LEFT),
+                    part(Material.ORANGE_STAINED_GLASS, -1.62, 1.82, -0.62, 0.74f, 0.52f, 0.28f, 0.35f, AnimMode.WING_LEFT),
+                    part(Material.RED_STAINED_GLASS, 0.95, 1.52, -0.45, 0.72f, 0.68f, 0.32f, -0.25f, AnimMode.WING_RIGHT),
+                    part(Material.ORANGE_STAINED_GLASS, 1.62, 1.82, -0.62, 0.74f, 0.52f, 0.28f, -0.35f, AnimMode.WING_RIGHT),
+                    orbitPart(Material.MAGMA_BLOCK, 1.28, 1.35, 0.40f, 0.40f, 0.40f, 0.0),
+                    orbitPart(Material.GLOWSTONE, 1.28, 1.35, 0.38f, 0.38f, 0.38f, Math.PI / 2.0),
+                    orbitPart(Material.MAGMA_BLOCK, 1.28, 1.35, 0.40f, 0.40f, 0.40f, Math.PI),
+                    orbitPart(Material.GLOWSTONE, 1.28, 1.35, 0.38f, 0.38f, 0.38f, 3.0 * Math.PI / 2.0)
+            ));
+            case "zoan_hito_daibutsu" -> new FormVisualDef("✦ ĐẠI PHẬT KIM THÂN ✦", NamedTextColor.GOLD, List.of(
+                    // Vòng Phật Quang Kim Thân 8 khối xoay tròn sau gáy + cầu vai vàng
+                    haloPart(Material.GOLD_BLOCK, 1.05, 1.75, -0.56, 0.28f, 0.0),
+                    haloPart(Material.GLOWSTONE, 1.05, 1.75, -0.56, 0.24f, Math.PI * 0.25),
+                    haloPart(Material.GOLD_BLOCK, 1.05, 1.75, -0.56, 0.28f, Math.PI * 0.50),
+                    haloPart(Material.GLOWSTONE, 1.05, 1.75, -0.56, 0.24f, Math.PI * 0.75),
+                    haloPart(Material.GOLD_BLOCK, 1.05, 1.75, -0.56, 0.28f, Math.PI),
+                    haloPart(Material.GLOWSTONE, 1.05, 1.75, -0.56, 0.24f, Math.PI * 1.25),
+                    haloPart(Material.GOLD_BLOCK, 1.05, 1.75, -0.56, 0.28f, Math.PI * 1.50),
+                    haloPart(Material.GLOWSTONE, 1.05, 1.75, -0.56, 0.24f, Math.PI * 1.75),
+                    part(Material.GOLD_BLOCK, -0.66, 1.42, -0.15, 0.42f, 0.44f, 0.42f, 0f, AnimMode.STATIC),
+                    part(Material.GOLD_BLOCK, 0.66, 1.42, -0.15, 0.42f, 0.44f, 0.42f, 0f, AnimMode.STATIC)
+            ));
+            case "zoan_ryu_pteranodon" -> new FormVisualDef("✦ THẰN LẰN BAY CỔ ĐẠI ✦", NamedTextColor.DARK_RED, List.of(
+                    part(Material.BLACKSTONE, -0.72, 1.48, -0.38, 0.66f, 0.46f, 0.20f, 0.20f, AnimMode.WING_LEFT),
+                    part(Material.RED_NETHER_BRICKS, -1.32, 1.72, -0.52, 0.72f, 0.42f, 0.20f, 0.28f, AnimMode.WING_LEFT),
+                    part(Material.BLACKSTONE, -1.90, 1.88, -0.68, 0.60f, 0.30f, 0.18f, 0.34f, AnimMode.WING_LEFT),
+                    part(Material.BLACKSTONE, 0.72, 1.48, -0.38, 0.66f, 0.46f, 0.20f, -0.20f, AnimMode.WING_RIGHT),
+                    part(Material.RED_NETHER_BRICKS, 1.32, 1.72, -0.52, 0.72f, 0.42f, 0.20f, -0.28f, AnimMode.WING_RIGHT),
+                    part(Material.BLACKSTONE, 1.90, 1.88, -0.68, 0.60f, 0.30f, 0.18f, -0.34f, AnimMode.WING_RIGHT),
+                    part(Material.RED_NETHER_BRICKS, 0.0, 2.08, -0.22, 0.24f, 0.32f, 0.56f, 0f, AnimMode.STATIC),
+                    part(Material.MAGMA_BLOCK, 0.0, 1.48, -0.46, 0.34f, 0.44f, 0.30f, 0f, AnimMode.FLOAT_BOB)
+            ));
+            case "zoan_tori_falcon" -> new FormVisualDef("✦ CHIM ƯNG CHIẾN ✦", NamedTextColor.YELLOW, List.of(
+                    part(Material.BROWN_TERRACOTTA, -0.62, 1.44, -0.36, 0.58f, 0.40f, 0.18f, 0.20f, AnimMode.WING_LEFT),
+                    part(Material.WHITE_CONCRETE, -1.16, 1.66, -0.50, 0.62f, 0.38f, 0.18f, 0.28f, AnimMode.WING_LEFT),
+                    part(Material.BROWN_TERRACOTTA, -1.66, 1.82, -0.64, 0.50f, 0.28f, 0.16f, 0.34f, AnimMode.WING_LEFT),
+                    part(Material.BROWN_TERRACOTTA, 0.62, 1.44, -0.36, 0.58f, 0.40f, 0.18f, -0.20f, AnimMode.WING_RIGHT),
+                    part(Material.WHITE_CONCRETE, 1.16, 1.66, -0.50, 0.62f, 0.38f, 0.18f, -0.28f, AnimMode.WING_RIGHT),
+                    part(Material.BROWN_TERRACOTTA, 1.66, 1.82, -0.64, 0.50f, 0.28f, 0.16f, -0.34f, AnimMode.WING_RIGHT)
+            ));
+            case "zoan_zou_mammoth" -> new FormVisualDef("✦ VOI MA MÚT CỔ ĐẠI ✦", NamedTextColor.GOLD, List.of(
+                    // Cặp ngà voi trắng cong vươn hai bên (tránh chính giữa mặt để không che tầm nhìn) + bướu lông nâu
+                    part(Material.BONE_BLOCK, -0.56, 1.18, 0.52, 0.24f, 0.24f, 0.52f, 0.18f, AnimMode.STATIC),
+                    part(Material.QUARTZ_BLOCK, -0.68, 1.38, 0.96, 0.20f, 0.36f, 0.38f, 0.28f, AnimMode.STATIC),
+                    part(Material.BONE_BLOCK, 0.56, 1.18, 0.52, 0.24f, 0.24f, 0.52f, -0.18f, AnimMode.STATIC),
+                    part(Material.QUARTZ_BLOCK, 0.68, 1.38, 0.96, 0.20f, 0.36f, 0.38f, -0.28f, AnimMode.STATIC),
+                    part(Material.BROWN_CONCRETE, -0.64, 1.44, -0.24, 0.50f, 0.56f, 0.52f, 0f, AnimMode.STATIC),
+                    part(Material.BROWN_CONCRETE, 0.64, 1.44, -0.24, 0.50f, 0.56f, 0.52f, 0f, AnimMode.STATIC),
+                    part(Material.BROWN_CONCRETE, 0.0, 1.62, -0.44, 0.72f, 0.62f, 0.44f, 0f, AnimMode.STATIC)
+            ));
+            case "zoan_inu_okuchi" -> new FormVisualDef("✦ THẦN SÓI OKUCHI NO MAKAMI ✦", NamedTextColor.AQUA, List.of(
+                    part(Material.SNOW_BLOCK, -0.26, 2.06, -0.02, 0.18f, 0.36f, 0.18f, 0.15f, AnimMode.STATIC),
+                    part(Material.SNOW_BLOCK, 0.26, 2.06, -0.02, 0.18f, 0.36f, 0.18f, -0.15f, AnimMode.STATIC),
+                    part(Material.PACKED_ICE, -0.82, 1.72, -0.36, 0.30f, 0.26f, 0.28f, 0.25f, AnimMode.FLOAT_BOB),
+                    part(Material.WHITE_CONCRETE, -0.40, 2.02, -0.46, 0.32f, 0.26f, 0.28f, 0.12f, AnimMode.FLOAT_BOB),
+                    part(Material.PACKED_ICE, 0.0, 2.12, -0.50, 0.36f, 0.26f, 0.28f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.WHITE_CONCRETE, 0.40, 2.02, -0.46, 0.32f, 0.26f, 0.28f, -0.12f, AnimMode.FLOAT_BOB),
+                    part(Material.PACKED_ICE, 0.82, 1.72, -0.36, 0.30f, 0.26f, 0.28f, -0.25f, AnimMode.FLOAT_BOB),
+                    part(Material.SNOW_BLOCK, 0.0, 0.76, -0.78, 0.30f, 0.30f, 0.62f, 0f, AnimMode.TAIL_SWAY)
+            ));
+            case "zoan_neko_leopard" -> new FormVisualDef("✦ BÁO ĐỐM BÁN THÚ ✦", NamedTextColor.GOLD, List.of(
+                    part(Material.GOLD_BLOCK, -0.26, 2.04, -0.02, 0.18f, 0.30f, 0.18f, 0.18f, AnimMode.STATIC),
+                    part(Material.GOLD_BLOCK, 0.26, 2.04, -0.02, 0.18f, 0.30f, 0.18f, -0.18f, AnimMode.STATIC),
+                    part(Material.YELLOW_TERRACOTTA, 0.0, 0.78, -0.56, 0.24f, 0.24f, 0.46f, 0f, AnimMode.TAIL_SWAY),
+                    part(Material.BLACK_CONCRETE, 0.0, 0.84, -0.98, 0.22f, 0.22f, 0.44f, 0f, AnimMode.TAIL_SWAY),
+                    part(Material.YELLOW_TERRACOTTA, 0.0, 0.94, -1.36, 0.20f, 0.20f, 0.38f, 0f, AnimMode.TAIL_SWAY)
+            ));
+            case "zoan_inu_wolf" -> new FormVisualDef("✦ BÁN SÓI SĂN MỒI ✦", NamedTextColor.GRAY, List.of(
+                    part(Material.GRAY_CONCRETE, -0.26, 2.06, -0.02, 0.18f, 0.34f, 0.18f, 0.15f, AnimMode.STATIC),
+                    part(Material.GRAY_CONCRETE, 0.26, 2.06, -0.02, 0.18f, 0.34f, 0.18f, -0.15f, AnimMode.STATIC),
+                    part(Material.LIGHT_GRAY_CONCRETE, 0.0, 0.78, -0.56, 0.28f, 0.28f, 0.48f, 0f, AnimMode.TAIL_SWAY),
+                    part(Material.GRAY_CONCRETE, 0.0, 0.86, -1.00, 0.26f, 0.26f, 0.48f, 0f, AnimMode.TAIL_SWAY)
+            ));
+            case "zoan_ushi_giraffe" -> new FormVisualDef("✦ HƯƠU CAO CỔ BÁN THÚ ✦", NamedTextColor.YELLOW, List.of(
+                    part(Material.YELLOW_TERRACOTTA, -0.20, 2.08, -0.02, 0.14f, 0.38f, 0.14f, 0.12f, AnimMode.STATIC),
+                    part(Material.YELLOW_TERRACOTTA, 0.20, 2.08, -0.02, 0.14f, 0.38f, 0.14f, -0.12f, AnimMode.STATIC),
+                    part(Material.BROWN_CONCRETE, -0.22, 2.30, -0.02, 0.18f, 0.16f, 0.18f, 0f, AnimMode.STATIC),
+                    part(Material.BROWN_CONCRETE, 0.22, 2.30, -0.02, 0.18f, 0.16f, 0.18f, 0f, AnimMode.STATIC),
+                    part(Material.YELLOW_TERRACOTTA, 0.0, 1.50, -0.40, 0.32f, 0.62f, 0.28f, 0f, AnimMode.STATIC)
+            ));
+            case "neko_awakened", "giraffe_awakened" -> new FormVisualDef("✦ THỨC TỈNH ZOAN HẮC MÂY ✦", NamedTextColor.DARK_RED, List.of(
+                    part(Material.OBSIDIAN, -0.96, 1.48, -0.26, 0.30f, 0.28f, 0.30f, 0.20f, AnimMode.FLOAT_BOB),
+                    part(Material.BLACK_CONCRETE, -0.68, 1.86, -0.38, 0.34f, 0.30f, 0.32f, 0.30f, AnimMode.FLOAT_BOB),
+                    part(Material.RED_NETHER_BRICKS, -0.34, 2.10, -0.48, 0.34f, 0.28f, 0.30f, 0.15f, AnimMode.FLOAT_BOB),
+                    part(Material.OBSIDIAN, 0.0, 2.18, -0.52, 0.38f, 0.28f, 0.30f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.RED_NETHER_BRICKS, 0.34, 2.10, -0.48, 0.34f, 0.28f, 0.30f, -0.15f, AnimMode.FLOAT_BOB),
+                    part(Material.BLACK_CONCRETE, 0.68, 1.86, -0.38, 0.34f, 0.30f, 0.32f, -0.30f, AnimMode.FLOAT_BOB),
+                    part(Material.OBSIDIAN, 0.96, 1.48, -0.26, 0.30f, 0.28f, 0.30f, -0.20f, AnimMode.FLOAT_BOB)
+            ));
+
+            // ======================== HÌNH THÁI ĐẶC BIỆT LOGIA / PARAMECIA ========================
+            case "goro_amaru" -> new FormVisualDef("⚡ LÔI THẦN AMARU ⚡", NamedTextColor.AQUA, List.of(
+                    // Vòng 6 trống sấm Tomoe xoay sau lưng
+                    haloPart(Material.GOLD_BLOCK, 1.05, 1.65, -0.54, 0.30f, 0.0),
+                    haloPart(Material.SEA_LANTERN, 1.05, 1.65, -0.54, 0.28f, Math.PI / 3.0),
+                    haloPart(Material.GOLD_BLOCK, 1.05, 1.65, -0.54, 0.30f, 2.0 * Math.PI / 3.0),
+                    haloPart(Material.SEA_LANTERN, 1.05, 1.65, -0.54, 0.28f, Math.PI),
+                    haloPart(Material.GOLD_BLOCK, 1.05, 1.65, -0.54, 0.30f, 4.0 * Math.PI / 3.0),
+                    haloPart(Material.SEA_LANTERN, 1.05, 1.65, -0.54, 0.28f, 5.0 * Math.PI / 3.0),
+                    part(Material.DIAMOND_BLOCK, -0.60, 1.42, -0.18, 0.38f, 0.42f, 0.38f, 0f, AnimMode.STATIC),
+                    part(Material.DIAMOND_BLOCK, 0.60, 1.42, -0.18, 0.38f, 0.42f, 0.38f, 0f, AnimMode.STATIC)
+            ));
+            case "doku_demon" -> new FormVisualDef("☠ QUỶ ĐỘC VENOM DEMON ☠", NamedTextColor.DARK_PURPLE, List.of(
+                    part(Material.RED_NETHER_BRICKS, -0.34, 2.08, -0.04, 0.22f, 0.50f, 0.22f, 0.34f, AnimMode.STATIC),
+                    part(Material.RED_NETHER_BRICKS, 0.34, 2.08, -0.04, 0.22f, 0.50f, 0.22f, -0.34f, AnimMode.STATIC),
+                    part(Material.PURPLE_CONCRETE, 0.0, 1.56, -0.44, 0.68f, 0.72f, 0.34f, 0f, AnimMode.STATIC),
+                    orbitPart(Material.AMETHYST_BLOCK, 1.05, 1.25, 0.32f, 0.32f, 0.32f, 0.0),
+                    orbitPart(Material.PURPLE_STAINED_GLASS, 1.05, 1.25, 0.34f, 0.34f, 0.34f, Math.PI)
+            ));
+            case "yuki_monster" -> new FormVisualDef("❄ QUÁI VẬT TUYẾT ❄", NamedTextColor.AQUA, List.of(
+                    part(Material.BLUE_ICE, 0.0, 2.08, -0.06, 0.48f, 0.32f, 0.48f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.PACKED_ICE, -0.58, 1.48, -0.22, 0.40f, 0.46f, 0.40f, 0.15f, AnimMode.STATIC),
+                    part(Material.PACKED_ICE, 0.58, 1.48, -0.22, 0.40f, 0.46f, 0.40f, -0.15f, AnimMode.STATIC),
+                    orbitPart(Material.SNOW_BLOCK, 1.02, 1.30, 0.28f, 0.28f, 0.28f, 0.0),
+                    orbitPart(Material.BLUE_ICE, 1.02, 1.30, 0.28f, 0.28f, 0.28f, Math.PI)
+            ));
+            case "gasu_shinokuni" -> new FormVisualDef("☣ SHINOKUNI KHÍ ĐỘC ☣", NamedTextColor.LIGHT_PURPLE, List.of(
+                    part(Material.PURPLE_STAINED_GLASS, 0.0, 2.10, -0.06, 0.52f, 0.34f, 0.52f, 0f, AnimMode.FLOAT_BOB),
+                    orbitPart(Material.PURPLE_STAINED_GLASS, 1.05, 1.35, 0.34f, 0.34f, 0.34f, 0.0),
+                    orbitPart(Material.AMETHYST_BLOCK, 1.05, 1.35, 0.30f, 0.30f, 0.30f, 2.09),
+                    orbitPart(Material.PURPLE_STAINED_GLASS, 1.05, 1.35, 0.34f, 0.34f, 0.34f, 4.18)
+            ));
+            case "pika_lightform" -> new FormVisualDef("✦ HÓA QUANG ÁNH SÁNG ✦", NamedTextColor.YELLOW, List.of(
+                    part(Material.GLOWSTONE, -0.68, 1.48, -0.36, 0.56f, 0.38f, 0.16f, 0.22f, AnimMode.WING_LEFT),
+                    part(Material.YELLOW_STAINED_GLASS, -1.24, 1.72, -0.48, 0.62f, 0.34f, 0.16f, 0.32f, AnimMode.WING_LEFT),
+                    part(Material.GLOWSTONE, 0.68, 1.48, -0.36, 0.56f, 0.38f, 0.16f, -0.22f, AnimMode.WING_RIGHT),
+                    part(Material.YELLOW_STAINED_GLASS, 1.24, 1.72, -0.48, 0.62f, 0.34f, 0.16f, -0.32f, AnimMode.WING_RIGHT)
+            ));
+
+            // ======================== THỨC TỈNH CHỦNG TỘC ========================
+            case "race_sulong" -> new FormVisualDef("☾ SULONG NGUYỆT SƯ ☾", NamedTextColor.WHITE, List.of(
+                    part(Material.WHITE_WOOL, 0.0, 2.08, -0.06, 0.54f, 0.32f, 0.54f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.SEA_LANTERN, -0.36, 1.98, -0.22, 0.26f, 0.36f, 0.26f, 0.2f, AnimMode.FLOAT_BOB),
+                    part(Material.SEA_LANTERN, 0.36, 1.98, -0.22, 0.26f, 0.36f, 0.26f, -0.2f, AnimMode.FLOAT_BOB),
+                    part(Material.WHITE_WOOL, 0.0, 0.80, -0.78, 0.34f, 0.34f, 0.68f, 0f, AnimMode.TAIL_SWAY)
+            ));
+            case "race_flame_awakening" -> new FormVisualDef("🔥 THỨC TỈNH LUNARIAN 🔥", NamedTextColor.RED, List.of(
+                    part(Material.BLACK_CONCRETE, -0.72, 1.50, -0.38, 0.64f, 0.46f, 0.18f, 0.22f, AnimMode.WING_LEFT),
+                    part(Material.OBSIDIAN, -1.34, 1.76, -0.54, 0.70f, 0.44f, 0.18f, 0.30f, AnimMode.WING_LEFT),
+                    part(Material.BLACK_CONCRETE, 0.72, 1.50, -0.38, 0.64f, 0.46f, 0.18f, -0.22f, AnimMode.WING_RIGHT),
+                    part(Material.OBSIDIAN, 1.34, 1.76, -0.54, 0.70f, 0.44f, 0.18f, -0.30f, AnimMode.WING_RIGHT),
+                    part(Material.MAGMA_BLOCK, 0.0, 1.50, -0.44, 0.42f, 0.62f, 0.34f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.ORANGE_STAINED_GLASS, 0.0, 1.96, -0.44, 0.34f, 0.46f, 0.28f, 0f, AnimMode.FLOAT_BOB)
+            ));
+            case "race_titan" -> new FormVisualDef("⚔ CHIẾN THẦN TITAN ⚔", NamedTextColor.GOLD, List.of(
+                    part(Material.GOLD_BLOCK, 0.0, 2.08, -0.02, 0.56f, 0.24f, 0.56f, 0f, AnimMode.STATIC),
+                    part(Material.RAW_GOLD_BLOCK, -0.68, 1.48, -0.14, 0.48f, 0.48f, 0.48f, 0f, AnimMode.STATIC),
+                    part(Material.RAW_GOLD_BLOCK, 0.68, 1.48, -0.14, 0.48f, 0.48f, 0.48f, 0f, AnimMode.STATIC)
+            ));
+            case "race_oni_demon" -> new FormVisualDef("👹 QUỶ THẦN ONI 👹", NamedTextColor.DARK_RED, List.of(
+                    part(Material.RED_NETHER_BRICKS, -0.32, 2.08, -0.02, 0.22f, 0.56f, 0.22f, 0.35f, AnimMode.STATIC),
+                    part(Material.RED_NETHER_BRICKS, 0.32, 2.08, -0.02, 0.22f, 0.56f, 0.22f, -0.35f, AnimMode.STATIC),
+                    orbitPart(Material.RED_CONCRETE, 1.05, 1.25, 0.30f, 0.30f, 0.30f, 0.0),
+                    orbitPart(Material.NETHERRACK, 1.05, 1.25, 0.30f, 0.30f, 0.30f, Math.PI)
+            ));
+            default -> null;
+        };
+    }
+
+    private static PartSpec part(Material mat, double right, double up, double forward,
+                                 float sx, float sy, float sz, float tiltZ, AnimMode anim) {
+        return new PartSpec(mat, right, up, forward, sx, sy, sz, tiltZ, anim, 0.0);
+    }
+
+    private static PartSpec orbitPart(Material mat, double radius, double up,
+                                      float sx, float sy, float sz, double phase) {
+        return new PartSpec(mat, radius, up, 0.0, sx, sy, sz, 0f, AnimMode.ORBIT, phase);
+    }
+
+    private static PartSpec haloPart(Material mat, double radius, double up, double backForward,
+                                     float size, double phase) {
+        return new PartSpec(mat, radius, up, backForward, size, size, size * 0.7f, 0f, AnimMode.HALO_RING, phase);
+    }
+
+    private enum AnimMode {
+        STATIC, WING_LEFT, WING_RIGHT, FLOAT_BOB, TAIL_SWAY, ORBIT, HALO_RING
+    }
+
+    private record PartSpec(Material material, double right, double up, double forward,
+                            float sx, float sy, float sz, float tiltZ, AnimMode anim, double phase) {
+    }
+
+    private record FormVisualDef(String bannerText, NamedTextColor glowColor, List<PartSpec> parts) {
+    }
+
+    private static final class TransformRig {
+        final String formKey;
+        final List<BlockDisplay> parts;
+        final TextDisplay banner;
+
+        TransformRig(String formKey, List<BlockDisplay> parts, TextDisplay banner) {
+            this.formKey = formKey;
+            this.parts = parts;
+            this.banner = banner;
+        }
+
+        boolean isValidInWorld(World world) {
+            if (banner == null || !banner.isValid() || !banner.getWorld().equals(world)) {
+                return false;
+            }
+            for (BlockDisplay bd : parts) {
+                if (bd == null || !bd.isValid() || !bd.getWorld().equals(world)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        void removeAll() {
+            for (BlockDisplay bd : parts) {
+                if (bd != null && !bd.isDead()) {
+                    bd.remove();
+                }
+            }
+            if (banner != null && !banner.isDead()) {
+                banner.remove();
+            }
+        }
+    }
+
+    // =========================================================================
     // 1. HAKI VISUALS (KHÁC BIỆT RÕ RỆT VỚI NGƯỜI THƯỜNG)
     // =========================================================================
     private void renderArmamentHaki(World world, Location base, Vector forward, Vector right, int level) {
         Particle.DustOptions pitchBlack = new Particle.DustOptions(Color.fromRGB(16, 12, 22), 1.35f);
         Particle.DustOptions crimson = new Particle.DustOptions(Color.fromRGB(175, 16, 38), 1.15f);
 
-        // Bọc Haki đen bóng dọc 2 cánh tay & nắm đấm
         for (int side : new int[]{-1, 1}) {
             for (double y = 0.72; y <= 1.32; y += 0.22) {
                 Location armPt = base.clone()
@@ -197,17 +806,15 @@ public final class VisualAuraManager {
             }
         }
 
-        // Vòng khí Haki Vũ Trang cuộn xoắn quanh thân người
-        double angle = frame * 0.55;
+        double angle = frame * 0.30;
         for (int i = 0; i < 3; i++) {
             double a = angle + (i * Math.PI * 2.0 / 3.0);
-            double h = 0.25 + ((frame * 0.14 + i * 0.55) % 1.45);
+            double h = 0.25 + ((frame * 0.08 + i * 0.55) % 1.45);
             Location pt = base.clone().add(Math.cos(a) * 0.58, h, Math.sin(a) * 0.58);
             dust(world, pt, i == 0 ? crimson : pitchBlack, 1, 0.03);
         }
 
-        // Ở Haki Vũ Trang Lv.5+, xuất hiện tia sét Ryou đen-đỏ quanh tay
-        if (level >= 5 && frame % 2 == 0) {
+        if (level >= 5 && frame % 4 == 0) {
             Location fist = base.clone().add(right.clone().multiply(0.45)).add(forward.clone().multiply(0.35)).add(0, 1.0, 0);
             world.spawnParticle(Particle.SQUID_INK, fist, 1, 0.08, 0.08, 0.08, 0.01, null, true);
             dust(world, fist, new Particle.DustOptions(Color.fromRGB(230, 28, 52), 1.25f), 2, 0.08);
@@ -216,19 +823,17 @@ public final class VisualAuraManager {
 
     private void renderObservationHaki(World world, Location base, Vector forward, Vector right) {
         Particle.DustOptions cyan = new Particle.DustOptions(Color.fromRGB(45, 225, 255), 0.95f);
-        // Hai điểm sáng xanh lam trước mắt + vòng tròn tâm nhãn xoay quanh đầu
         Location brow = base.clone().add(0, 1.62, 0).add(forward.clone().multiply(0.32));
         dust(world, brow.clone().add(right.clone().multiply(0.11)), cyan, 1, 0.01);
         dust(world, brow.clone().add(right.clone().multiply(-0.11)), cyan, 1, 0.01);
 
-        double a = frame * 0.45;
+        double a = frame * 0.24;
         Location halo1 = base.clone().add(Math.cos(a) * 0.65, 1.75, Math.sin(a) * 0.65);
         Location halo2 = base.clone().add(-Math.cos(a) * 0.65, 1.75, -Math.sin(a) * 0.65);
         dust(world, halo1, cyan, 1, 0.02);
         dust(world, halo2, cyan, 1, 0.02);
 
-        // Nhịp sóng radar mảnh lan dưới chân mỗi 1 giây
-        if (frame % 5 == 0) {
+        if (frame % 10 == 0) {
             for (int i = 0; i < 12; i++) {
                 double ra = (2.0 * Math.PI * i) / 12.0;
                 dust(world, base.clone().add(Math.cos(ra) * 1.4, 0.12, Math.sin(ra) * 1.4), cyan, 1, 0.02);
@@ -239,9 +844,8 @@ public final class VisualAuraManager {
     private void renderConquerorHakiAura(World world, Location base) {
         Particle.DustOptions darkRed = new Particle.DustOptions(Color.fromRGB(190, 12, 32), 1.65f);
         Particle.DustOptions blackBolt = new Particle.DustOptions(Color.fromRGB(14, 6, 16), 1.55f);
-        // 4 tia sét Đỏ-Đen giằng xé cao 2.8 block quanh người
         for (int b = 0; b < 4; b++) {
-            double ang = (frame * 0.4) + (b * Math.PI / 2.0);
+            double ang = (frame * 0.22) + (b * Math.PI / 2.0);
             double r = 1.15 + (b % 2) * 0.55;
             for (double y = 0.2; y <= 2.6; y += 0.45) {
                 double zig = Math.sin(y * 3.5 + frame + b) * 0.28;
@@ -253,111 +857,66 @@ public final class VisualAuraManager {
     }
 
     // =========================================================================
-    // 2. TRÁI BIẾN HÌNH ZOAN & HÀO QUANG LOGIA
+    // 2. TRÁI BIẾN HÌNH ZOAN & HÀO QUANG LOGIA (KẾT HỢP HẠT VANILLA CROSS-PLAY)
     // =========================================================================
     private void renderZoanTransformation(World world, Location base, Vector forward, Vector right, String fruitId) {
-        double flap = Math.sin(frame * 0.55) * 0.45;
+        double flap = Math.sin(frame * 0.30) * 0.45;
         switch (fruitId.toLowerCase()) {
             case "tori_phoenix" -> {
-                // Đôi cánh Phượng Hoàng Lửa Xanh sải rộng 3.0 block + đuôi phượng
                 Particle.DustOptions aquaFlame = new Particle.DustOptions(Color.fromRGB(35, 220, 255), 1.45f);
                 Particle.DustOptions goldCore = new Particle.DustOptions(Color.fromRGB(255, 215, 70), 1.15f);
                 drawWings(world, base, forward, right, 1.35, 2.2, flap, aquaFlame, Particle.SOUL_FIRE_FLAME);
                 drawTail(world, base, forward, 1.7, 0.55, aquaFlame, goldCore);
             }
             case "ryu_pteranodon" -> {
-                // Đôi cánh Thằn Lằn Bay Cổ Đại đen-đỏ + lửa sau vai
                 Particle.DustOptions wingDark = new Particle.DustOptions(Color.fromRGB(48, 22, 32), 1.55f);
                 drawWings(world, base, forward, right, 1.45, 2.35, flap, wingDark, Particle.FLAME);
-                world.spawnParticle(Particle.FLAME, base.clone().add(forward.clone().multiply(-0.45)).add(0, 1.65, 0), 4, 0.22, 0.25, 0.22, 0.02, null, true);
+                world.spawnParticle(Particle.FLAME, base.clone().add(forward.clone().multiply(-0.45)).add(0, 1.65, 0), 5, 0.24, 0.28, 0.24, 0.02, null, true);
             }
             case "tori_falcon" -> {
-                // Đôi cánh Chim Ưng nâu-trắng vỗ nhịp
                 Particle.DustOptions brown = new Particle.DustOptions(Color.fromRGB(168, 120, 72), 1.3f);
                 drawWings(world, base, forward, right, 1.25, 1.9, flap, brown, Particle.CLOUD);
             }
             case "uo_seiryu" -> {
-                // Thanh Long Kaido: Cặp sừng rồng trắng + bờm vảy xanh ngọc + mây lửa đỏ xoắn quanh thân
                 Particle.DustOptions dragonScale = new Particle.DustOptions(Color.fromRGB(30, 195, 190), 1.55f);
                 Particle.DustOptions flameCloud = new Particle.DustOptions(Color.fromRGB(255, 95, 35), 1.45f);
-                drawHorns(world, base, forward, right, 2.55, 0.55, new Particle.DustOptions(Color.fromRGB(235, 240, 250), 1.3f));
-                double a = frame * 0.45;
+                double a = frame * 0.24;
                 for (int i = 0; i < 6; i++) {
                     double t = a + i * 1.05;
                     double y = 0.4 + (i * 0.38);
-                    Location pt = base.clone().add(Math.cos(t) * 1.05, y, Math.sin(t) * 1.05);
+                    Location pt = base.clone().add(Math.cos(t) * 1.15, y, Math.sin(t) * 1.15);
                     dust(world, pt, (i % 2 == 0) ? dragonScale : flameCloud, 2, 0.08);
                 }
-                world.spawnParticle(Particle.FLAME, base.clone().add(0, 1.5, 0), 4, 0.55, 0.5, 0.55, 0.02, null, true);
+                world.spawnParticle(Particle.FLAME, base.clone().add(0, 1.5, 0), 6, 0.65, 0.55, 0.65, 0.02, null, true);
             }
             case "hito_daibutsu" -> {
-                // Đại Phật Vàng Sengoku: Toàn thân Kim Thân rực rỡ + Vòng Phật Quang tròn sau gáy
                 Particle.DustOptions gold = new Particle.DustOptions(Color.fromRGB(255, 212, 42), 1.85f);
-                Particle.DustOptions brightGold = new Particle.DustOptions(Color.fromRGB(255, 244, 150), 1.35f);
-                Location haloCenter = base.clone().add(forward.clone().multiply(-0.55)).add(0, 2.45, 0);
-                for (int i = 0; i < 12; i++) {
-                    double a = (2.0 * Math.PI * i) / 12.0 + (frame * 0.12);
-                    Location pt = haloCenter.clone()
-                            .add(right.clone().multiply(Math.cos(a) * 1.25))
-                            .add(0, Math.sin(a) * 1.25, 0);
-                    dust(world, pt, (i % 2 == 0) ? gold : brightGold, 1, 0.03);
-                }
-                dust(world, base.clone().add(0, 1.5, 0), gold, 8, 0.65);
-                world.spawnParticle(Particle.END_ROD, base.clone().add(0, 1.7, 0), 2, 0.55, 0.8, 0.55, 0.01, null, true);
+                dust(world, base.clone().add(0, 1.5, 0), gold, 8, 0.72);
+                world.spawnParticle(Particle.END_ROD, base.clone().add(0, 1.8, 0), 4, 0.65, 0.85, 0.65, 0.015, null, true);
             }
             case "zou_mammoth" -> {
-                // Voi Ma Mút Cổ Đại: Cặp ngà voi trắng cong phía trước + bụi địa chấn nặng dưới chân
-                Particle.DustOptions ivory = new Particle.DustOptions(Color.fromRGB(244, 238, 222), 1.65f);
                 Particle.DustOptions fur = new Particle.DustOptions(Color.fromRGB(115, 76, 48), 1.55f);
-                for (int side : new int[]{-1, 1}) {
-                    for (int s = 1; s <= 4; s++) {
-                        Location tusk = base.clone()
-                                .add(forward.clone().multiply(0.55 + s * 0.30))
-                                .add(right.clone().multiply(side * (0.42 + s * 0.08)))
-                                .add(0, 1.45 - (s * 0.06) + (s * s * 0.05), 0);
-                        dust(world, tusk, ivory, 1, 0.03);
-                    }
-                }
                 dust(world, base.clone().add(0, 1.4, 0), fur, 5, 0.6);
-                world.spawnParticle(Particle.CLOUD, base.clone().add(0, 0.18, 0), 3, 0.55, 0.08, 0.55, 0.01, null, true);
+                world.spawnParticle(Particle.CLOUD, base.clone().add(0, 0.20, 0), 5, 0.65, 0.10, 0.65, 0.015, null, true);
             }
             case "inu_okuchi" -> {
-                // Thần Sói Okuchi no Makami: Dải lụa mây trắng (Hagoromo) uốn quanh vai + tai sói + tuyết
                 Particle.DustOptions frostBlue = new Particle.DustOptions(Color.fromRGB(145, 230, 255), 1.35f);
-                Particle.DustOptions whiteRibbon = new Particle.DustOptions(Color.fromRGB(245, 252, 255), 1.45f);
-                drawEars(world, base, forward, right, 2.25, whiteRibbon);
-                for (int i = 0; i < 10; i++) {
-                    double t = -1.2 + (i * 0.26);
-                    double arcY = 1.45 + Math.cos(t * 1.3) * 0.65;
-                    Location pt = base.clone()
-                            .add(right.clone().multiply(t * 0.95))
-                            .add(forward.clone().multiply(-0.35 + Math.abs(t) * 0.25))
-                            .add(0, arcY, 0);
-                    dust(world, pt, (i % 2 == 0) ? whiteRibbon : frostBlue, 1, 0.04);
-                }
-                world.spawnParticle(Particle.SNOWFLAKE, base.clone().add(0, 1.2, 0), 4, 0.5, 0.6, 0.5, 0.02, null, true);
+                dust(world, base.clone().add(0, 1.5, 0), frostBlue, 4, 0.55);
+                world.spawnParticle(Particle.SNOWFLAKE, base.clone().add(0, 1.3, 0), 6, 0.6, 0.65, 0.6, 0.02, null, true);
             }
             case "neko_leopard" -> {
-                // Báo Đốm: Đuôi báo vàng-đen + đôi tai + vệt móng vuốt quanh tay
                 Particle.DustOptions leoGold = new Particle.DustOptions(Color.fromRGB(238, 178, 52), 1.3f);
-                Particle.DustOptions leoSpot = new Particle.DustOptions(Color.fromRGB(40, 28, 18), 1.15f);
-                drawEars(world, base, forward, right, 2.1, leoGold);
-                drawTail(world, base, forward, 1.4, 0.45, leoGold, leoSpot);
-                dust(world, base.clone().add(right.clone().multiply(0.45)).add(0, 1.0, 0), leoGold, 2, 0.08);
+                dust(world, base.clone().add(right.clone().multiply(0.45)).add(0, 1.0, 0), leoGold, 3, 0.12);
+                world.spawnParticle(Particle.CLOUD, base.clone().add(0, 0.2, 0), 3, 0.4, 0.08, 0.4, 0.01, null, true);
             }
             case "inu_wolf" -> {
-                // Bán Sói: Tai sói xám + đuôi sói + bờm lông bạc
                 Particle.DustOptions wolfGray = new Particle.DustOptions(Color.fromRGB(130, 138, 150), 1.35f);
-                Particle.DustOptions wolfDark = new Particle.DustOptions(Color.fromRGB(58, 62, 72), 1.25f);
-                drawEars(world, base, forward, right, 2.1, wolfGray);
-                drawTail(world, base, forward, 1.35, 0.4, wolfGray, wolfDark);
+                dust(world, base.clone().add(0, 1.1, 0), wolfGray, 4, 0.45);
+                world.spawnParticle(Particle.CLOUD, base.clone().add(0, 0.25, 0), 3, 0.4, 0.08, 0.4, 0.01, null, true);
             }
             case "ushi_giraffe" -> {
-                // Hươu Cao Cổ: Sừng nhỏ vàng-nâu trên đỉnh đầu + đốm cổ cao
                 Particle.DustOptions girGold = new Particle.DustOptions(Color.fromRGB(234, 188, 66), 1.35f);
-                Particle.DustOptions girBrown = new Particle.DustOptions(Color.fromRGB(132, 74, 34), 1.25f);
-                drawHorns(world, base, forward, right, 2.4, 0.25, girBrown);
-                dust(world, base.clone().add(0, 1.7, 0), girGold, 4, 0.35);
+                dust(world, base.clone().add(0, 1.7, 0), girGold, 4, 0.4);
             }
             default -> {
                 dust(world, base.clone().add(0, 1.1, 0), new Particle.DustOptions(Color.fromRGB(220, 170, 60), 1.3f), 4, 0.45);
@@ -383,63 +942,39 @@ public final class VisualAuraManager {
 
     private void renderFruitFormVisuals(World world, Location base, Vector forward, Vector right,
                                         PlayerProfile profile, DevilFruit fruit) {
-        // 2A. GOMU GOMU NO MI — FULL GEAR 2 / 3 / 4 (BOUNDMAN & SNAKEMAN) / 5 (NIKA)
+        // 2A. GOMU GOMU NO MI — FULL GEAR 2 / 3 / 4 (BOUNDMAN & SNAKEMAN) / 5 (THẦN MẶT TRỜI NIKA)
         if ("gomu_gomu".equalsIgnoreCase(fruit.getId())) {
             int gear = profile.getActiveGomuGear();
             if (gear == 2) {
-                // Gear 2: Hơi nước trắng-hồng bốc nghi ngút toàn thân
-                Particle.DustOptions pinkSteam = new Particle.DustOptions(Color.fromRGB(255, 130, 150), 1.25f);
-                world.spawnParticle(Particle.CLOUD, base.clone().add(0, 1.0, 0), 5, 0.42, 0.55, 0.42, 0.03, null, true);
-                dust(world, base.clone().add(0, 1.15, 0), pinkSteam, 4, 0.45);
+                Particle.DustOptions pinkSteam = new Particle.DustOptions(Color.fromRGB(255, 130, 150), 1.35f);
+                world.spawnParticle(Particle.CLOUD, base.clone().add(0, 1.0, 0), 7, 0.48, 0.6, 0.48, 0.035, null, true);
+                dust(world, base.clone().add(0, 1.15, 0), pinkSteam, 5, 0.48);
             } else if (gear == 3) {
-                // Gear 3: Bàn tay khổng lồ bọc Haki đen-đỏ cuộn xoắn quanh cánh tay phải
                 Particle.DustOptions hakiDark = new Particle.DustOptions(Color.fromRGB(22, 16, 26), 1.75f);
                 Particle.DustOptions hakiGold = new Particle.DustOptions(Color.fromRGB(220, 48, 56), 1.45f);
-                Location giantFist = base.clone().add(right.clone().multiply(0.68)).add(forward.clone().multiply(0.32)).add(0, 1.15, 0);
-                dust(world, giantFist, hakiDark, 7, 0.32);
-                dust(world, giantFist, hakiGold, 3, 0.25);
-                if (frame % 2 == 0) {
-                    world.spawnParticle(Particle.CLOUD, base.clone().add(0, 0.2, 0), 3, 0.5, 0.1, 0.5, 0.02, null, true);
-                }
+                Location giantFist = base.clone().add(right.clone().multiply(0.95)).add(forward.clone().multiply(0.45)).add(0, 1.15, 0);
+                dust(world, giantFist, hakiDark, 7, 0.35);
+                dust(world, giantFist, hakiGold, 4, 0.28);
+                world.spawnParticle(Particle.CLOUD, base.clone().add(0, 0.25, 0), 4, 0.55, 0.12, 0.55, 0.02, null, true);
             } else if (gear == 4) {
                 boolean snake = profile.isGomuSnakeman();
                 Particle.DustOptions hakiBlack = new Particle.DustOptions(Color.fromRGB(18, 10, 22), 1.55f);
                 Particle.DustOptions hakiCrimson = new Particle.DustOptions(snake ? Color.fromRGB(165, 36, 195) : Color.fromRGB(215, 24, 48), 1.45f);
-                Particle.DustOptions whiteSteam = new Particle.DustOptions(Color.fromRGB(245, 248, 255), 1.35f);
-                // Khăn hơi nước Gear 4 uốn qua vai + hoa văn Haki đỏ-đen trên ngực & tay
-                for (int i = 0; i < 8; i++) {
-                    double t = -1.0 + (i * 0.28);
-                    double arcY = 1.55 + Math.cos(t * 1.4) * 0.52;
-                    Location pt = base.clone().add(right.clone().multiply(t * 0.92)).add(forward.clone().multiply(-0.32)).add(0, arcY, 0);
-                    dust(world, pt, whiteSteam, 1, 0.04);
-                }
-                double ang = frame * (snake ? 0.85 : 0.45);
+                double ang = frame * (snake ? 0.45 : 0.25);
                 for (int i = 0; i < 4; i++) {
                     double a = ang + (i * Math.PI / 2.0);
-                    Location pt = base.clone().add(Math.cos(a) * 0.72, 0.55 + (i * 0.35), Math.sin(a) * 0.72);
+                    Location pt = base.clone().add(Math.cos(a) * 0.85, 0.55 + (i * 0.38), Math.sin(a) * 0.85);
                     dust(world, pt, (i % 2 == 0) ? hakiBlack : hakiCrimson, 2, 0.06);
                 }
-                world.spawnParticle(Particle.CLOUD, base.clone().add(0, 0.25, 0), 4, 0.48, 0.15, 0.48, 0.03, null, true);
+                world.spawnParticle(Particle.CLOUD, base.clone().add(0, 0.35, 0), 6, 0.58, 0.22, 0.58, 0.035, null, true);
             } else if (gear == 5) {
-                // Gear 5 (Sun God Nika): Dải mây trắng Hagoromo + tóc trắng bồng bềnh + sét trắng-vàng + Nhịp Trống Giải Phóng!
-                Particle.DustOptions nikaWhite = new Particle.DustOptions(Color.fromRGB(252, 252, 255), 1.65f);
-                Particle.DustOptions nikaGold = new Particle.DustOptions(Color.fromRGB(255, 232, 130), 1.35f);
-                // Dải lụa mây trắng Hagoromo vòng cao sau vai
-                for (int i = 0; i < 12; i++) {
-                    double t = -1.25 + (i * 0.23);
-                    double arcY = 1.62 + Math.cos(t * 1.25) * 0.72;
-                    Location pt = base.clone()
-                            .add(right.clone().multiply(t * 0.98))
-                            .add(forward.clone().multiply(-0.35 + Math.abs(t) * 0.22))
-                            .add(0, arcY, 0);
-                    dust(world, pt, (i % 3 == 0) ? nikaGold : nikaWhite, 1, 0.04);
-                }
-                // Tóc trắng rực sáng trên đỉnh đầu
-                dust(world, base.clone().add(0, 2.25, 0), nikaWhite, 5, 0.28);
-                world.spawnParticle(Particle.ELECTRIC_SPARK, base.clone().add(0, 1.35, 0), 4, 0.55, 0.6, 0.55, 0.06, null, true);
-                if (frame % 3 == 0) {
-                    drawGroundRing(world, base.clone().add(0, 0.2, 0), 1.65, 14, nikaWhite);
-                    world.spawnParticle(Particle.END_ROD, base.clone().add(0, 1.2, 0), 2, 0.5, 0.6, 0.5, 0.02, null, true);
+                // Gear 5 (Sun God Nika): Mây trắng thuần khiết + tia sét trắng-vàng + ánh sáng Thần Mặt Trời!
+                Particle.DustOptions nikaWhite = new Particle.DustOptions(Color.fromRGB(252, 252, 255), 1.70f);
+                world.spawnParticle(Particle.CLOUD, base.clone().add(0, 1.3, 0), 6, 0.65, 0.65, 0.65, 0.025, null, true);
+                world.spawnParticle(Particle.ELECTRIC_SPARK, base.clone().add(0, 1.45, 0), 7, 0.65, 0.70, 0.65, 0.07, null, true);
+                world.spawnParticle(Particle.END_ROD, base.clone().add(0, 1.55, 0), 4, 0.6, 0.65, 0.6, 0.025, null, true);
+                if (frame % 6 == 0) {
+                    drawGroundRing(world, base.clone().add(0, 0.2, 0), 1.85, 16, nikaWhite);
                 }
             }
         }
@@ -449,57 +984,28 @@ public final class VisualAuraManager {
         if (!form.isEmpty()) {
             switch (form) {
                 case "goro_amaru" -> {
-                    // Lôi Thần Amaru: Vòng trống Tomoe sau lưng + thân sấm xanh khổng lồ
-                    Particle.DustOptions thunderBlue = new Particle.DustOptions(Color.fromRGB(65, 215, 255), 1.75f);
-                    Particle.DustOptions thunderGold = new Particle.DustOptions(Color.fromRGB(255, 230, 80), 1.35f);
-                    Location backRing = base.clone().add(forward.clone().multiply(-0.55)).add(0, 1.85, 0);
-                    for (int i = 0; i < 8; i++) {
-                        double a = (2.0 * Math.PI * i) / 8.0 + (frame * 0.15);
-                        Location pt = backRing.clone().add(right.clone().multiply(Math.cos(a) * 1.15)).add(0, Math.sin(a) * 1.15, 0);
-                        dust(world, pt, (i % 2 == 0) ? thunderGold : thunderBlue, 1, 0.04);
-                    }
-                    world.spawnParticle(Particle.ELECTRIC_SPARK, base.clone().add(0, 1.4, 0), 8, 0.65, 0.85, 0.65, 0.08, null, true);
+                    world.spawnParticle(Particle.ELECTRIC_SPARK, base.clone().add(0, 1.5, 0), 10, 0.75, 0.9, 0.75, 0.08, null, true);
                 }
                 case "pika_lightform" -> {
-                    Particle.DustOptions lightGold = new Particle.DustOptions(Color.fromRGB(255, 240, 110), 1.45f);
-                    dust(world, base.clone().add(0, 1.1, 0), lightGold, 6, 0.48);
-                    world.spawnParticle(Particle.END_ROD, base.clone().add(0, 1.0, 0), 5, 0.45, 0.6, 0.45, 0.04, null, true);
+                    world.spawnParticle(Particle.END_ROD, base.clone().add(0, 1.1, 0), 6, 0.55, 0.65, 0.55, 0.04, null, true);
                 }
                 case "doku_demon" -> {
-                    // Quỷ Độc Venom Demon đỏ-tím ăn mòn toàn thân
                     Particle.DustOptions demonCrimson = new Particle.DustOptions(Color.fromRGB(185, 16, 72), 1.75f);
-                    Particle.DustOptions demonPurple = new Particle.DustOptions(Color.fromRGB(125, 20, 185), 1.55f);
-                    dust(world, base.clone().add(0, 1.4, 0), demonCrimson, 7, 0.6);
-                    world.spawnParticle(Particle.WITCH, base.clone().add(0, 1.2, 0), 6, 0.55, 0.7, 0.55, 0.04, null, true);
-                    if (frame % 2 == 0) drawGroundRing(world, base.clone().add(0, 0.2, 0), 1.7, 14, demonPurple);
+                    dust(world, base.clone().add(0, 1.4, 0), demonCrimson, 7, 0.65);
+                    world.spawnParticle(Particle.WITCH, base.clone().add(0, 1.2, 0), 8, 0.6, 0.75, 0.6, 0.04, null, true);
                 }
                 case "yuki_monster" -> {
-                    Particle.DustOptions frost = new Particle.DustOptions(Color.fromRGB(190, 242, 255), 1.65f);
-                    dust(world, base.clone().add(0, 1.35, 0), frost, 7, 0.58);
-                    world.spawnParticle(Particle.SNOWFLAKE, base.clone().add(0, 1.2, 0), 8, 0.6, 0.7, 0.6, 0.03, null, true);
+                    world.spawnParticle(Particle.SNOWFLAKE, base.clone().add(0, 1.3, 0), 10, 0.65, 0.75, 0.65, 0.03, null, true);
                 }
                 case "gasu_shinokuni" -> {
-                    Particle.DustOptions gasPurple = new Particle.DustOptions(Color.fromRGB(175, 85, 240), 1.55f);
-                    dust(world, base.clone().add(0, 1.25, 0), gasPurple, 6, 0.55);
-                    world.spawnParticle(Particle.DRAGON_BREATH, base.clone().add(0, 0.9, 0), 5, 0.5, 0.5, 0.5, 0.02, null, true);
+                    world.spawnParticle(Particle.DRAGON_BREATH, base.clone().add(0, 1.0, 0), 7, 0.55, 0.55, 0.55, 0.025, null, true);
                 }
                 case "neko_awakened", "giraffe_awakened" -> {
-                    // Dải mây lửa đen Thức Tỉnh Zoan (Awakened Black Hagoromo)
-                    Particle.DustOptions blackCloud = new Particle.DustOptions(Color.fromRGB(22, 16, 28), 1.6f);
-                    Particle.DustOptions emberRim = new Particle.DustOptions(Color.fromRGB(165, 32, 58), 1.25f);
-                    for (int i = 0; i < 10; i++) {
-                        double t = -1.15 + (i * 0.25);
-                        double arcY = 1.65 + Math.cos(t * 1.3) * 0.68;
-                        Location pt = base.clone().add(right.clone().multiply(t * 0.95)).add(forward.clone().multiply(-0.35)).add(0, arcY, 0);
-                        dust(world, pt, (i % 3 == 0) ? emberRim : blackCloud, 1, 0.04);
-                    }
+                    world.spawnParticle(Particle.SQUID_INK, base.clone().add(0, 1.4, 0), 4, 0.55, 0.55, 0.55, 0.02, null, true);
                 }
                 case "seiryu_flame_dragon" -> {
-                    // Hỏa Long Đại Cự (Flaming Drum Dragon): Biển lửa dung nham bao trùm khổng lồ!
-                    Particle.DustOptions magma = new Particle.DustOptions(Color.fromRGB(255, 82, 18), 1.95f);
-                    dust(world, base.clone().add(0, 1.75, 0), magma, 10, 0.85);
-                    world.spawnParticle(Particle.FLAME, base.clone().add(0, 1.6, 0), 10, 0.75, 0.9, 0.75, 0.05, null, true);
-                    world.spawnParticle(Particle.LAVA, base.clone().add(0, 1.4, 0), 4, 0.6, 0.6, 0.6, 0.02, null, true);
+                    world.spawnParticle(Particle.FLAME, base.clone().add(0, 1.6, 0), 12, 0.8, 0.95, 0.8, 0.05, null, true);
+                    world.spawnParticle(Particle.LAVA, base.clone().add(0, 1.4, 0), 5, 0.65, 0.65, 0.65, 0.02, null, true);
                 }
                 default -> {
                 }
@@ -526,21 +1032,18 @@ public final class VisualAuraManager {
     // =========================================================================
     private void renderRaceVisuals(World world, Location base, Vector forward, Vector right,
                                    Player player, PlayerProfile profile, RaceType race, int evo, int mastery) {
-        double flap = Math.sin(frame * 0.45) * 0.3;
+        double flap = Math.sin(frame * 0.25) * 0.3;
         switch (race) {
             case LUNARIAN -> {
-                // Đôi cánh đen sau lưng + Ngọn lửa đặc trưng sau lưng (TO ở Defense Mode, NHỎ ở Speed Mode)
                 Location backFlame = base.clone().add(forward.clone().multiply(-0.42)).add(0, 1.32, 0);
                 Particle.DustOptions darkWing = new Particle.DustOptions(Color.fromRGB(26, 22, 30), 1.25f);
-                if (frame % 2 == 0 || profile.isFlameFlightActive() || profile.isFlameAwakeningActive()) {
+                if (frame % 4 == 0 || profile.isFlameFlightActive() || profile.isFlameAwakeningActive()) {
                     drawWings(world, base, forward, right, 1.25, profile.isFlameFlightActive() ? 2.1 : 1.55, flap, darkWing, null);
                 }
                 if (profile.isLunarianSpeedMode()) {
-                    // Speed Mode: ngọn lửa thu nhỏ thành tàn lửa + vệt đỏ tốc độ
                     world.spawnParticle(Particle.SMOKE, backFlame, 1, 0.08, 0.1, 0.08, 0.01, null, true);
                     dust(world, backFlame, new Particle.DustOptions(Color.fromRGB(255, 110, 35), 0.85f), 1, 0.06);
                 } else {
-                    // Defense Mode: ngọn lửa rực cháy rõ ràng sau lưng!
                     world.spawnParticle(Particle.FLAME, backFlame, 4, 0.14, 0.24, 0.14, 0.02, null, true);
                     world.spawnParticle(Particle.FLAME, backFlame.clone().add(0, 0.35, 0), 2, 0.1, 0.16, 0.1, 0.02, null, true);
                 }
@@ -553,8 +1056,7 @@ public final class VisualAuraManager {
                 }
             }
             case SKYPIEAN -> {
-                // Đôi cánh thiên thần trắng sau lưng
-                if (frame % 2 == 0) {
+                if (frame % 4 == 0) {
                     Particle.DustOptions whiteWing = new Particle.DustOptions(Color.fromRGB(246, 250, 255), 1.15f);
                     drawWings(world, base, forward, right, 1.22, 1.35, flap, whiteWing, null);
                 }
@@ -564,14 +1066,12 @@ public final class VisualAuraManager {
             }
             case MINK -> {
                 if (profile.isSulongActive()) {
-                    // Trạng thái Sulong: Bờm trăng bạc + tia sét trắng-lam rực rỡ quanh cơ thể!
                     Particle.DustOptions moonSilver = new Particle.DustOptions(Color.fromRGB(235, 248, 255), 1.55f);
                     Particle.DustOptions elecCyan = new Particle.DustOptions(Color.fromRGB(115, 215, 255), 1.35f);
                     world.spawnParticle(Particle.ELECTRIC_SPARK, base.clone().add(0, 1.1, 0), 7, 0.5, 0.65, 0.5, 0.08, null, true);
                     dust(world, base.clone().add(0, 1.65, 0), moonSilver, 5, 0.42);
                     drawGroundRing(world, base.clone().add(0, 0.15, 0), 1.35, 12, elecCyan);
-                } else if (frame % 2 == 0) {
-                    // Tia điện Electro nhẹ quanh người + đuôi thú
+                } else if (frame % 4 == 0) {
                     world.spawnParticle(Particle.ELECTRIC_SPARK, base.clone().add(0, 1.0, 0), 2, 0.35, 0.45, 0.35, 0.04, null, true);
                     if (evo >= 2 || mastery >= 5) {
                         drawTail(world, base, forward, 0.95, 0.35,
@@ -581,7 +1081,7 @@ public final class VisualAuraManager {
                 }
             }
             case FISHMAN -> {
-                if (frame % 2 == 0) {
+                if (frame % 4 == 0) {
                     Particle.DustOptions seaBlue = new Particle.DustOptions(Color.fromRGB(35, 178, 230), 1.1f);
                     Location backFin = base.clone().add(forward.clone().multiply(-0.38)).add(0, 1.15, 0);
                     dust(world, backFin, seaBlue, 2, 0.12);
@@ -591,7 +1091,6 @@ public final class VisualAuraManager {
                 }
             }
             case THREE_EYE -> {
-                // Con Mắt Thứ Ba đỏ-tím phát sáng ngay trên trán
                 Location thirdEye = base.clone().add(0, 1.72, 0).add(forward.clone().multiply(0.30));
                 Particle.DustOptions eyeCrimson = new Particle.DustOptions(Color.fromRGB(220, 38, 128), 1.05f);
                 dust(world, thirdEye, eyeCrimson, 1, 0.01);
@@ -601,7 +1100,6 @@ public final class VisualAuraManager {
                 }
             }
             case ONI -> {
-                // Cặp sừng quỷ cong trên đầu
                 Particle.DustOptions hornRed = new Particle.DustOptions(Color.fromRGB(190, 28, 36), 1.25f);
                 drawHorns(world, base, forward, right, 2.02, 0.34, hornRed);
                 if (profile.isOniRageActive() || profile.isAwakenedDemonActive()) {
@@ -638,9 +1136,8 @@ public final class VisualAuraManager {
             }
         }
 
-        // Hào quang danh dự cho Chủng Tộc đã đạt Tiến Hóa Cấp IV (Awakened) hoặc Mastery Lv.6
-        if ((evo >= 4 || mastery >= 6) && frame % 3 == 0) {
-            double ang = frame * 0.35;
+        if ((evo >= 4 || mastery >= 6) && frame % 6 == 0) {
+            double ang = frame * 0.20;
             Location orbit = base.clone().add(Math.cos(ang) * 0.95, 0.35, Math.sin(ang) * 0.95);
             world.spawnParticle(Particle.END_ROD, orbit, 1, 0.02, 0.02, 0.02, 0.01, null, true);
         }
@@ -686,22 +1183,12 @@ public final class VisualAuraManager {
         }
     }
 
-    private void drawEars(World world, Location base, Vector forward, Vector right,
-                          double earY, Particle.DustOptions dustOpt) {
-        Location head = base.clone().add(0, earY, 0);
-        for (int side : new int[]{-1, 1}) {
-            Location pt = head.clone().add(right.clone().multiply(side * 0.24));
-            dust(world, pt, dustOpt, 1, 0.03);
-            dust(world, pt.clone().add(0, 0.18, 0), dustOpt, 1, 0.02);
-        }
-    }
-
     private void drawTail(World world, Location base, Vector forward, double length, double swayAmp,
                           Particle.DustOptions primary, Particle.DustOptions secondary) {
         Vector right = new Vector(-forward.getZ(), 0, forward.getX());
         for (int s = 1; s <= 5; s++) {
             double t = s / 5.0;
-            double sway = Math.sin(frame * 0.4 + s * 0.7) * swayAmp * t;
+            double sway = Math.sin(frame * 0.22 + s * 0.7) * swayAmp * t;
             Location pt = base.clone()
                     .add(forward.clone().multiply(-0.30 - t * length))
                     .add(right.clone().multiply(sway))
@@ -712,7 +1199,7 @@ public final class VisualAuraManager {
 
     private void drawGroundRing(World world, Location center, double radius, int pts, Particle.DustOptions dustOpt) {
         for (int i = 0; i < pts; i++) {
-            double a = (2.0 * Math.PI * i) / pts + (frame * 0.15);
+            double a = (2.0 * Math.PI * i) / pts + (frame * 0.10);
             dust(world, center.clone().add(Math.cos(a) * radius, 0, Math.sin(a) * radius), dustOpt, 1, 0.02);
         }
     }

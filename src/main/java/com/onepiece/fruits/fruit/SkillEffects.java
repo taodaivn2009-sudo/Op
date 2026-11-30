@@ -1009,14 +1009,22 @@ public final class SkillEffects {
     }
 
     /**
-     * Bật / Tắt dạng Bán Thú Zoan kèm xoáy khí biến hình 3D dâng cao quanh cơ thể.
+     * Bật / Tắt dạng Bán Thú Zoan kèm mô hình biến hình 3D BlockDisplay, viền hào quang & xoáy khí dâng cao quanh cơ thể.
      */
     public static boolean toggleZoanForm(OnePiecePlugin plugin, Player caster, PlayerProfile profile,
                                          String formName, Sound sound, Particle particle) {
         boolean next = !profile.isZoanHybridActive();
         profile.setZoanHybridActive(next);
         if (plugin.getVisualAuraManager() != null) {
-            plugin.getVisualAuraManager().updatePlayerScale(caster, profile);
+            plugin.getVisualAuraManager().forceRefresh(caster, profile);
+            if (next) {
+                plugin.getVisualAuraManager().announceTransformation(
+                        caster,
+                        "✦ " + formName.toUpperCase() + " ✦",
+                        "Đã kích hoạt ngoại hình Biến Hình 3D!",
+                        NamedTextColor.GOLD
+                );
+            }
         }
         World world = caster.getWorld();
         world.playSound(caster.getLocation(), sound, 1.05f, next ? 1.05f : 0.7f);
@@ -1087,7 +1095,7 @@ public final class SkillEffects {
     }
 
     /**
-     * Kích hoạt Hình Thái / Thức Tỉnh đặc biệt kèm thay đổi kích thước 3D & sóng xung kích mở màn.
+     * Kích hoạt Hình Thái / Thức Tỉnh đặc biệt kèm thay đổi kích thước 3D, mô hình BlockDisplay & sóng xung kích mở màn.
      */
     public static boolean activateFruitFormWithVisual(OnePiecePlugin plugin, Player caster, PlayerProfile profile,
                                                       String formId, long durationMs, String displayLabel,
@@ -1096,7 +1104,13 @@ public final class SkillEffects {
                                                       PotionEffect... selfEffects) {
         profile.activateFruitForm(formId, durationMs);
         if (plugin.getVisualAuraManager() != null) {
-            plugin.getVisualAuraManager().updatePlayerScale(caster, profile);
+            plugin.getVisualAuraManager().forceRefresh(caster, profile);
+            plugin.getVisualAuraManager().announceTransformation(
+                    caster,
+                    "★ " + displayLabel + " ★",
+                    "Hiệu lực " + (durationMs / 1000L) + " giây — Ngoại hình 3D đã kích hoạt!",
+                    NamedTextColor.GOLD
+            );
         }
         if (selfEffects != null) {
             for (PotionEffect effect : selfEffects) {

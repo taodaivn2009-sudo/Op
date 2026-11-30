@@ -45,6 +45,9 @@ public final class PlayerLifecycleListener implements Listener {
             plugin.getRaceManager().disableTemporaryFlightSafe(player, profile);
         }
         hakiManager.removeBossBar(player);
+        if (plugin.getVisualAuraManager() != null) {
+            plugin.getVisualAuraManager().cleanupPlayer(player);
+        }
         if (plugin.getScoreboardManager() != null) {
             plugin.getScoreboardManager().removePlayer(player);
         }
@@ -87,6 +90,7 @@ public final class PlayerLifecycleListener implements Listener {
                 plugin.getRaceManager().disableTemporaryFlightSafe(player, profile);
             }
             if (plugin.getVisualAuraManager() != null) {
+                plugin.getVisualAuraManager().cleanupPlayer(player);
                 plugin.getVisualAuraManager().updatePlayerScale(player, profile);
             }
         }
@@ -105,6 +109,9 @@ public final class PlayerLifecycleListener implements Listener {
                 fruitManager.applyPhysicalStats(player, profile);
                 profile.addStamina(profile.getMaxStamina());
                 fruitManager.syncPlayerPluginItems(player, profile);
+                if (plugin.getVisualAuraManager() != null) {
+                    plugin.getVisualAuraManager().forceRefresh(player, profile);
+                }
             }
         }, 2L);
     }

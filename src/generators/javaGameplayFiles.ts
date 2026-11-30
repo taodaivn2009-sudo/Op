@@ -2015,15 +2015,22 @@ public final class ScoreboardManager {
 
     private static final String OBJECTIVE_NAME = "op_sidebar";
     private static final String[] LINE_ENTRIES = {
-            "\u00a70\u00a7r", "\u00a71\u00a7r", "\u00a72\u00a7r", "\u00a73\u00a7r", "\u00a74\u00a7r",
-            "\u00a75\u00a7r", "\u00a76\u00a7r", "\u00a77\u00a7r", "\u00a78\u00a7r", "\u00a79\u00a7r",
-            "\u00a7a\u00a7r", "\u00a7b\u00a7r", "\u00a7c\u00a7r", "\u00a7d\u00a7r", "\u00a7e\u00a7r"
+            "§0§r", "§1§r", "§2§r", "§3§r", "§4§r",
+            "§5§r", "§6§r", "§7§r", "§8§r", "§9§r",
+            "§a§r", "§b§r", "§c§r", "§d§r", "§e§r"
     };
 
     private final OnePiecePlugin plugin;
     private final FruitManager fruitManager;
     private final Map<UUID, Scoreboard> playerBoards = new ConcurrentHashMap<>();
     private final Set<UUID> hiddenPlayers = ConcurrentHashMap.newKeySet();
+    private final Map<String, NamedTextColor> glowColors = new ConcurrentHashMap<>();
+    private static final List<NamedTextColor> GLOW_PALETTE = List.of(
+            NamedTextColor.WHITE, NamedTextColor.GOLD, NamedTextColor.YELLOW,
+            NamedTextColor.AQUA, NamedTextColor.RED, NamedTextColor.DARK_RED,
+            NamedTextColor.LIGHT_PURPLE, NamedTextColor.DARK_PURPLE,
+            NamedTextColor.GREEN, NamedTextColor.GRAY
+    );
 
     public ScoreboardManager(OnePiecePlugin plugin, FruitManager fruitManager) {
         this.plugin = plugin;
@@ -2102,15 +2109,91 @@ public final class ScoreboardManager {
         }
     }
 
+    /**
+     * Đồng bộ màu phát sáng (Glowing Team Color) của người chơi đang biến hình lên TOÀN BỘ bảng Scoreboard cá nhân & Main Scoreboard
+     * để cả bản thân lẫn mọi người chơi khác đều nhìn thấy viền hào quang đúng màu dạng biến hình!
+     */
+    public void syncPlayerGlowColor(Player target, NamedTextColor color) {
+        if (target == null) return;
+        String playerName = target.getName();
+        if (color == null) {
+            clearPlayerGlow(playerName);
+            return;
+        }
+        NamedTextColor prev = glowColors.get(playerName);
+        if (color.equals(prev)) {
+            return;
+        }
+        glowColors.put(playerName, color);
+        org.bukkit.scoreboard.ScoreboardManager bukkitMgr = Bukkit.getScoreboardManager();
+        if (bukkitMgr != null) {
+            applyGlowToBoard(bukkitMgr.getMainScoreboard(), playerName, color);
+        }
+        for (Scoreboard board : playerBoards.values()) {
+            applyGlowToBoard(board, playerName, color);
+        }
+    }
+
+    public void clearPlayerGlow(String playerName) {
+        if (playerName == null || glowColors.remove(playerName) == null) {
+            return;
+        }
+        org.bukkit.scoreboard.ScoreboardManager bukkitMgr = Bukkit.getScoreboardManager();
+        if (bukkitMgr != null) {
+            applyGlowToBoard(bukkitMgr.getMainScoreboard(), playerName, null);
+        }
+        for (Scoreboard board : playerBoards.values()) {
+            applyGlowToBoard(board, playerName, null);
+        }
+    }
+
+    private void applyGlowToBoard(Scoreboard board, String playerName, NamedTextColor color) {
+        if (board == null || playerName == null) return;
+        String targetTeamName = color != null ? glowTeamName(color) : null;
+        for (NamedTextColor paletteColor : GLOW_PALETTE) {
+            String tName = glowTeamName(paletteColor);
+            Team existing = board.getTeam(tName);
+            if (existing != null && !tName.equals(targetTeamName) && existing.hasEntry(playerName)) {
+                existing.removeEntry(playerName);
+            }
+        }
+        if (targetTeamName != null) {
+            Team team = board.getTeam(targetTeamName);
+            if (team == null) {
+                team = board.registerNewTeam(targetTeamName);
+                team.color(color);
+            }
+            if (!team.hasEntry(playerName)) {
+                team.addEntry(playerName);
+            }
+        }
+    }
+
+    private String glowTeamName(NamedTextColor color) {
+        if (NamedTextColor.WHITE.equals(color)) return "op_gl_w";
+        if (NamedTextColor.GOLD.equals(color)) return "op_gl_g";
+        if (NamedTextColor.YELLOW.equals(color)) return "op_gl_y";
+        if (NamedTextColor.AQUA.equals(color)) return "op_gl_a";
+        if (NamedTextColor.RED.equals(color)) return "op_gl_r";
+        if (NamedTextColor.DARK_RED.equals(color)) return "op_gl_dr";
+        if (NamedTextColor.LIGHT_PURPLE.equals(color)) return "op_gl_lp";
+        if (NamedTextColor.DARK_PURPLE.equals(color)) return "op_gl_dp";
+        if (NamedTextColor.GREEN.equals(color)) return "op_gl_gr";
+        return "op_gl_gy";
+    }
+
     private Scoreboard createBoard(org.bukkit.scoreboard.ScoreboardManager bukkitMgr) {
         Scoreboard board = bukkitMgr.getNewScoreboard();
-        Component title = Component.text("\u2620 ONE PIECE RPG \u2620", NamedTextColor.GOLD, TextDecoration.BOLD);
+        Component title = Component.text("☠ ONE PIECE RPG ☠", NamedTextColor.GOLD, TextDecoration.BOLD);
         Objective obj = board.registerNewObjective(OBJECTIVE_NAME, Criteria.DUMMY, title);
         obj.setDisplaySlot(DisplaySlot.SIDEBAR);
         obj.numberFormat(NumberFormat.blank());
         for (int i = 0; i < LINE_ENTRIES.length; i++) {
             Team team = board.registerNewTeam("op_ln_" + i);
             team.addEntry(LINE_ENTRIES[i]);
+        }
+        for (Map.Entry<String, NamedTextColor> entry : glowColors.entrySet()) {
+            applyGlowToBoard(board, entry.getKey(), entry.getValue());
         }
         return board;
     }
@@ -2119,10 +2202,10 @@ public final class ScoreboardManager {
         List<Component> lines = new ArrayList<>(15);
 
         // 1. Cấp nhân vật + Điểm tiềm năng
-        Component levelLine = Component.text("C\u1ea5p: ", NamedTextColor.GRAY)
+        Component levelLine = Component.text("Cấp: ", NamedTextColor.GRAY)
                 .append(Component.text("Lv." + profile.getCharacterLevel(), NamedTextColor.GREEN, TextDecoration.BOLD));
         if (profile.getStatPoints() > 0) {
-            levelLine = levelLine.append(Component.text(" (+" + profile.getStatPoints() + "\u0111)", NamedTextColor.YELLOW));
+            levelLine = levelLine.append(Component.text(" (+" + profile.getStatPoints() + "đ)", NamedTextColor.YELLOW));
         }
         lines.add(levelLine);
 
@@ -2137,18 +2220,18 @@ public final class ScoreboardManager {
                     case 3 -> "III";
                     default -> "IV";
                 };
-                lines.add(Component.text("T\u1ed9c: ", NamedTextColor.GRAY)
+                lines.add(Component.text("Tộc: ", NamedTextColor.GRAY)
                         .append(Component.text(trimText(race.getViName(), 12) + " [" + roman + "]", race.getColor(), TextDecoration.BOLD)));
             }
         } else {
-            lines.add(Component.text("T\u1ed9c: ", NamedTextColor.GRAY)
-                    .append(Component.text("Ch\u01b0a ch\u1ecdn (/race)", NamedTextColor.YELLOW)));
+            lines.add(Component.text("Tộc: ", NamedTextColor.GRAY)
+                    .append(Component.text("Chưa chọn (/race)", NamedTextColor.YELLOW)));
         }
 
         // 2. Trái Ác Quỷ & Thông Thạo
         DevilFruit fruit = fruitManager.getFruit(profile.getFruitId());
         if (fruit != null) {
-            lines.add(Component.text("Tr\u00e1i: ", NamedTextColor.GRAY)
+            lines.add(Component.text("Trái: ", NamedTextColor.GRAY)
                     .append(Component.text(trimText(fruit.getJapaneseName(), 16), fruit.getType().getColor(), TextDecoration.BOLD)));
             int dmgPct = (int) Math.round((profile.getMasteryDamageMultiplier() - 1.0) * 100.0);
             int cdPct = (int) Math.round((1.0 - profile.getMasteryCooldownMultiplier()) * 100.0);
@@ -2157,12 +2240,12 @@ public final class ScoreboardManager {
                     .append(Component.text(" +" + dmgPct + "%", NamedTextColor.GREEN))
                     .append(Component.text(" -" + cdPct + "%CD", NamedTextColor.AQUA)));
         } else {
-            lines.add(Component.text("Tr\u00e1i: ", NamedTextColor.GRAY)
-                    .append(Component.text("Ch\u01b0a c\u00f3 tr\u00e1i", NamedTextColor.WHITE)));
+            lines.add(Component.text("Trái: ", NamedTextColor.GRAY)
+                    .append(Component.text("Chưa có trái", NamedTextColor.WHITE)));
         }
 
         // 3. Thuộc tính Thể Lực
-        lines.add(Component.text("Ch\u1ec9 s\u1ed1: ", NamedTextColor.GRAY)
+        lines.add(Component.text("Chỉ số: ", NamedTextColor.GRAY)
                 .append(Component.text("V:" + profile.getVitality(), NamedTextColor.RED))
                 .append(Component.text(" S:" + profile.getStaminaStat(), NamedTextColor.AQUA))
                 .append(Component.text(" M:" + profile.getMeleeStat(), NamedTextColor.YELLOW)));
@@ -2185,14 +2268,14 @@ public final class ScoreboardManager {
         lines.add(hakiLine);
 
         // 6. Tiền Truy Nã
-        lines.add(Component.text("Truy N\u00e3: ", NamedTextColor.GRAY)
+        lines.add(Component.text("Truy Nã: ", NamedTextColor.GRAY)
                 .append(Component.text(formatCompactBounty(profile.getBounty()) + " Berry", NamedTextColor.GOLD)));
 
         // 7. Khu vực Đếm Ngược Hồi Chiêu
         if (profile.isSubmergedInDeepWater()) {
-            lines.add(Component.text("\u26a0 D\u01af\u1edaI N\u01af\u1edaC: KH\u00d3A CHI\u00caU!", NamedTextColor.RED, TextDecoration.BOLD));
+            lines.add(Component.text("⚠ DƯỚI NƯỚC: KHÓA CHIÊU!", NamedTextColor.RED, TextDecoration.BOLD));
         } else {
-            lines.add(Component.text("\u25be H\u1ed3i Chi\u00eau:", NamedTextColor.YELLOW, TextDecoration.BOLD));
+            lines.add(Component.text("▾ Hồi Chiêu:", NamedTextColor.YELLOW, TextDecoration.BOLD));
         }
 
         if (fruit != null) {
@@ -2205,15 +2288,15 @@ public final class ScoreboardManager {
                 double rem = profile.getRemainingCooldownSeconds(sk.getId());
                 String shortName = trimText(shortSkillName(sk.getDisplayName()), 11);
                 if (rem > 0.05) {
-                    lines.add(Component.text("\u23f3 C" + (i + 1) + " " + shortName + ": ", NamedTextColor.RED)
+                    lines.add(Component.text("⏳ C" + (i + 1) + " " + shortName + ": ", NamedTextColor.RED)
                             .append(Component.text(String.format(Locale.US, "%.1fs", rem), NamedTextColor.YELLOW, TextDecoration.BOLD)));
                 } else {
-                    lines.add(Component.text("\u2714 C" + (i + 1) + " " + shortName + ": ", NamedTextColor.GREEN)
+                    lines.add(Component.text("✔ C" + (i + 1) + " " + shortName + ": ", NamedTextColor.GREEN)
                             .append(Component.text("OK", NamedTextColor.GREEN, TextDecoration.BOLD)));
                 }
             }
         } else {
-            lines.add(Component.text("  Ch\u01b0a c\u00f3 chi\u00eau tr\u00e1i", NamedTextColor.DARK_GRAY));
+            lines.add(Component.text("  Chưa có chiêu trái", NamedTextColor.DARK_GRAY));
         }
 
         // Đếm ngược Kỹ Năng Chủng Tộc đang hồi chiêu (nếu còn dòng trống)
@@ -2223,7 +2306,7 @@ public final class ScoreboardManager {
                 for (int slot = 1; slot <= 4 && lines.size() < LINE_ENTRIES.length; slot++) {
                     double rRem = profile.getRemainingCooldownSeconds("race_" + race.getId() + "_" + slot);
                     if (rRem > 0.05) {
-                        lines.add(Component.text("\u23f3 T" + slot + " " + trimText(race.getSkillName(slot), 10) + ": ", race.getColor())
+                        lines.add(Component.text("⏳ T" + slot + " " + trimText(race.getSkillName(slot), 10) + ": ", race.getColor())
                                 .append(Component.text(String.format(Locale.US, "%.1fs", rRem), NamedTextColor.YELLOW, TextDecoration.BOLD)));
                     }
                 }
@@ -2234,7 +2317,7 @@ public final class ScoreboardManager {
         if (profile.isConquerorUnlocked()) {
             double conqRem = profile.getRemainingCooldownSeconds("haki_conqueror");
             if (conqRem > 0.05 && lines.size() < LINE_ENTRIES.length) {
-                lines.add(Component.text("\u23f3 B\u00e1 V\u01b0\u01a1ng: ", NamedTextColor.GOLD)
+                lines.add(Component.text("⏳ Bá Vương: ", NamedTextColor.GOLD)
                         .append(Component.text(String.format(Locale.US, "%.1fs", conqRem), NamedTextColor.RED, TextDecoration.BOLD)));
             }
         }
@@ -2247,7 +2330,7 @@ public final class ScoreboardManager {
             return Component.text("[" + label + "]", NamedTextColor.DARK_GRAY);
         }
         if (active) {
-            return Component.text("[" + label + "\u2605]", activeColor, TextDecoration.BOLD);
+            return Component.text("[" + label + "★]", activeColor, TextDecoration.BOLD);
         }
         return Component.text("[" + label + "]", NamedTextColor.GREEN);
     }
@@ -2288,17 +2371,25 @@ public final class ScoreboardManager {
 
     public void removePlayer(Player player) {
         if (player == null) return;
+        clearPlayerGlow(player.getName());
         hiddenPlayers.remove(player.getUniqueId());
         removePlayerBoardOnly(player);
     }
 
     public void cleanupAll() {
         org.bukkit.scoreboard.ScoreboardManager bukkitMgr = Bukkit.getScoreboardManager();
+        if (bukkitMgr != null) {
+            Scoreboard main = bukkitMgr.getMainScoreboard();
+            for (String playerName : new ArrayList<>(glowColors.keySet())) {
+                applyGlowToBoard(main, playerName, null);
+            }
+        }
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (bukkitMgr != null && playerBoards.containsKey(player.getUniqueId())) {
                 player.setScoreboard(bukkitMgr.getMainScoreboard());
             }
         }
+        glowColors.clear();
         playerBoards.clear();
         hiddenPlayers.clear();
     }

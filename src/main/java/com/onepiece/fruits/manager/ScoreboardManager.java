@@ -37,6 +37,13 @@ public final class ScoreboardManager {
     private final FruitManager fruitManager;
     private final Map<UUID, Scoreboard> playerBoards = new ConcurrentHashMap<>();
     private final Set<UUID> hiddenPlayers = ConcurrentHashMap.newKeySet();
+    private final Map<String, NamedTextColor> glowColors = new ConcurrentHashMap<>();
+    private static final List<NamedTextColor> GLOW_PALETTE = List.of(
+            NamedTextColor.WHITE, NamedTextColor.GOLD, NamedTextColor.YELLOW,
+            NamedTextColor.AQUA, NamedTextColor.RED, NamedTextColor.DARK_RED,
+            NamedTextColor.LIGHT_PURPLE, NamedTextColor.DARK_PURPLE,
+            NamedTextColor.GREEN, NamedTextColor.GRAY
+    );
 
     public ScoreboardManager(OnePiecePlugin plugin, FruitManager fruitManager) {
         this.plugin = plugin;
@@ -115,6 +122,79 @@ public final class ScoreboardManager {
         }
     }
 
+    /**
+     * Đồng bộ màu phát sáng (Glowing Team Color) của người chơi đang biến hình lên TOÀN BỘ bảng Scoreboard cá nhân & Main Scoreboard
+     * để cả bản thân lẫn mọi người chơi khác đều nhìn thấy viền hào quang đúng màu dạng biến hình!
+     */
+    public void syncPlayerGlowColor(Player target, NamedTextColor color) {
+        if (target == null) return;
+        String playerName = target.getName();
+        if (color == null) {
+            clearPlayerGlow(playerName);
+            return;
+        }
+        NamedTextColor prev = glowColors.get(playerName);
+        if (color.equals(prev)) {
+            return;
+        }
+        glowColors.put(playerName, color);
+        org.bukkit.scoreboard.ScoreboardManager bukkitMgr = Bukkit.getScoreboardManager();
+        if (bukkitMgr != null) {
+            applyGlowToBoard(bukkitMgr.getMainScoreboard(), playerName, color);
+        }
+        for (Scoreboard board : playerBoards.values()) {
+            applyGlowToBoard(board, playerName, color);
+        }
+    }
+
+    public void clearPlayerGlow(String playerName) {
+        if (playerName == null || glowColors.remove(playerName) == null) {
+            return;
+        }
+        org.bukkit.scoreboard.ScoreboardManager bukkitMgr = Bukkit.getScoreboardManager();
+        if (bukkitMgr != null) {
+            applyGlowToBoard(bukkitMgr.getMainScoreboard(), playerName, null);
+        }
+        for (Scoreboard board : playerBoards.values()) {
+            applyGlowToBoard(board, playerName, null);
+        }
+    }
+
+    private void applyGlowToBoard(Scoreboard board, String playerName, NamedTextColor color) {
+        if (board == null || playerName == null) return;
+        String targetTeamName = color != null ? glowTeamName(color) : null;
+        for (NamedTextColor paletteColor : GLOW_PALETTE) {
+            String tName = glowTeamName(paletteColor);
+            Team existing = board.getTeam(tName);
+            if (existing != null && !tName.equals(targetTeamName) && existing.hasEntry(playerName)) {
+                existing.removeEntry(playerName);
+            }
+        }
+        if (targetTeamName != null) {
+            Team team = board.getTeam(targetTeamName);
+            if (team == null) {
+                team = board.registerNewTeam(targetTeamName);
+                team.color(color);
+            }
+            if (!team.hasEntry(playerName)) {
+                team.addEntry(playerName);
+            }
+        }
+    }
+
+    private String glowTeamName(NamedTextColor color) {
+        if (NamedTextColor.WHITE.equals(color)) return "op_gl_w";
+        if (NamedTextColor.GOLD.equals(color)) return "op_gl_g";
+        if (NamedTextColor.YELLOW.equals(color)) return "op_gl_y";
+        if (NamedTextColor.AQUA.equals(color)) return "op_gl_a";
+        if (NamedTextColor.RED.equals(color)) return "op_gl_r";
+        if (NamedTextColor.DARK_RED.equals(color)) return "op_gl_dr";
+        if (NamedTextColor.LIGHT_PURPLE.equals(color)) return "op_gl_lp";
+        if (NamedTextColor.DARK_PURPLE.equals(color)) return "op_gl_dp";
+        if (NamedTextColor.GREEN.equals(color)) return "op_gl_gr";
+        return "op_gl_gy";
+    }
+
     private Scoreboard createBoard(org.bukkit.scoreboard.ScoreboardManager bukkitMgr) {
         Scoreboard board = bukkitMgr.getNewScoreboard();
         Component title = Component.text("☠ ONE PIECE RPG ☠", NamedTextColor.GOLD, TextDecoration.BOLD);
@@ -124,6 +204,9 @@ public final class ScoreboardManager {
         for (int i = 0; i < LINE_ENTRIES.length; i++) {
             Team team = board.registerNewTeam("op_ln_" + i);
             team.addEntry(LINE_ENTRIES[i]);
+        }
+        for (Map.Entry<String, NamedTextColor> entry : glowColors.entrySet()) {
+            applyGlowToBoard(board, entry.getKey(), entry.getValue());
         }
         return board;
     }
@@ -301,17 +384,25 @@ public final class ScoreboardManager {
 
     public void removePlayer(Player player) {
         if (player == null) return;
+        clearPlayerGlow(player.getName());
         hiddenPlayers.remove(player.getUniqueId());
         removePlayerBoardOnly(player);
     }
 
     public void cleanupAll() {
         org.bukkit.scoreboard.ScoreboardManager bukkitMgr = Bukkit.getScoreboardManager();
+        if (bukkitMgr != null) {
+            Scoreboard main = bukkitMgr.getMainScoreboard();
+            for (String playerName : new ArrayList<>(glowColors.keySet())) {
+                applyGlowToBoard(main, playerName, null);
+            }
+        }
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (bukkitMgr != null && playerBoards.containsKey(player.getUniqueId())) {
                 player.setScoreboard(bukkitMgr.getMainScoreboard());
             }
         }
+        glowColors.clear();
         playerBoards.clear();
         hiddenPlayers.clear();
     }

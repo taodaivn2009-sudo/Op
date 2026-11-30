@@ -13,6 +13,7 @@ import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Particle;
+import org.bukkit.Sound;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
@@ -65,7 +66,7 @@ public final class PassiveTickTask extends BukkitRunnable {
                     profile.setZoanHybridActive(false);
                     profile.clearFruitFormStates();
                     if (plugin.getVisualAuraManager() != null) {
-                        plugin.getVisualAuraManager().updatePlayerScale(player, profile);
+                        plugin.getVisualAuraManager().forceRefresh(player, profile);
                     }
                 }
                 if (profile.isFruitFlightGranted()) {
@@ -123,7 +124,7 @@ public final class PassiveTickTask extends BukkitRunnable {
                     if (profile.isZoanHybridActive()) {
                         profile.setZoanHybridActive(false);
                         if (plugin.getVisualAuraManager() != null) {
-                            plugin.getVisualAuraManager().updatePlayerScale(player, profile);
+                            plugin.getVisualAuraManager().forceRefresh(player, profile);
                         }
                         player.sendMessage(plugin.prefix().append(
                                 Component.text("Cạn Stamina! Đã trở về dạng người thường.", NamedTextColor.RED)));
@@ -190,13 +191,22 @@ public final class PassiveTickTask extends BukkitRunnable {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 30, 2, true, false));
                 }
             } else if (gear == 5) {
-                player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 30, 2, true, false));
-                player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 30, 2, true, false));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 30, 3, true, false));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 30, 3, true, false));
                 player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 30, 1, true, false));
-                player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 30, 2, true, false));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 30, 3, true, false));
                 player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 30, 1, true, false));
-                // Nhịp Trống Giải Phóng: tự hồi thêm +3 Stamina/0.5s
-                profile.addStamina(3.0);
+                // Giải phóng mọi hiệu ứng làm chậm / suy yếu / mù (Ý Chí Tự Do của Thần Mặt Trời Nika)
+                player.removePotionEffect(PotionEffectType.SLOWNESS);
+                player.removePotionEffect(PotionEffectType.WEAKNESS);
+                player.removePotionEffect(PotionEffectType.BLINDNESS);
+                // Nhịp Trống Giải Phóng (Drums of Liberation): +4 Stamina/0.5s + tiếng trống tim + mây trắng dưới chân!
+                profile.addStamina(4.0);
+                player.getWorld().spawnParticle(Particle.CLOUD, loc.clone().add(0, 0.15, 0), 4, 0.35, 0.08, 0.35, 0.015, null, true);
+                if (tickCycle % 3 == 0) {
+                    float pitch = (tickCycle % 6 == 0) ? 0.95f : 0.72f;
+                    player.getWorld().playSound(loc, Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 0.55f, pitch);
+                }
             }
             return;
         }
