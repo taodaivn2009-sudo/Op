@@ -169,7 +169,7 @@ public final class ResourcePackManager implements Listener {
             plugin.getLogger().info("[OnePiecePack] " + summary);
         }
         if (!customEnabled) {
-            plugin.getLogger().warning("[OnePiecePack] Lưu ý: Hãy đảm bảo 'enable-custom-content: true' trong " + geyserDir.getPath() + "/config.yml để PE hiển thị đầy đủ 162 hình ảnh!");
+            plugin.getLogger().warning("[OnePiecePack] Lưu ý: Hãy đảm bảo 'enable-custom-content: true' trong " + geyserDir.getPath() + "/config.yml để PE hiển thị đầy đủ 216 hình ảnh!");
         }
 
         this.lastGeyserSync = new GeyserSyncResult(true, packUpdated, mappingUpdated, customEnabled, summary);
@@ -313,7 +313,7 @@ public final class ResourcePackManager implements Listener {
         try {
             String promptRaw = plugin.getConfig().getString(
                     "resource-pack.prompt-message",
-                    "Tải gói tài nguyên OnePieceFruits (162 hình ảnh Trái Ác Quỷ, Chiêu & Haki 16x16)?"
+                    "Tải gói tài nguyên OnePieceFruits (216 hình ảnh Trái Ác Quỷ, Chiêu, Chủng Tộc, Vũ Khí & Haki 16x16)?"
             );
             ResourcePackInfo info = ResourcePackInfo.resourcePackInfo()
                     .id(PACK_UUID)
@@ -366,7 +366,7 @@ public final class ResourcePackManager implements Listener {
         Player player = event.getPlayer();
         switch (event.getStatus()) {
             case SUCCESSFULLY_LOADED -> player.sendActionBar(
-                    Component.text("✔ Đã tự động nạp gói tài nguyên OnePieceFruits (162 hình ảnh 16x16)!", NamedTextColor.GREEN)
+                    Component.text("✔ Đã tự động nạp gói tài nguyên OnePieceFruits (216 hình ảnh 16x16)!", NamedTextColor.GREEN)
             );
             case DECLINED -> {
                 if (isRequired()) {

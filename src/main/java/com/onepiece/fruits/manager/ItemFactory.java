@@ -10,15 +10,229 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.List;
+import java.util.Map;
 
 public final class ItemFactory {
+
+    private static final Map<String, Integer> DEFAULT_FRUIT_CMDS = Map.ofEntries(
+            Map.entry("moku_moku", 1006),
+            Map.entry("suna_suna", 1007),
+            Map.entry("mera_mera", 1001),
+            Map.entry("goro_goro", 1002),
+            Map.entry("hie_hie", 1003),
+            Map.entry("yami_yami", 1008),
+            Map.entry("pika_pika", 1010),
+            Map.entry("magu_magu", 1005),
+            Map.entry("gasu_gasu", 1009),
+            Map.entry("yuki_yuki", 1004),
+            Map.entry("tori_falcon", 1012),
+            Map.entry("neko_leopard", 1011),
+            Map.entry("inu_wolf", 1013),
+            Map.entry("ushi_giraffe", 1014),
+            Map.entry("zou_mammoth", 1016),
+            Map.entry("ryu_pteranodon", 1015),
+            Map.entry("gomu_gomu", 1021),
+            Map.entry("tori_phoenix", 1017),
+            Map.entry("hito_daibutsu", 1019),
+            Map.entry("uo_seiryu", 1018),
+            Map.entry("inu_okuchi", 1020),
+            Map.entry("bari_bari", 1028),
+            Map.entry("bomu_bomu", 1030),
+            Map.entry("doku_doku", 1029),
+            Map.entry("gura_gura", 1023),
+            Map.entry("ito_ito", 1024),
+            Map.entry("mero_mero", 1031),
+            Map.entry("mochi_mochi", 1026),
+            Map.entry("nikyu_nikyu", 1027),
+            Map.entry("ope_ope", 1022),
+            Map.entry("yomi_yomi", 1032),
+            Map.entry("zushi_zushi", 1025)
+    );
+
+    private static final Map<String, Integer> DEFAULT_HAKI_CMDS = Map.of(
+            "armament", 3001,
+            "observation", 3002,
+            "conqueror", 3003
+    );
+
+    private static final Map<String, Integer> DEFAULT_SKILL_CMDS = Map.ofEntries(
+            Map.entry("moku_whiteblow", 2015),
+            Map.entry("moku_whitelauncher", 2088),
+            Map.entry("moku_whitevine", 2129),
+            Map.entry("moku_smokejet", 2130),
+            Map.entry("moku_whiteout", 2016),
+            Map.entry("suna_spada", 2017),
+            Map.entry("suna_barjan", 2089),
+            Map.entry("suna_sables", 2018),
+            Map.entry("suna_desertlapis", 2131),
+            Map.entry("suna_grounddeath", 2019),
+            Map.entry("mera_hiken", 2001),
+            Map.entry("mera_hotarubi", 2080),
+            Map.entry("mera_kagero", 2081),
+            Map.entry("mera_pillar", 2002),
+            Map.entry("mera_entei", 2003),
+            Map.entry("goro_vari", 2005),
+            Map.entry("goro_sango", 2083),
+            Map.entry("goro_elthor", 2004),
+            Map.entry("goro_flash", 2006),
+            Map.entry("goro_raigo", 2082),
+            Map.entry("goro_amaru", 2125),
+            Map.entry("hie_partisan", 2007),
+            Map.entry("hie_iceball", 2009),
+            Map.entry("hie_iceblock", 2126),
+            Map.entry("hie_pheasant", 2084),
+            Map.entry("hie_iceage", 2008),
+            Map.entry("yami_kurouzu", 2090),
+            Map.entry("yami_blackhole", 2020),
+            Map.entry("yami_liberation", 2021),
+            Map.entry("yami_darkvortex", 2132),
+            Map.entry("yami_darkmatter", 2091),
+            Map.entry("pika_sword", 2012),
+            Map.entry("pika_yasakani", 2010),
+            Map.entry("pika_mirror", 2011),
+            Map.entry("pika_lightform", 2127),
+            Map.entry("pika_laser", 2085),
+            Map.entry("magu_daifunka", 2013),
+            Map.entry("magu_meigo", 2086),
+            Map.entry("magu_inugami", 2087),
+            Map.entry("magu_ryusei", 2014),
+            Map.entry("magu_volcano", 2128),
+            Map.entry("gasu_gastille", 2022),
+            Map.entry("gasu_bluesword", 2133),
+            Map.entry("gasu_shinokuni", 2092),
+            Map.entry("gasu_gasflight", 2134),
+            Map.entry("gasu_karakuni", 2023),
+            Map.entry("yuki_rabi", 2024),
+            Map.entry("yuki_tabira", 2135),
+            Map.entry("yuki_kamakura", 2025),
+            Map.entry("yuki_mannen_monster", 2136),
+            Map.entry("yuki_mannenyuki", 2093),
+            Map.entry("falcon_hybrid", 2029),
+            Map.entry("falcon_dive", 2030),
+            Map.entry("falcon_talon", 2138),
+            Map.entry("falcon_gale", 2095),
+            Map.entry("falcon_flight", 2139),
+            Map.entry("neko_hybrid", 2026),
+            Map.entry("neko_pounce", 2027),
+            Map.entry("neko_rankyaku", 2094),
+            Map.entry("neko_rokuogan", 2028),
+            Map.entry("neko_awakening", 2137),
+            Map.entry("wolf_hybrid", 2031),
+            Map.entry("wolf_claw", 2032),
+            Map.entry("wolf_fang", 2140),
+            Map.entry("wolf_howl", 2096),
+            Map.entry("wolf_moonrush", 2141),
+            Map.entry("giraffe_hybrid", 2033),
+            Map.entry("giraffe_bigan", 2097),
+            Map.entry("giraffe_rankyaku_rain", 2142),
+            Map.entry("giraffe_amanedachi", 2034),
+            Map.entry("giraffe_awakening", 2143),
+            Map.entry("mammoth_hybrid", 2038),
+            Map.entry("mammoth_stampede", 2039),
+            Map.entry("mammoth_trunk", 2099),
+            Map.entry("mammoth_roar", 2145),
+            Map.entry("mammoth_meteor_stomp", 2146),
+            Map.entry("ptera_hybrid", 2035),
+            Map.entry("ptera_tempura", 2036),
+            Map.entry("ptera_barizodon", 2098),
+            Map.entry("ptera_skyflight", 2144),
+            Map.entry("ptera_karyudon", 2037),
+            Map.entry("gomu_pistol", 2051),
+            Map.entry("gomu_gatling", 2052),
+            Map.entry("gomu_gear2", 2053),
+            Map.entry("gomu_redhawk", 2106),
+            Map.entry("gomu_gear3", 2151),
+            Map.entry("gomu_gear4", 2152),
+            Map.entry("gomu_gear5", 2153),
+            Map.entry("gomu_bajrang", 2107),
+            Map.entry("phoenix_hybrid", 2040),
+            Map.entry("phoenix_bluebird", 2042),
+            Map.entry("phoenix_heal", 2041),
+            Map.entry("phoenix_brand", 2100),
+            Map.entry("phoenix_flight", 2147),
+            Map.entry("daibutsu_hybrid", 2046),
+            Map.entry("daibutsu_palm", 2103),
+            Map.entry("daibutsu_shockwave", 2047),
+            Map.entry("daibutsu_sanctuary", 2104),
+            Map.entry("daibutsu_buddha_wrath", 2149),
+            Map.entry("seiryu_hybrid", 2043),
+            Map.entry("seiryu_kaifu", 2045),
+            Map.entry("seiryu_bolo", 2044),
+            Map.entry("seiryu_raimei", 2102),
+            Map.entry("seiryu_tatsumaki", 2101),
+            Map.entry("seiryu_flameclouds", 2148),
+            Map.entry("okuchi_hybrid", 2048),
+            Map.entry("okuchi_glacier", 2049),
+            Map.entry("okuchi_raimei", 2050),
+            Map.entry("okuchi_mirror", 2105),
+            Map.entry("okuchi_frost_wolf", 2150),
+            Map.entry("bari_pistol", 2117),
+            Map.entry("bari_crash", 2071),
+            Map.entry("bari_stairs", 2160),
+            Map.entry("bari_shield", 2070),
+            Map.entry("bari_dome", 2161),
+            Map.entry("bomu_breath", 2074),
+            Map.entry("bomu_nosecannon", 2163),
+            Map.entry("bomu_jetblast", 2164),
+            Map.entry("bomu_kick", 2075),
+            Map.entry("bomu_breeze", 2120),
+            Map.entry("doku_hydra", 2072),
+            Map.entry("doku_chloroball", 2118),
+            Map.entry("doku_venom", 2073),
+            Map.entry("doku_swamp", 2119),
+            Map.entry("doku_demonform", 2162),
+            Map.entry("gura_punch", 2057),
+            Map.entry("gura_helm", 2110),
+            Map.entry("gura_tsunami", 2111),
+            Map.entry("gura_seaquake", 2058),
+            Map.entry("gura_aircrack", 2155),
+            Map.entry("ito_fivecolor", 2059),
+            Map.entry("ito_skywalk", 2060),
+            Map.entry("ito_overheat", 2112),
+            Map.entry("ito_birdcage", 2061),
+            Map.entry("ito_awakening", 2156),
+            Map.entry("mero_arrow", 2077),
+            Map.entry("mero_perfume", 2121),
+            Map.entry("mero_pistol_kiss", 2165),
+            Map.entry("mero_mellow", 2076),
+            Map.entry("mero_domain", 2166),
+            Map.entry("mochi_dodge", 2066),
+            Map.entry("mochi_barrage", 2064),
+            Map.entry("mochi_trap", 2065),
+            Map.entry("mochi_buzzcut", 2115),
+            Map.entry("mochi_awakening", 2158),
+            Map.entry("nikyu_padcannon", 2067),
+            Map.entry("nikyu_repel", 2068),
+            Map.entry("nikyu_tsuppari", 2116),
+            Map.entry("nikyu_painbubble", 2159),
+            Map.entry("nikyu_ursus", 2069),
+            Map.entry("ope_shambles", 2055),
+            Map.entry("ope_injection", 2108),
+            Map.entry("ope_room", 2054),
+            Map.entry("ope_takt", 2154),
+            Map.entry("ope_gamma", 2056),
+            Map.entry("ope_puncture", 2109),
+            Map.entry("yomi_soulsolid", 2078),
+            Map.entry("yomi_hanauta", 2122),
+            Map.entry("yomi_astral", 2167),
+            Map.entry("yomi_lullaby", 2079),
+            Map.entry("yomi_soulking", 2123),
+            Map.entry("zushi_press", 2062),
+            Map.entry("zushi_ragingtiger", 2113),
+            Map.entry("zushi_float", 2157),
+            Map.entry("zushi_gravwell", 2114),
+            Map.entry("zushi_meteor", 2063)
+    );
 
     private final OnePiecePlugin plugin;
     private final NamespacedKey keyFruitId;
@@ -42,14 +256,26 @@ public final class ItemFactory {
         this.keyRaceMaterialId = new NamespacedKey(plugin, "race_material_id");
     }
 
-    @SuppressWarnings("deprecation")
+    private int resolveCmd(String configPath, int builtInDefault) {
+        int configured = plugin.getConfig().getInt(configPath, builtInDefault);
+        return configured > 0 ? configured : builtInDefault;
+    }
+
     private void applyResourcePackModel(ItemMeta meta, int customModelData, String modelPath) {
         if (customModelData > 0) {
-            meta.setCustomModelData(customModelData);
+            CustomModelDataComponent cmdComp = meta.getCustomModelDataComponent();
+            cmdComp.setFloats(List.of((float) customModelData));
+            meta.setCustomModelDataComponent(cmdComp);
         }
         if (plugin.getConfig().getBoolean("general.use-item-model-component", false) && modelPath != null) {
             meta.setItemModel(new NamespacedKey("onepiece", modelPath));
         }
+    }
+
+    public void applyFruitModel(ItemMeta meta, String fruitId) {
+        if (meta == null || fruitId == null) return;
+        int cmd = resolveCmd("custom-model-data.fruits." + fruitId, DEFAULT_FRUIT_CMDS.getOrDefault(fruitId, 0));
+        applyResourcePackModel(meta, cmd, "fruit_" + fruitId);
     }
 
     public ItemStack createSkillItem(DevilFruit fruit, Skill skill, int skillIndex, boolean unlocked, int requiredMastery) {
@@ -85,7 +311,7 @@ public final class ItemFactory {
             meta.lore(lore);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
 
-            int cmd = plugin.getConfig().getInt("custom-model-data.skills." + skill.getId(), 0);
+            int cmd = resolveCmd("custom-model-data.skills." + skill.getId(), DEFAULT_SKILL_CMDS.getOrDefault(skill.getId(), 0));
             applyResourcePackModel(meta, cmd, "skill_" + skill.getId());
 
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
@@ -120,8 +346,7 @@ public final class ItemFactory {
             ));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
 
-            int cmd = plugin.getConfig().getInt("custom-model-data.fruits." + fruit.getId(), 0);
-            applyResourcePackModel(meta, cmd, "fruit_" + fruit.getId());
+            applyFruitModel(meta, fruit.getId());
 
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
             pdc.set(keyLootRole, PersistentDataType.STRING, "FRUIT_ITEM");
@@ -153,7 +378,7 @@ public final class ItemFactory {
             ));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
 
-            int cmd = plugin.getConfig().getInt("custom-model-data.haki.seaprism_essence", 3102);
+            int cmd = resolveCmd("custom-model-data.haki.seaprism_essence", 3102);
             applyResourcePackModel(meta, cmd, "seaprism_essence");
 
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
@@ -182,7 +407,7 @@ public final class ItemFactory {
             ));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
 
-            int cmd = plugin.getConfig().getInt("custom-model-data.haki.conqueror_scroll", 3103);
+            int cmd = resolveCmd("custom-model-data.haki.conqueror_scroll", 3103);
             applyResourcePackModel(meta, cmd, "conqueror_scroll");
 
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
@@ -215,7 +440,7 @@ public final class ItemFactory {
             ));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
 
-            int cmd = plugin.getConfig().getInt("custom-model-data.haki." + type.getId(), 0);
+            int cmd = resolveCmd("custom-model-data.haki." + type.getId(), DEFAULT_HAKI_CMDS.getOrDefault(type.getId(), 0));
             applyResourcePackModel(meta, cmd, "haki_" + type.getId());
 
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
@@ -240,7 +465,7 @@ public final class ItemFactory {
                     Component.text("[PC: Chuột phải | PE: Chạm giữ để mở Sách]", NamedTextColor.DARK_GRAY)
                             .decoration(TextDecoration.ITALIC, false)
             ));
-            int cmd = plugin.getConfig().getInt("custom-model-data.haki.encyclopedia_book", 3100);
+            int cmd = resolveCmd("custom-model-data.haki.encyclopedia_book", 3100);
             applyResourcePackModel(meta, cmd, "encyclopedia_book");
 
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
@@ -266,7 +491,7 @@ public final class ItemFactory {
             ));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
 
-            int cmd = plugin.getConfig().getInt("custom-model-data.haki.fruit_remover", 3101);
+            int cmd = resolveCmd("custom-model-data.haki.fruit_remover", 3101);
             applyResourcePackModel(meta, cmd, "fruit_remover");
 
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
@@ -291,7 +516,7 @@ public final class ItemFactory {
                     Component.text("Có thể kết hợp với Haki Vũ Trang để đánh xuyên Logia.", NamedTextColor.GRAY)
                             .decoration(TextDecoration.ITALIC, false)
             ));
-            int cmd = plugin.getConfig().getInt("custom-model-data.weapons.pirate_dagger", 3201);
+            int cmd = resolveCmd("custom-model-data.weapons.pirate_dagger", 3201);
             applyResourcePackModel(meta, cmd, "pirate_dagger");
             meta.getPersistentDataContainer().set(keyWeaponType, PersistentDataType.STRING, "PIRATE_DAGGER");
             item.setItemMeta(meta);
@@ -320,7 +545,7 @@ public final class ItemFactory {
             ));
             meta.setUnbreakable(true);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE);
-            int cmd = plugin.getConfig().getInt("custom-model-data.weapons.flintlock_pistol", 3202);
+            int cmd = resolveCmd("custom-model-data.weapons.flintlock_pistol", 3202);
             applyResourcePackModel(meta, cmd, "flintlock_pistol");
             meta.getPersistentDataContainer().set(keyWeaponType, PersistentDataType.STRING, "FLINTLOCK_PISTOL");
             item.setItemMeta(meta);
@@ -349,7 +574,7 @@ public final class ItemFactory {
             ));
             meta.setUnbreakable(true);
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_UNBREAKABLE);
-            int cmd = plugin.getConfig().getInt("custom-model-data.weapons.marine_musket", 3203);
+            int cmd = resolveCmd("custom-model-data.weapons.marine_musket", 3203);
             applyResourcePackModel(meta, cmd, "marine_musket");
             meta.getPersistentDataContainer().set(keyWeaponType, PersistentDataType.STRING, "MARINE_MUSKET");
             item.setItemMeta(meta);
@@ -372,7 +597,7 @@ public final class ItemFactory {
                     Component.text("Chỉ cần để trong túi đồ, súng sẽ tự động nạp khi bắn.", NamedTextColor.YELLOW)
                             .decoration(TextDecoration.ITALIC, false)
             ));
-            int cmd = plugin.getConfig().getInt("custom-model-data.weapons.lead_bullet", 3204);
+            int cmd = resolveCmd("custom-model-data.weapons.lead_bullet", 3204);
             applyResourcePackModel(meta, cmd, "lead_bullet");
             meta.getPersistentDataContainer().set(keyWeaponType, PersistentDataType.STRING, "LEAD_BULLET");
             item.setItemMeta(meta);
@@ -466,7 +691,7 @@ public final class ItemFactory {
             ));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
 
-            int cmd = plugin.getConfig().getInt("custom-model-data.races." + cmdKey, fallbackCmd);
+            int cmd = resolveCmd("custom-model-data.races." + cmdKey, fallbackCmd);
             applyResourcePackModel(meta, cmd, cmdKey);
 
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
@@ -497,7 +722,7 @@ public final class ItemFactory {
                             .decoration(TextDecoration.ITALIC, false)
             ));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-            int cmd = plugin.getConfig().getInt("custom-model-data.races.race_flame_toggle", 3307);
+            int cmd = resolveCmd("custom-model-data.races.race_flame_toggle", 3307);
             applyResourcePackModel(meta, cmd, "race_flame_toggle");
             meta.getPersistentDataContainer().set(keyItemRole, PersistentDataType.STRING, "RACE_MODE");
             item.setItemMeta(meta);
@@ -523,7 +748,7 @@ public final class ItemFactory {
                             .decoration(TextDecoration.ITALIC, false)
             ));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-            int cmd = plugin.getConfig().getInt("custom-model-data.races.race_reroll_ticket", 3305);
+            int cmd = resolveCmd("custom-model-data.races.race_reroll_ticket", 3305);
             applyResourcePackModel(meta, cmd, "race_reroll_ticket");
             meta.getPersistentDataContainer().set(keyLootRole, PersistentDataType.STRING, "RACE_REROLL_TICKET");
             item.setItemMeta(meta);
@@ -547,7 +772,7 @@ public final class ItemFactory {
                             .decoration(TextDecoration.ITALIC, false)
             ));
             meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES);
-            int cmd = plugin.getConfig().getInt("custom-model-data.races.race_material", 3306);
+            int cmd = resolveCmd("custom-model-data.races.race_material", 3306);
             applyResourcePackModel(meta, cmd, "race_material");
             PersistentDataContainer pdc = meta.getPersistentDataContainer();
             pdc.set(keyLootRole, PersistentDataType.STRING, "RACE_MATERIAL");
@@ -572,5 +797,76 @@ public final class ItemFactory {
         if (!isPluginProtectedItem(item)) return null;
         String raw = item.getItemMeta().getPersistentDataContainer().get(keyHakiType, PersistentDataType.STRING);
         return HakiType.fromId(raw);
+    }
+
+    /**
+     * Nâng cấp vật liệu nền (2D thuần) & gắn lại CustomModelData cho các vật phẩm loot/vũ khí/Trái Ác Quỷ
+     * đã có sẵn trong túi đồ người chơi từ phiên bản cũ để 100% hiển thị đúng texture mới.
+     */
+    public void refreshExistingLootTextures(Player player, FruitManager fruitManager) {
+        if (player == null) return;
+        PlayerInventory inv = player.getInventory();
+        for (int slot = 0; slot < inv.getSize(); slot++) {
+            ItemStack item = inv.getItem(slot);
+            if (item == null || item.getType().isAir() || !item.hasItemMeta()) {
+                continue;
+            }
+            String lootRole = getLootRole(item);
+            if (lootRole != null) {
+                switch (lootRole) {
+                    case "FRUIT_ITEM" -> {
+                        String fruitId = getLootFruitId(item);
+                        DevilFruit fruit = fruitId != null ? fruitManager.getFruit(fruitId) : null;
+                        if (fruit != null) {
+                            ItemStack fresh = createPhysicalFruitItem(fruit);
+                            fresh.setAmount(item.getAmount());
+                            inv.setItem(slot, fresh);
+                        }
+                    }
+                    case "SEAPRISM_ESSENCE" -> {
+                        ItemStack fresh = createSeaPrismEssenceItem();
+                        fresh.setAmount(item.getAmount());
+                        inv.setItem(slot, fresh);
+                    }
+                    case "CONQUEROR_SCROLL" -> {
+                        ItemStack fresh = createConquerorScrollItem();
+                        fresh.setAmount(item.getAmount());
+                        inv.setItem(slot, fresh);
+                    }
+                    case "RACE_REROLL_TICKET" -> {
+                        ItemStack fresh = createRaceRerollTicketItem();
+                        fresh.setAmount(item.getAmount());
+                        inv.setItem(slot, fresh);
+                    }
+                    case "RACE_MATERIAL" -> {
+                        ItemMeta meta = item.getItemMeta();
+                        if (meta != null) {
+                            int cmd = resolveCmd("custom-model-data.races.race_material", 3306);
+                            applyResourcePackModel(meta, cmd, "race_material");
+                            item.setItemMeta(meta);
+                        }
+                    }
+                    default -> {
+                    }
+                }
+                continue;
+            }
+
+            String weaponType = getWeaponType(item);
+            if (weaponType != null) {
+                ItemMeta meta = item.getItemMeta();
+                if (meta != null) {
+                    switch (weaponType) {
+                        case "PIRATE_DAGGER" -> applyResourcePackModel(meta, resolveCmd("custom-model-data.weapons.pirate_dagger", 3201), "pirate_dagger");
+                        case "FLINTLOCK_PISTOL" -> applyResourcePackModel(meta, resolveCmd("custom-model-data.weapons.flintlock_pistol", 3202), "flintlock_pistol");
+                        case "MARINE_MUSKET" -> applyResourcePackModel(meta, resolveCmd("custom-model-data.weapons.marine_musket", 3203), "marine_musket");
+                        case "LEAD_BULLET" -> applyResourcePackModel(meta, resolveCmd("custom-model-data.weapons.lead_bullet", 3204), "lead_bullet");
+                        default -> {
+                        }
+                    }
+                    item.setItemMeta(meta);
+                }
+            }
+        }
     }
 }

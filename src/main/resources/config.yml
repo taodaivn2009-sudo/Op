@@ -20,7 +20,7 @@ resource-pack:
   # Để trống để tự dùng link cố định + SHA-1 mới nhất từ GitHub Releases đã nhúng sẵn trong file .jar
   java-url: ""
   java-sha1: ""
-  prompt-message: "Tải gói tài nguyên OnePieceFruits (162 hình ảnh Trái Ác Quỷ, Chiêu & Haki 16x16)?"
+  prompt-message: "Tải gói tài nguyên OnePieceFruits (216 hình ảnh Trái Ác Quỷ, Chiêu, Chủng Tộc, Vũ Khí & Haki 16x16)?"
   kick-message: "Server yêu cầu bật gói tài nguyên OnePieceFruits! Hãy bật 'Server Resource Packs: Enabled' rồi vào lại."
   # Tự động giải nén gói PE (.mcpack) và mapping vào plugins/Geyser-Spigot khi server khởi động
   auto-sync-geyser: true

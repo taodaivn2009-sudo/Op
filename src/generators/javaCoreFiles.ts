@@ -270,7 +270,7 @@ ${workflowResolveBlock}
           TAG="paper-jar-build-\${GITHUB_RUN_NUMBER}-\${GITHUB_RUN_ATTEMPT}"
           TITLE="Plugin & Resource Packs Build #\${GITHUB_RUN_NUMBER}"
           NOTES=$(cat <<EOF
-          Automatically built PaperMC 26.3 plugin JAR + Auto-Load Java & Bedrock PE 16x16 Resource Packs (162 Pixel Art items).
+          Automatically built PaperMC 26.3 plugin JAR + Auto-Load Java & Bedrock PE 16x16 Resource Packs (216 Pixel Art items).
 
           - **Plugin JAR (Zero-Setup PC & PE):** \`\${ASSET_NAME}\` -> \`plugins/\`
           - **Java Edition Pack (PC 26.3):** \`\${JAVA_PACK_NAME}\` (SHA-1: \`\${JAVA_PACK_SHA1}\`)
@@ -527,7 +527,7 @@ Plugin Minecraft sinh tồn nhập vai chủ đề **One Piece** xây dựng cho
 
 ## 5. Cài đặt siêu gọn (Tự động nạp Resource Pack cho PC & PE)
 
-Người chơi **PC và PE KHÔNG cần tải hay cài thủ công bất kỳ gói tài nguyên nào** — chỉ cần vào server là tự động nạp đủ 162 hình ảnh 16×16:
+Người chơi **PC và PE KHÔNG cần tải hay cài thủ công bất kỳ gói tài nguyên nào** — chỉ cần vào server là tự động nạp đủ 216 hình ảnh 16×16:
 
 1. Tải duy nhất file **Plugin JAR (\`*-build-*.jar\`)** từ mục **GitHub Releases** và thả vào thư mục \`plugins/\` của máy chủ **PaperMC 26.3 (Java 25)**.
 2. **Với PC (Java Edition):** Plugin đã nhúng sẵn đường dẫn cố định và mã \`SHA-1\` từ bản phát hành mới nhất, tự động gửi gói tài nguyên chồng lên (không ghi đè pack cũ của server) khi người chơi vào game.
@@ -653,7 +653,7 @@ resource-pack:
   # Để trống để tự dùng link cố định + SHA-1 mới nhất từ GitHub Releases đã nhúng sẵn trong file .jar
   java-url: ""
   java-sha1: ""
-  prompt-message: "Tải gói tài nguyên OnePieceFruits (162 hình ảnh Trái Ác Quỷ, Chiêu & Haki 16x16)?"
+  prompt-message: "Tải gói tài nguyên OnePieceFruits (216 hình ảnh Trái Ác Quỷ, Chiêu, Chủng Tộc, Vũ Khí & Haki 16x16)?"
   kick-message: "Server yêu cầu bật gói tài nguyên OnePieceFruits! Hãy bật 'Server Resource Packs: Enabled' rồi vào lại."
   # Tự động giải nén gói PE (.mcpack) và mapping vào plugins/Geyser-Spigot khi server khởi động
   auto-sync-geyser: true
@@ -918,6 +918,8 @@ public final class OnePiecePlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        getConfig().options().copyDefaults(true);
+        saveConfig();
 
         File dbFile = new File(getDataFolder(), "onepiece.db");
         this.storage = new SQLiteStorage(this, dbFile);

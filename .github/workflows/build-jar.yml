@@ -76,14 +76,17 @@ jobs:
           PE_PACK_PATH="${PACK_DIR}/${PE_PACK_NAME}"
           GEYSER_MAP_PATH="${PACK_DIR}/onepiece_mappings.json"
 
-          if [ -f "packs/${JAVA_PACK_NAME}" ] && [ -f "src/main/resources/bundled-packs/${PE_PACK_NAME}" ] && [ -f "src/main/resources/bundled-packs/onepiece_mappings.json" ]; then
+          if [ -f "scripts/generate-packs.ts" ]; then
+            echo "Generating fresh Java 26.3 & Bedrock PE resource packs from TypeScript sources..."
+            npm install --no-audit --no-fund --legacy-peer-deps
+            npx tsx scripts/generate-packs.ts --out-dir "$PACK_DIR" --bundle-dir "src/main/resources/bundled-packs"
+          elif [ -f "packs/${JAVA_PACK_NAME}" ] && [ -f "src/main/resources/bundled-packs/${PE_PACK_NAME}" ] && [ -f "src/main/resources/bundled-packs/onepiece_mappings.json" ]; then
             cp "packs/${JAVA_PACK_NAME}" "$JAVA_PACK_PATH"
             cp "src/main/resources/bundled-packs/${PE_PACK_NAME}" "$PE_PACK_PATH"
             cp "src/main/resources/bundled-packs/onepiece_mappings.json" "$GEYSER_MAP_PATH"
           else
-            echo "Generating fresh Java 26.3 & Bedrock PE resource packs from TypeScript sources..."
-            npm install --no-audit --no-fund --legacy-peer-deps
-            npx tsx scripts/generate-packs.ts --out-dir "$PACK_DIR" --bundle-dir "src/main/resources/bundled-packs"
+            echo "::error::Neither scripts/generate-packs.ts nor prebuilt packs were found."
+            exit 1
           fi
 
           JAVA_PACK_SHA1=$(sha1sum "$JAVA_PACK_PATH" | awk '{print $1}')

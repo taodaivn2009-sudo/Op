@@ -130,6 +130,9 @@ public final class EncyclopediaGUI implements Listener {
             lore.add(Component.text("Bấm để mở trang Sách đọc chi tiết.", NamedTextColor.AQUA)
                     .decoration(TextDecoration.ITALIC, false));
             meta.lore(lore);
+            if (entry.isPlayableOnServer() && plugin.getItemFactory() != null) {
+                plugin.getItemFactory().applyFruitModel(meta, entry.playableFruitId());
+            }
             stack.setItemMeta(meta);
         }
         return stack;

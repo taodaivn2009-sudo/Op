@@ -18,15 +18,57 @@ export interface FullResourcePackBundle {
   materialCount: number;
 }
 
+const VANILLA_BLOCK_ITEMS = new Set([
+  'anvil', 'beacon', 'blue_ice', 'bone_block', 'cobblestone', 'crying_obsidian',
+  'end_rod', 'glass', 'gold_block', 'ice', 'light_blue_stained_glass', 'lightning_rod',
+  'lime_stained_glass', 'magma_block', 'obsidian', 'packed_ice', 'polished_blackstone',
+  'red_sand', 'sand', 'sandstone', 'slime_block', 'snow_block', 'soul_sand', 'tnt', 'white_wool',
+]);
+
+function resolveVanillaItemFallback(matLower: string): Record<string, unknown> {
+  if (matLower === 'respawn_anchor') {
+    return { type: 'minecraft:model', model: 'minecraft:block/respawn_anchor_0' };
+  }
+  if (matLower === 'enchanted_golden_apple') {
+    return { type: 'minecraft:model', model: 'minecraft:item/golden_apple' };
+  }
+  if (matLower === 'lingering_potion') {
+    return {
+      type: 'minecraft:model',
+      model: 'minecraft:item/lingering_potion',
+      tints: [{ type: 'minecraft:potion', default: -13083194 }],
+    };
+  }
+  if (matLower === 'shield') {
+    return {
+      type: 'minecraft:condition',
+      property: 'minecraft:using_item',
+      on_true: { type: 'minecraft:special', base: 'minecraft:item/shield_blocking', model: { type: 'minecraft:shield' } },
+      on_false: { type: 'minecraft:special', base: 'minecraft:item/shield', model: { type: 'minecraft:shield' } },
+    };
+  }
+  if (matLower === 'wither_skeleton_skull') {
+    return {
+      type: 'minecraft:special',
+      base: 'minecraft:item/template_skull',
+      model: { type: 'minecraft:head', kind: 'wither_skeleton' },
+    };
+  }
+  if (VANILLA_BLOCK_ITEMS.has(matLower)) {
+    return { type: 'minecraft:model', model: `minecraft:block/${matLower}` };
+  }
+  return { type: 'minecraft:model', model: `minecraft:item/${matLower}` };
+}
+
 /**
  * Xây dựng trọn bộ Gói Tài Nguyên Java (PaperMC 26.3 .zip),
- * Gói Tài Nguyên Bedrock/PE (.mcpack) và file Geyser Custom Item API v2 mapping.
+ * Gói Tài Nguyên Bedrock/PE (.mcpack) và file Geyser Custom Item mapping.
  */
 export function buildResourcePackBundle(config: PluginConfig): FullResourcePackBundle {
   const assets = generateAllTextureAssets(config);
   const packIconPng = renderPackIcon64PNG();
 
-  // Nhóm toàn bộ 116 vật phẩm theo Vanilla Material
+  // Nhóm toàn bộ vật phẩm theo Vanilla Material (100% vật phẩm 2D phẳng an toàn cho cả Java 26.3 & Geyser Bedrock)
   const byMaterial: Record<string, TextureAssetItem[]> = {};
   for (const item of assets) {
     const matKey = item.material.toLowerCase();
@@ -63,25 +105,35 @@ export function buildResourcePackBundle(config: PluginConfig): FullResourcePackB
     content: packIconPng,
   });
 
-  // 1a. Tạo file range_dispatch cho TẤT CẢ vật phẩm nền vanilla được dùng (~79 materials)
+  // 1a. Tạo file range_dispatch cho TẤT CẢ vật phẩm nền vanilla được dùng (kèm chặn ngưỡng trên tránh dính texture nhầm)
   for (const [matLower, items] of Object.entries(byMaterial)) {
     const sorted = [...items].sort((a, b) => a.customModelData - b.customModelData);
+    const fallbackModel = resolveVanillaItemFallback(matLower);
+    const entries: Array<{ threshold: number; model: Record<string, unknown> }> = [];
+    for (let i = 0; i < sorted.length; i++) {
+      const it = sorted[i];
+      entries.push({
+        threshold: it.customModelData,
+        model: {
+          type: 'minecraft:model',
+          model: it.javaModelPath,
+        },
+      });
+      const next = sorted[i + 1];
+      if (!next || next.customModelData > it.customModelData + 1) {
+        entries.push({
+          threshold: it.customModelData + 1,
+          model: fallbackModel,
+        });
+      }
+    }
     const dispatchJson = {
       model: {
         type: 'minecraft:range_dispatch',
         property: 'minecraft:custom_model_data',
         index: 0,
-        fallback: {
-          type: 'minecraft:model',
-          model: `minecraft:item/${matLower}`,
-        },
-        entries: sorted.map((it) => ({
-          threshold: it.customModelData,
-          model: {
-            type: 'minecraft:model',
-            model: it.javaModelPath,
-          },
-        })),
+        fallback: fallbackModel,
+        entries,
       },
     };
     javaPackFiles.push({
@@ -90,7 +142,7 @@ export function buildResourcePackBundle(config: PluginConfig): FullResourcePackB
     });
   }
 
-  // 1b. Tạo item definition (cho item_model component 26.3), model JSON & PNG 16x16 cho cả 116 vật phẩm
+  // 1b. Tạo item definition (cho item_model component 26.3), model JSON & PNG 16x16 cho toàn bộ vật phẩm
   for (const item of assets) {
     javaPackFiles.push({
       relativePath: `assets/onepiece/items/${item.key}.json`,
@@ -140,14 +192,14 @@ export function buildResourcePackBundle(config: PluginConfig): FullResourcePackB
           name: `${config.pluginName} PE Pack`,
           description: `One Piece Resource Pack 16x16 Vanilla (${assets.length} vật phẩm: ${assets.filter((a) => a.group === 'fruit').length} Trái, ${assets.filter((a) => a.group === 'skill').length} Chiêu, 10 Chủng Tộc, Haki, Vũ Khí, Sách & Đá Biển) cho GeyserMC`,
           uuid: '8b2c4e10-7a11-4d8e-9b52-202626300001',
-          version: [1, 4, 0],
-          min_engine_version: [1, 20, 0],
+          version: [2, 1, 0],
+          min_engine_version: [1, 21, 0],
         },
         modules: [
           {
             type: 'resources',
             uuid: '8b2c4e10-7a11-4d8e-9b52-202626300002',
-            version: [1, 5, 0],
+            version: [2, 1, 0],
           },
         ],
       },

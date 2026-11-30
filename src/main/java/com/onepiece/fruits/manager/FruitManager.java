@@ -404,6 +404,9 @@ public final class FruitManager {
                 && plugin.getConfig().getBoolean("general.give-creative-remover-in-creative", true)) {
             giveOrDropSafe(player, itemFactory.createFruitRemoverItem());
         }
+
+        // Tự động nâng cấp material & gắn lại CustomModelData cho Trái Ác Quỷ / Vũ khí / Vật phẩm cũ trong túi đồ
+        itemFactory.refreshExistingLootTextures(player, this);
     }
 
     private void giveOrDropSafe(Player player, ItemStack stack) {

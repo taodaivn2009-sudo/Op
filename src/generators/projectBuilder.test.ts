@@ -147,3 +147,119 @@ test('3D transformations (BlockDisplay, TextDisplay, synced glow) and Gear 5 Nik
   assert.equal(cmd.includes('GEAR 5: THẦN MẶT TRỜI NIKA'), true);
 });
 
+test('all 216 Java 26.3, Bedrock PE & Geyser textures use safe 2D flat base items with valid models, manifest, and synced Java code', async () => {
+  const { buildResourcePackBundle } = await import('./resourcePackFiles');
+  const config = buildDefaultPluginConfig();
+  const bundle = buildResourcePackBundle(config);
+
+  assert.equal(bundle.assets.length, 216, `Expected 216 texture assets, got ${bundle.assets.length}`);
+
+  const FORBIDDEN_MATERIALS = new Set([
+    'ANVIL', 'BEACON', 'BELL', 'BLUE_ICE', 'BONE_BLOCK', 'CAMPFIRE', 'COBBLESTONE',
+    'COBWEB', 'CRYING_OBSIDIAN', 'DEAD_BUSH', 'ENCHANTED_GOLDEN_APPLE', 'END_CRYSTAL',
+    'END_ROD', 'FIRE_CORAL', 'GLASS', 'GOLD_BLOCK', 'ICE', 'LIGHTNING_ROD',
+    'LIGHT_BLUE_STAINED_GLASS', 'LIME_STAINED_GLASS', 'LINGERING_POTION', 'MAGMA_BLOCK',
+    'OBSIDIAN', 'OCELOT_SPAWN_EGG', 'PACKED_ICE', 'PINK_PETALS', 'POINTED_DRIPSTONE',
+    'POLISHED_BLACKSTONE', 'POWDER_SNOW_BUCKET', 'RED_SAND', 'RED_TULIP', 'RESPAWN_ANCHOR',
+    'ROSE_BUSH', 'SAND', 'SANDSTONE', 'SHIELD', 'SLIME_BLOCK', 'SNOW_BLOCK', 'SOUL_CAMPFIRE',
+    'SOUL_LANTERN', 'SOUL_SAND', 'SOUL_TORCH', 'SUNFLOWER', 'TNT', 'TRIDENT', 'WHITE_WOOL',
+    'WITHER_SKELETON_SKULL',
+  ]);
+
+  const seenMatCmd = new Set<string>();
+  const javaPathSet = new Set(bundle.javaPackFiles.map((f) => f.relativePath));
+  const bedrockPathSet = new Set(bundle.bedrockPackFiles.map((f) => f.relativePath));
+
+  for (const asset of bundle.assets) {
+    assert.equal(
+      FORBIDDEN_MATERIALS.has(asset.material),
+      false,
+      `Asset ${asset.key} uses Geyser/Java-unsafe material ${asset.material}`
+    );
+    assert.ok(asset.customModelData > 0, `Asset ${asset.key} must have positive customModelData`);
+    const matCmdKey = `${asset.material}:${asset.customModelData}`;
+    assert.equal(seenMatCmd.has(matCmdKey), false, `Duplicate material+CMD pair ${matCmdKey}`);
+    seenMatCmd.add(matCmdKey);
+
+    assert.ok(asset.pngBytes.length > 60, `Asset ${asset.key} PNG bytes unexpectedly small`);
+    // Valid PNG magic header 89 50 4E 47
+    assert.equal(asset.pngBytes[0], 0x89);
+    assert.equal(asset.pngBytes[1], 0x50);
+    assert.equal(asset.pngBytes[2], 0x4e);
+    assert.equal(asset.pngBytes[3], 0x47);
+
+    assert.ok(javaPathSet.has(`assets/minecraft/items/${asset.material.toLowerCase()}.json`));
+    assert.ok(javaPathSet.has(`assets/onepiece/items/${asset.key}.json`));
+    assert.ok(javaPathSet.has(`assets/onepiece/models/item/${asset.key}.json`));
+    assert.ok(javaPathSet.has(`assets/onepiece/textures/item/${asset.key}.png`));
+    assert.ok(bedrockPathSet.has(`textures/items/${asset.key}.png`));
+  }
+
+  // Verify Java 26.3 range_dispatch files have exact upper-bound fallback resets
+  const dispatchFiles = bundle.javaPackFiles.filter((f) => f.relativePath.startsWith('assets/minecraft/items/'));
+  assert.equal(dispatchFiles.length, bundle.materialCount);
+  for (const df of dispatchFiles) {
+    const parsed = JSON.parse(String(df.content));
+    assert.equal(parsed.model.type, 'minecraft:range_dispatch');
+    assert.equal(parsed.model.property, 'minecraft:custom_model_data');
+    assert.equal(parsed.model.index, 0);
+    assert.ok(parsed.model.fallback.model.startsWith('minecraft:item/'));
+    const entries = parsed.model.entries as Array<{ threshold: number; model: { model: string } }>;
+    assert.ok(entries.length >= 2, `${df.relativePath} must include upper-bound reset entry`);
+    assert.equal(
+      entries[entries.length - 1].model.model,
+      parsed.model.fallback.model,
+      `${df.relativePath} last range_dispatch entry must reset to vanilla fallback`
+    );
+  }
+
+  // Verify Bedrock manifest versions are identical and bumped to [2, 1, 0]
+  const manifestRaw = bundle.bedrockPackFiles.find((f) => f.relativePath === 'manifest.json')?.content;
+  assert.ok(manifestRaw);
+  const manifest = JSON.parse(String(manifestRaw));
+  assert.deepEqual(manifest.header.version, [2, 1, 0]);
+  assert.deepEqual(manifest.modules[0].version, [2, 1, 0]);
+
+  // Verify Geyser mapping covers every single asset
+  const geyserMap = JSON.parse(bundle.geyserMappingJson);
+  const mappedNames = new Set<string>();
+  for (const entries of Object.values(geyserMap.items) as Array<Array<{ name: string; icon: string }>>) {
+    for (const e of entries) {
+      mappedNames.add(e.name);
+      assert.equal(e.icon, e.name);
+    }
+  }
+  assert.equal(mappedNames.size, 216);
+
+  // Verify all texture-related Java files on disk match generated project byte-for-byte
+  const generatedFiles = buildFullProject(config);
+  const byPath = new Map(generatedFiles.map((f) => [f.path, f.content]));
+  for (const relPath of [
+    'src/main/java/com/onepiece/fruits/OnePiecePlugin.java',
+    'src/main/java/com/onepiece/fruits/manager/ItemFactory.java',
+    'src/main/java/com/onepiece/fruits/manager/ResourcePackManager.java',
+    'src/main/java/com/onepiece/fruits/book/EncyclopediaGUI.java',
+    'src/main/java/com/onepiece/fruits/fruit/LogiaFruits.java',
+    'src/main/java/com/onepiece/fruits/fruit/ZoanFruits.java',
+    'src/main/java/com/onepiece/fruits/fruit/ParameciaFruits.java',
+    'src/main/java/com/onepiece/fruits/manager/FruitManager.java',
+  ]) {
+    const diskContent = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8');
+    assert.equal(byPath.get(relPath), diskContent, `Generated ${relPath} must match disk byte-for-byte`);
+  }
+
+  const itemFactory = byPath.get('src/main/java/com/onepiece/fruits/manager/ItemFactory.java')!;
+  assert.equal(itemFactory.includes('CustomModelDataComponent'), true);
+  assert.equal(itemFactory.includes('DEFAULT_SKILL_CMDS'), true);
+  assert.equal(itemFactory.includes('DEFAULT_FRUIT_CMDS'), true);
+  assert.equal(itemFactory.includes('refreshExistingLootTextures'), true);
+  assert.equal(itemFactory.includes('applyFruitModel'), true);
+
+  const pluginMain = byPath.get('src/main/java/com/onepiece/fruits/OnePiecePlugin.java')!;
+  assert.equal(pluginMain.includes('copyDefaults(true)'), true);
+
+  const encGui = byPath.get('src/main/java/com/onepiece/fruits/book/EncyclopediaGUI.java')!;
+  assert.equal(encGui.includes('applyFruitModel'), true);
+});
+
+

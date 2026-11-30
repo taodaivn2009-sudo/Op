@@ -69,6 +69,8 @@ public final class OnePiecePlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        getConfig().options().copyDefaults(true);
+        saveConfig();
 
         File dbFile = new File(getDataFolder(), "onepiece.db");
         this.storage = new SQLiteStorage(this, dbFile);
