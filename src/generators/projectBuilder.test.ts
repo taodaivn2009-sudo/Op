@@ -253,6 +253,9 @@ test('all 216 Java 26.3, Bedrock PE & Geyser textures use safe 2D flat base item
     'src/main/java/com/onepiece/fruits/fruit/ZoanFruits.java',
     'src/main/java/com/onepiece/fruits/fruit/ParameciaFruits.java',
     'src/main/java/com/onepiece/fruits/manager/FruitManager.java',
+    'src/main/java/com/onepiece/fruits/listener/WorldLootListener.java',
+    'src/main/java/com/onepiece/fruits/manager/StructureManager.java',
+    'src/main/resources/plugin.yml',
   ]) {
     const diskContent = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8');
     assert.equal(byPath.get(relPath), diskContent, `Generated ${relPath} must match disk byte-for-byte`);
@@ -268,6 +271,20 @@ test('all 216 Java 26.3, Bedrock PE & Geyser textures use safe 2D flat base item
   const pluginMain = byPath.get('src/main/java/com/onepiece/fruits/OnePiecePlugin.java')!;
   assert.equal(pluginMain.includes('copyDefaults(true)'), true);
   assert.equal(pluginMain.includes('resourcePackManager.shutdown()'), true);
+  assert.equal(pluginMain.includes('registerBetterStructuresHook'), true);
+
+  const worldLoot = byPath.get('src/main/java/com/onepiece/fruits/listener/WorldLootListener.java')!;
+  assert.equal(worldLoot.includes('com.magmaguy.betterstructures.api.ChestFillEvent'), true);
+  assert.equal(worldLoot.includes('getSnapshotInventory'), true);
+  assert.equal(worldLoot.includes('better-structures.fruit-chance'), true);
+  assert.equal(worldLoot.includes('better-structures.seaprism-chance'), true);
+
+  const structureMgr = byPath.get('src/main/java/com/onepiece/fruits/manager/StructureManager.java')!;
+  assert.equal(structureMgr.includes('getBoolean("structures.enabled", false)'), true);
+
+  const configYml = byPath.get('src/main/resources/config.yml')!;
+  assert.equal(configYml.includes('structures:\n  enabled: false'), true);
+  assert.equal(configYml.includes('better-structures:\n  enabled: true'), true);
 
   const rpMgr = byPath.get('src/main/java/com/onepiece/fruits/manager/ResourcePackManager.java')!;
   assert.equal(rpMgr.includes('java.pack.mirrors'), true);

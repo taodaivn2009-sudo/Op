@@ -169,7 +169,11 @@ public final class OnePiecePlugin extends JavaPlugin {
         pm.registerEvents(new ItemProtectionListener(itemFactory), this);
         pm.registerEvents(new SkillInteractListener(this, fruitManager, hakiManager, itemFactory, encyclopediaGUI, seaPrismConfirmGUI, progressionManager), this);
         pm.registerEvents(new CombatListener(this, fruitManager, hakiManager, progressionManager), this);
-        pm.registerEvents(new WorldLootListener(this, fruitManager, itemFactory, progressionManager), this);
+        WorldLootListener worldLootListener = new WorldLootListener(this, fruitManager, itemFactory, progressionManager);
+        pm.registerEvents(worldLootListener, this);
+        if (!worldLootListener.registerBetterStructuresHook()) {
+            Bukkit.getScheduler().runTaskLater(this, worldLootListener::registerBetterStructuresHook, 1L);
+        }
         pm.registerEvents(structureManager, this);
         pm.registerEvents(resourcePackManager, this);
         pm.registerEvents(encyclopediaGUI, this);

@@ -6,24 +6,34 @@ import com.onepiece.fruits.manager.FruitManager;
 import com.onepiece.fruits.manager.ItemFactory;
 import com.onepiece.fruits.manager.ProgressionManager;
 import com.onepiece.fruits.model.PlayerProfile;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.block.Container;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.world.LootGenerateEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.bukkit.plugin.EventExecutor;
 
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.logging.Level;
 
 public final class WorldLootListener implements Listener {
 
@@ -35,6 +45,7 @@ public final class WorldLootListener implements Listener {
     private final NamespacedKey keyLastSkillCaster;
     private final NamespacedKey keyLastSkillTime;
     private final NamespacedKey keyNpcRole;
+    private boolean betterStructuresHooked = false;
 
     public WorldLootListener(OnePiecePlugin plugin, FruitManager fruitManager,
                              ItemFactory itemFactory, ProgressionManager progressionManager) {
@@ -46,6 +57,119 @@ public final class WorldLootListener implements Listener {
         this.keyLastSkillCaster = new NamespacedKey(plugin, "last_skill_caster");
         this.keyLastSkillTime = new NamespacedKey(plugin, "last_skill_time");
         this.keyNpcRole = new NamespacedKey(plugin, "op_npc_role");
+    }
+
+    /**
+     * Tự động kết nối sự kiện ChestFillEvent của plugin BetterStructures (bằng reflection không cần phụ thuộc biên dịch).
+     */
+    public boolean registerBetterStructuresHook() {
+        if (betterStructuresHooked) {
+            return true;
+        }
+        if (Bukkit.getPluginManager().getPlugin("BetterStructures") == null) {
+            return false;
+        }
+        try {
+            Class<?> rawEventClass = Class.forName("com.magmaguy.betterstructures.api.ChestFillEvent");
+            Class<? extends Event> chestFillEventClass = rawEventClass.asSubclass(Event.class);
+            Method getContainerMethod = rawEventClass.getMethod("getContainer");
+            Method getTreasureFilenameMethod = rawEventClass.getMethod("getTreasureConfigFilename");
+
+            EventExecutor executor = (listener, event) -> {
+                if (!chestFillEventClass.isInstance(event)) {
+                    return;
+                }
+                handleBetterStructuresChestFill(event, getContainerMethod, getTreasureFilenameMethod);
+            };
+
+            Bukkit.getPluginManager().registerEvent(
+                    chestFillEventClass,
+                    this,
+                    EventPriority.NORMAL,
+                    executor,
+                    plugin,
+                    true
+            );
+            this.betterStructuresHooked = true;
+            plugin.getLogger().info("[BetterStructures] Đã tự động tích hợp rương loot BetterStructures (Trái Ác Quỷ & Tinh Chất Đá Biển)!");
+            return true;
+        } catch (Throwable ex) {
+            plugin.getLogger().log(Level.WARNING, "[BetterStructures] Phát hiện BetterStructures nhưng không thể đăng ký ChestFillEvent: " + ex.getMessage());
+            return false;
+        }
+    }
+
+    private void handleBetterStructuresChestFill(Event event, Method getContainerMethod, Method getTreasureFilenameMethod) {
+        if (!plugin.getConfig().getBoolean("better-structures.enabled", true)) {
+            return;
+        }
+        try {
+            Object containerObj = getContainerMethod.invoke(event);
+            if (!(containerObj instanceof Container container)) {
+                return;
+            }
+            Object filenameObj = getTreasureFilenameMethod.invoke(event);
+            String treasureFile = filenameObj != null ? filenameObj.toString().toLowerCase(Locale.ROOT) : "";
+
+            List<String> filters = plugin.getConfig().getStringList("better-structures.treasure-filter");
+            if (!filters.isEmpty()) {
+                boolean matched = false;
+                for (String f : filters) {
+                    if (f != null && !f.isBlank() && treasureFile.contains(f.trim().toLowerCase(Locale.ROOT))) {
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched) {
+                    return;
+                }
+            }
+
+            Inventory snapshotInv = container.getSnapshotInventory();
+            ThreadLocalRandom rng = ThreadLocalRandom.current();
+
+            double fruitChance = plugin.getConfig().getDouble("better-structures.fruit-chance", 0.14);
+            if (fruitChance > 0.0 && rng.nextDouble() < fruitChance) {
+                DevilFruit fruit = fruitManager.getWeightedRandomFruit();
+                if (fruit != null) {
+                    addToRandomEmptySlot(snapshotInv, itemFactory.createPhysicalFruitItem(fruit), rng);
+                }
+            }
+
+            double seaprismChance = plugin.getConfig().getDouble("better-structures.seaprism-chance", 0.22);
+            if (seaprismChance > 0.0 && rng.nextDouble() < seaprismChance) {
+                int maxAmt = Math.max(1, Math.min(16, plugin.getConfig().getInt("better-structures.seaprism-max-amount", 2)));
+                int count = rng.nextInt(1, maxAmt + 1);
+                ItemStack essence = itemFactory.createSeaPrismEssenceItem();
+                essence.setAmount(count);
+                addToRandomEmptySlot(snapshotInv, essence, rng);
+            }
+
+            double scrollChance = plugin.getConfig().getDouble("better-structures.conqueror-scroll-chance", 0.03);
+            if (scrollChance > 0.0 && rng.nextDouble() < scrollChance) {
+                addToRandomEmptySlot(snapshotInv, itemFactory.createConquerorScrollItem(), rng);
+            }
+        } catch (Throwable ex) {
+            plugin.getLogger().log(Level.WARNING, "[BetterStructures] Lỗi khi chèn vật phẩm One Piece vào rương: " + ex.getMessage());
+        }
+    }
+
+    private static void addToRandomEmptySlot(Inventory inv, ItemStack item, ThreadLocalRandom rng) {
+        if (inv == null || item == null) return;
+        List<Integer> emptySlots = new ArrayList<>();
+        int size = inv.getSize();
+        for (int i = 0; i < size; i++) {
+            ItemStack cur = inv.getItem(i);
+            if (cur == null || cur.getType().isAir()) {
+                emptySlots.add(i);
+            }
+        }
+        if (!emptySlots.isEmpty()) {
+            int slot = emptySlots.get(rng.nextInt(emptySlots.size()));
+            inv.setItem(slot, item);
+        } else {
+            inv.addItem(item);
+        }
     }
 
     /**

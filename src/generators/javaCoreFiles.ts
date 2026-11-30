@@ -581,6 +581,7 @@ version: '\${project.version}'
 main: com.onepiece.fruits.OnePiecePlugin
 api-version: '26.3'
 loadbefore: [Geyser-Spigot, Geyser-Paper]
+softdepend: [BetterStructures]
 authors: [GrandLineForge]
 description: Plugin One Piece RPG 4 Giai Đoạn (32 Trái Ác Quỷ, 123 Chiêu VFX 3D, Thuộc Tính, Haki, Supply Drop & Bounty) cho PaperMC 26.3 + Geyser/Floodgate.
 libraries:
@@ -799,7 +800,7 @@ races:
 # Hệ thống Công trình Thế giới (Đất liền & Tàu Ngoài Khơi)
 # =============================================================
 structures:
-  enabled: true
+  enabled: false
   min-spawn-distance: 160
   # Khoảng cách lưới phân vùng (tính theo chunk): cân bằng, dễ gặp và không gây lag
   land-region-chunks: 14
@@ -817,6 +818,22 @@ structures:
     outpost-seaprism-chance: 0.28
     pirate-ship-seaprism-chance: 0.30
     marine-ship-seaprism-chance: 0.42
+
+# =============================================================
+# Tích hợp rương loot BetterStructures (tự động chèn Trái Ác Quỷ & Tinh Chất Đá Biển)
+# =============================================================
+better-structures:
+  enabled: true
+  # Tỷ lệ ra Trái Ác Quỷ vật lý (ngẫu nhiên đủ 32 trái theo tỷ lệ 70/25/5) trong mỗi rương BetterStructures
+  fruit-chance: 0.14
+  # Tỷ lệ ra Tinh Chất Đá Biển trong mỗi rương BetterStructures
+  seaprism-chance: 0.22
+  # Số lượng Tinh Chất Đá Biển tối đa mỗi lần trúng (ngẫu nhiên từ 1 đến max)
+  seaprism-max-amount: 2
+  # Tỷ lệ ra Cuộn Thức Tỉnh Haki Bá Vương cực hiếm (đặt 0.0 để tắt)
+  conqueror-scroll-chance: 0.03
+  # Để trống [] để áp dụng cho MỌI rương BetterStructures; hoặc liệt kê tên file treasure (vd: treasure_overworld_surface.yml)
+  treasure-filter: []
 
 # =============================================================
 # Hệ thống Vũ Khí Hải Tặc & Hải Quân (Dao, Súng Hỏa Mai, Súng Trường & Đạn Cực Hiếm)
@@ -1060,7 +1077,11 @@ public final class OnePiecePlugin extends JavaPlugin {
         pm.registerEvents(new ItemProtectionListener(itemFactory), this);
         pm.registerEvents(new SkillInteractListener(this, fruitManager, hakiManager, itemFactory, encyclopediaGUI, seaPrismConfirmGUI, progressionManager), this);
         pm.registerEvents(new CombatListener(this, fruitManager, hakiManager, progressionManager), this);
-        pm.registerEvents(new WorldLootListener(this, fruitManager, itemFactory, progressionManager), this);
+        WorldLootListener worldLootListener = new WorldLootListener(this, fruitManager, itemFactory, progressionManager);
+        pm.registerEvents(worldLootListener, this);
+        if (!worldLootListener.registerBetterStructuresHook()) {
+            Bukkit.getScheduler().runTaskLater(this, worldLootListener::registerBetterStructuresHook, 1L);
+        }
         pm.registerEvents(structureManager, this);
         pm.registerEvents(resourcePackManager, this);
         pm.registerEvents(encyclopediaGUI, this);

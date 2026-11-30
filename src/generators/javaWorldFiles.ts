@@ -596,7 +596,7 @@ public final class StructureManager implements Listener {
     }
 
     public boolean isAutoGenerationEnabled() {
-        return plugin.getConfig().getBoolean("structures.enabled", true);
+        return plugin.getConfig().getBoolean("structures.enabled", false);
     }
 
     public boolean toggleAutoGeneration() {
