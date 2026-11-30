@@ -56,11 +56,9 @@ public final class RaceProgress {
     public String getRaceId() { return raceId; }
     public int getEvolutionTier() { return evolutionTier; }
     public void setEvolutionTier(int tier) { this.evolutionTier = Math.max(1, Math.min(4, tier)); }
-    public String getEvolutionName() { return RaceType.getEvolutionLabel(evolutionTier); }
 
     public int getMasteryLevel() { return masteryLevel; }
     public void setMasteryLevel(int lvl) { this.masteryLevel = Math.max(1, Math.min(6, lvl)); }
-    public String getMasteryTitle() { return RaceType.getMasteryRankName(masteryLevel); }
 
     public double getMasteryXp() { return masteryXp; }
     public void setMasteryXp(double xp) { this.masteryXp = Math.max(0.0, xp); }
@@ -198,4 +196,6 @@ public final class RaceProgress {
     }
     public boolean isDailyClaimed() { ensureDailyFresh(); return dailyClaimed; }
     public void setDailyClaimed(boolean dailyClaimed) { ensureDailyFresh(); this.dailyClaimed = dailyClaimed; }
+    public String getEvolutionName() { return RaceType.getEvolutionLabel(evolutionTier); }
+    public String getMasteryTitle() { return RaceType.getMasteryRankName(masteryLevel); }
 }

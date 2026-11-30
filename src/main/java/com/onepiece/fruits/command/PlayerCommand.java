@@ -174,12 +174,32 @@ public final class PlayerCommand implements CommandExecutor, TabCompleter {
             return true;
         }
 
-        player.sendMessage(Component.text("====== CHIÊU THỨC: " + fruit.getJapaneseName()
-                + " (Thông Thạo Lv." + profile.getFruitMastery() + ") ======", fruit.getType().getColor()));
-        List<Skill> skills = fruit.getSkills();
+        List<Skill> skills;
+        if ("gomu_gomu".equalsIgnoreCase(fruit.getId())) {
+            int gear = profile.getActiveGomuGear();
+            skills = new java.util.ArrayList<>();
+            for (String sid : com.onepiece.fruits.fruit.ParameciaFruits.getGomuSkillIdsForGear(gear, profile.isGomuSnakeman())) {
+                Skill s = fruit.getSkillById(sid);
+                if (s != null) skills.add(s);
+            }
+            String gLabel = switch (gear) {
+                case 2 -> "Gear 2: Hơi Nước";
+                case 3 -> "Gear 3: Bóng Xương";
+                case 4 -> profile.isGomuSnakeman() ? "Gear 4: Snakeman" : "Gear 4: Boundman";
+                case 5 -> "Gear 5: Thần Mặt Trời Nika";
+                default -> "Gear 1: Cơ Bản";
+            };
+            player.sendMessage(Component.text("====== " + gLabel + " (Thông Thạo Lv." + profile.getFruitMastery() + ") ======", fruit.getType().getColor()));
+        } else {
+            skills = fruit.getSkills();
+            player.sendMessage(Component.text("====== CHIÊU THỨC: " + fruit.getJapaneseName()
+                    + " (Thông Thạo Lv." + profile.getFruitMastery() + ") ======", fruit.getType().getColor()));
+        }
         for (int i = 0; i < skills.size(); i++) {
             Skill skill = skills.get(i);
-            boolean unlocked = profile.isSkillUnlocked(i);
+            boolean unlocked = "gomu_gomu".equalsIgnoreCase(fruit.getId()) && profile.getActiveGomuGear() >= 2
+                    ? true
+                    : profile.isSkillUnlocked(i);
             int req = PlayerProfile.getRequiredMasteryForSkill(i);
             String tierLabel = PlayerProfile.getSkillTierLabel(i);
             String specialDesc = PlayerProfile.getSpecialAbilitySummary(fruit.getType(), i);

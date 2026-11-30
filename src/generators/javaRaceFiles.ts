@@ -772,7 +772,28 @@ public final class VisualAuraManager {
                     case "neko_awakened" -> 1.35;
                     case "giraffe_awakened" -> 1.48;
                     case "seiryu_flame_dragon" -> 1.78;
-                    default -> 1.0;
+                    case "mori_forest_god" -> 1.65;
+                    case "hito_monster_point" -> 1.75;
+                    case "goru_tesoro_giant" -> 1.65;
+                    case "gasha_colossus" -> 1.80;
+                    case "hana_demonio" -> 1.65;
+                    case "ishi_golem" -> 1.85;
+                    case "kage_asgard" -> 1.78;
+                    case "soru_homies" -> 1.65;
+                    case "shiro_big_father" -> 1.85;
+                    case "shima_island_giant" -> 1.85;
+                    case "deka_colossus" -> 1.85;
+                    case "shibo_giant" -> 1.55;
+                    case "gocha_colossus" -> 1.60;
+                    case "hoya_majin" -> 1.68;
+                    case "bisu_soldier_armor" -> 1.50;
+                    case "doru_champion" -> 1.48;
+                    case "wara_straw_man" -> 1.58;
+                    case "riki_champion" -> 1.45;
+                    case "moa_100x" -> 1.45;
+                    case "tama_niwatori" -> 1.28;
+                    case "toshi_nika_future" -> 1.32;
+                    default -> 1.22;
                 };
                 targetScale = Math.max(targetScale, formScale);
             }
@@ -797,6 +818,16 @@ public final class VisualAuraManager {
             case "uo_seiryu" -> 1.55;
             case "hito_daibutsu" -> 1.80;
             case "inu_okuchi" -> 1.34;
+            case "zou_zou" -> 1.48;
+            case "ryu_allosaurus" -> 1.42;
+            case "ryu_spinosaurus" -> 1.48;
+            case "ryu_brachiosaurus" -> 1.65;
+            case "ryu_triceratops" -> 1.45;
+            case "hebi_orochi" -> 1.55;
+            case "hebi_anaconda" -> 1.35;
+            case "vegapunk_seiryu" -> 1.55;
+            case "hito_onyudo" -> 1.50;
+            case "ushi_bison" -> 1.32;
             default -> 1.18;
         };
     }
@@ -1279,7 +1310,145 @@ public final class VisualAuraManager {
                     orbitPart(Material.RED_CONCRETE, 1.05, 1.25, 0.30f, 0.30f, 0.30f, 0.0),
                     orbitPart(Material.NETHERRACK, 1.05, 1.25, 0.30f, 0.30f, 0.30f, Math.PI)
             ));
-            default -> null;
+
+            // ======================== CÁC HÌNH THÁI MỚI (109 TRÁI MỞ RỘNG) ========================
+            case "mori_forest_god" -> new FormVisualDef("🌿 THẦN RỪNG MORI MORI 🌿", NamedTextColor.GREEN, List.of(
+                    part(Material.OAK_LEAVES, 0.0, 2.16, -0.08, 0.68f, 0.42f, 0.68f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.MOSS_BLOCK, -0.68, 1.52, -0.20, 0.50f, 0.54f, 0.46f, 0.12f, AnimMode.STATIC),
+                    part(Material.MOSS_BLOCK, 0.68, 1.52, -0.20, 0.50f, 0.54f, 0.46f, -0.12f, AnimMode.STATIC),
+                    orbitPart(Material.EMERALD_BLOCK, 1.12, 1.32, 0.28f, 0.28f, 0.28f, 0.0),
+                    orbitPart(Material.OAK_LEAVES, 1.12, 1.32, 0.34f, 0.34f, 0.34f, Math.PI)
+            ));
+            case "hito_monster_point" -> new FormVisualDef("🦌 MONSTER POINT KHỔNG LỒ 🦌", NamedTextColor.GOLD, List.of(
+                    part(Material.BROWN_CONCRETE, -0.38, 2.16, -0.02, 0.22f, 0.62f, 0.22f, 0.38f, AnimMode.STATIC),
+                    part(Material.BROWN_CONCRETE, 0.38, 2.16, -0.02, 0.22f, 0.62f, 0.22f, -0.38f, AnimMode.STATIC),
+                    part(Material.BROWN_CONCRETE, -0.68, 1.48, -0.20, 0.52f, 0.56f, 0.50f, 0f, AnimMode.STATIC),
+                    part(Material.BROWN_CONCRETE, 0.68, 1.48, -0.20, 0.52f, 0.56f, 0.50f, 0f, AnimMode.STATIC)
+            ));
+            case "zoan_inu_kyubi" -> new FormVisualDef("🦊 CỬU VĨ HỒ THẦN THOẠI 🦊", NamedTextColor.GOLD, List.of(
+                    part(Material.ORANGE_CONCRETE, -0.26, 2.06, -0.02, 0.20f, 0.38f, 0.20f, 0.18f, AnimMode.STATIC),
+                    part(Material.ORANGE_CONCRETE, 0.26, 2.06, -0.02, 0.20f, 0.38f, 0.20f, -0.18f, AnimMode.STATIC),
+                    part(Material.GOLD_BLOCK, -0.56, 0.92, -0.82, 0.26f, 0.26f, 0.72f, 0.35f, AnimMode.TAIL_SWAY),
+                    part(Material.ORANGE_CONCRETE, 0.0, 0.98, -0.92, 0.28f, 0.28f, 0.78f, 0f, AnimMode.TAIL_SWAY),
+                    part(Material.GOLD_BLOCK, 0.56, 0.92, -0.82, 0.26f, 0.26f, 0.72f, -0.35f, AnimMode.TAIL_SWAY),
+                    orbitPart(Material.GLOWSTONE, 1.05, 1.38, 0.24f, 0.24f, 0.24f, 0.0)
+            ));
+            case "zoan_hebi_orochi" -> new FormVisualDef("🐍 BÁT KỲ ĐẠI XÀ OROCHI 🐍", NamedTextColor.DARK_PURPLE, List.of(
+                    part(Material.EMERALD_BLOCK, -0.66, 1.78, -0.32, 0.30f, 0.52f, 0.34f, 0.25f, AnimMode.FLOAT_BOB),
+                    part(Material.EMERALD_BLOCK, 0.0, 2.02, -0.44, 0.34f, 0.56f, 0.36f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.EMERALD_BLOCK, 0.66, 1.78, -0.32, 0.30f, 0.52f, 0.34f, -0.25f, AnimMode.FLOAT_BOB),
+                    part(Material.PURPLE_CONCRETE, 0.0, 0.78, -0.88, 0.34f, 0.34f, 0.76f, 0f, AnimMode.TAIL_SWAY)
+            ));
+            case "zoan_hito_onyudo" -> new FormVisualDef("⛩ ĐẠI SƯ ONYUDO THẦN THOẠI ⛩", NamedTextColor.GOLD, List.of(
+                    haloPart(Material.GOLD_BLOCK, 1.00, 1.72, -0.52, 0.26f, 0.0),
+                    haloPart(Material.QUARTZ_BLOCK, 1.00, 1.72, -0.52, 0.24f, Math.PI * 0.5),
+                    haloPart(Material.GOLD_BLOCK, 1.00, 1.72, -0.52, 0.26f, Math.PI),
+                    haloPart(Material.QUARTZ_BLOCK, 1.00, 1.72, -0.52, 0.24f, Math.PI * 1.5),
+                    part(Material.RED_CONCRETE, -0.58, 1.44, -0.18, 0.42f, 0.44f, 0.42f, 0f, AnimMode.STATIC),
+                    part(Material.RED_CONCRETE, 0.58, 1.44, -0.18, 0.42f, 0.44f, 0.42f, 0f, AnimMode.STATIC)
+            ));
+            case "zoan_uma_pegasus" -> new FormVisualDef("🪽 THIÊN MÃ PEGASUS 🪽", NamedTextColor.WHITE, List.of(
+                    part(Material.WHITE_CONCRETE, -0.68, 1.48, -0.38, 0.62f, 0.42f, 0.18f, 0.22f, AnimMode.WING_LEFT),
+                    part(Material.QUARTZ_BLOCK, -1.28, 1.72, -0.52, 0.68f, 0.40f, 0.18f, 0.30f, AnimMode.WING_LEFT),
+                    part(Material.WHITE_CONCRETE, 0.68, 1.48, -0.38, 0.62f, 0.42f, 0.18f, -0.22f, AnimMode.WING_RIGHT),
+                    part(Material.QUARTZ_BLOCK, 1.28, 1.72, -0.52, 0.68f, 0.40f, 0.18f, -0.30f, AnimMode.WING_RIGHT),
+                    part(Material.WHITE_WOOL, 0.0, 0.80, -0.74, 0.28f, 0.28f, 0.58f, 0f, AnimMode.TAIL_SWAY)
+            ));
+            case "zoan_vegapunk_seiryu", "zoan_pink_seiryu" -> new FormVisualDef("🐉 THANH LONG HỒNG MOMONOSUKE 🐉", NamedTextColor.LIGHT_PURPLE, List.of(
+                    part(Material.QUARTZ_BLOCK, -0.32, 2.08, -0.02, 0.20f, 0.46f, 0.20f, 0.35f, AnimMode.STATIC),
+                    part(Material.QUARTZ_BLOCK, 0.32, 2.08, -0.02, 0.20f, 0.46f, 0.20f, -0.35f, AnimMode.STATIC),
+                    part(Material.PINK_CONCRETE, 0.0, 1.56, -0.46, 0.42f, 0.54f, 0.34f, 0f, AnimMode.STATIC),
+                    part(Material.PINK_CONCRETE, 0.0, 0.72, -0.92, 0.30f, 0.30f, 0.68f, 0f, AnimMode.TAIL_SWAY),
+                    orbitPart(Material.ORANGE_STAINED_GLASS, 1.12, 1.24, 0.34f, 0.28f, 0.34f, 0.0),
+                    orbitPart(Material.GLOWSTONE, 1.12, 1.24, 0.30f, 0.28f, 0.30f, Math.PI)
+            ));
+            case "goru_tesoro_giant" -> new FormVisualDef("👑 HOÀNG KIM CỰ NHÂN TESORO 👑", NamedTextColor.GOLD, List.of(
+                    part(Material.GOLD_BLOCK, -0.68, 1.48, -0.18, 0.54f, 0.58f, 0.52f, 0f, AnimMode.STATIC),
+                    part(Material.GOLD_BLOCK, 0.68, 1.48, -0.18, 0.54f, 0.58f, 0.52f, 0f, AnimMode.STATIC),
+                    part(Material.GOLD_BLOCK, 0.0, 2.12, -0.06, 0.56f, 0.28f, 0.56f, 0f, AnimMode.FLOAT_BOB),
+                    orbitPart(Material.GLOWSTONE, 1.18, 1.32, 0.30f, 0.30f, 0.30f, 0.0),
+                    orbitPart(Material.GOLD_BLOCK, 1.18, 1.32, 0.30f, 0.30f, 0.30f, Math.PI)
+            ));
+            case "gasha_colossus" -> new FormVisualDef("⚙ ĐẠI CHIẾN GIÁP BULLET ⚙", NamedTextColor.GRAY, List.of(
+                    part(Material.IRON_BLOCK, -0.74, 1.50, -0.20, 0.58f, 0.62f, 0.54f, 0f, AnimMode.STATIC),
+                    part(Material.IRON_BLOCK, 0.74, 1.50, -0.20, 0.58f, 0.62f, 0.54f, 0f, AnimMode.STATIC),
+                    part(Material.DEEPSLATE, 0.0, 1.62, -0.46, 0.80f, 0.72f, 0.40f, 0f, AnimMode.STATIC),
+                    orbitPart(Material.IRON_BLOCK, 1.24, 1.30, 0.34f, 0.34f, 0.34f, 0.0),
+                    orbitPart(Material.RED_CONCRETE, 1.24, 1.30, 0.30f, 0.30f, 0.30f, Math.PI)
+            ));
+            case "hana_demonio" -> new FormVisualDef("😈 DEMONIO FLEUR 😈", NamedTextColor.DARK_RED, List.of(
+                    part(Material.RED_NETHER_BRICKS, -0.34, 2.08, -0.02, 0.22f, 0.52f, 0.22f, 0.32f, AnimMode.STATIC),
+                    part(Material.RED_NETHER_BRICKS, 0.34, 2.08, -0.02, 0.22f, 0.52f, 0.22f, -0.32f, AnimMode.STATIC),
+                    part(Material.RED_CONCRETE, -0.76, 1.52, -0.38, 0.64f, 0.46f, 0.20f, 0.24f, AnimMode.WING_LEFT),
+                    part(Material.RED_CONCRETE, 0.76, 1.52, -0.38, 0.64f, 0.46f, 0.20f, -0.24f, AnimMode.WING_RIGHT)
+            ));
+            case "ishi_golem", "shima_island_giant", "deka_colossus" -> new FormVisualDef("🗿 CỰ NHÂN ĐẠI THẠCH 🗿", NamedTextColor.GRAY, List.of(
+                    part(Material.STONE, -0.74, 1.52, -0.22, 0.58f, 0.64f, 0.54f, 0f, AnimMode.STATIC),
+                    part(Material.STONE, 0.74, 1.52, -0.22, 0.58f, 0.64f, 0.54f, 0f, AnimMode.STATIC),
+                    part(Material.DEEPSLATE, 0.0, 1.68, -0.46, 0.84f, 0.72f, 0.44f, 0f, AnimMode.STATIC)
+            ));
+            case "kage_asgard" -> new FormVisualDef("👁 SHADOW'S ASGARD 👁", NamedTextColor.DARK_PURPLE, List.of(
+                    part(Material.OBSIDIAN, -0.68, 1.48, -0.22, 0.52f, 0.58f, 0.50f, 0f, AnimMode.STATIC),
+                    part(Material.OBSIDIAN, 0.68, 1.48, -0.22, 0.52f, 0.58f, 0.50f, 0f, AnimMode.STATIC),
+                    orbitPart(Material.PURPLE_CONCRETE, 1.18, 1.35, 0.32f, 0.32f, 0.32f, 0.0),
+                    orbitPart(Material.OBSIDIAN, 1.18, 1.35, 0.34f, 0.34f, 0.34f, Math.PI)
+            ));
+            case "soru_homies" -> new FormVisualDef("☀ LINH HỒN ĐẠI ĐẾ HOMIES ☀", NamedTextColor.LIGHT_PURPLE, List.of(
+                    orbitPart(Material.MAGMA_BLOCK, 1.12, 1.62, 0.38f, 0.38f, 0.38f, 0.0),
+                    orbitPart(Material.SEA_LANTERN, 1.12, 1.62, 0.38f, 0.38f, 0.38f, Math.PI),
+                    part(Material.PINK_CONCRETE, 0.0, 2.10, -0.06, 0.54f, 0.30f, 0.54f, 0f, AnimMode.FLOAT_BOB)
+            ));
+            case "shiro_big_father" -> new FormVisualDef("🏰 PHÁO ĐÀI BIG FATHER 🏰", NamedTextColor.GOLD, List.of(
+                    part(Material.STONE, -0.78, 1.50, -0.22, 0.58f, 0.68f, 0.58f, 0f, AnimMode.STATIC),
+                    part(Material.STONE, 0.78, 1.50, -0.22, 0.58f, 0.68f, 0.58f, 0f, AnimMode.STATIC),
+                    part(Material.BLACKSTONE, 0.0, 1.62, -0.48, 0.86f, 0.78f, 0.46f, 0f, AnimMode.STATIC),
+                    part(Material.GOLD_BLOCK, 0.0, 2.18, -0.20, 0.52f, 0.32f, 0.52f, 0f, AnimMode.STATIC)
+            ));
+            case "bisu_soldier_armor", "doru_champion" -> new FormVisualDef("🛡 ĐẠI GIÁP CHIẾN BINH 🛡", NamedTextColor.YELLOW, List.of(
+                    part(Material.QUARTZ_BLOCK, -0.62, 1.46, -0.18, 0.48f, 0.52f, 0.46f, 0f, AnimMode.STATIC),
+                    part(Material.QUARTZ_BLOCK, 0.62, 1.46, -0.18, 0.48f, 0.52f, 0.46f, 0f, AnimMode.STATIC),
+                    part(Material.GOLD_BLOCK, 0.0, 1.48, -0.40, 0.68f, 0.62f, 0.32f, 0f, AnimMode.STATIC)
+            ));
+            case "hoya_majin" -> new FormVisualDef("🧞 MA THẦN ĐÈN HOYA 🧞", NamedTextColor.AQUA, List.of(
+                    haloPart(Material.CYAN_CONCRETE, 1.00, 1.72, -0.50, 0.28f, 0.0),
+                    haloPart(Material.GOLD_BLOCK, 1.00, 1.72, -0.50, 0.26f, Math.PI * 0.5),
+                    haloPart(Material.CYAN_CONCRETE, 1.00, 1.72, -0.50, 0.28f, Math.PI),
+                    haloPart(Material.GOLD_BLOCK, 1.00, 1.72, -0.50, 0.26f, Math.PI * 1.5)
+            ));
+            case "wara_straw_man" -> new FormVisualDef("🌾 BÙ NHÌN TỬ THẦN 🌾", NamedTextColor.YELLOW, List.of(
+                    part(Material.HAY_BLOCK, -0.64, 1.52, -0.22, 0.48f, 0.56f, 0.46f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.HAY_BLOCK, 0.64, 1.52, -0.22, 0.48f, 0.56f, 0.46f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.HAY_BLOCK, 0.0, 2.12, -0.10, 0.56f, 0.38f, 0.56f, 0f, AnimMode.FLOAT_BOB)
+            ));
+            case "toshi_nika_future" -> new FormVisualDef("☀ TƯƠNG LAI TỰ DO NIKA ☀", NamedTextColor.WHITE, List.of(
+                    part(Material.WHITE_WOOL, 0.0, 2.08, -0.04, 0.56f, 0.28f, 0.56f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.PINK_CONCRETE, -0.78, 1.76, -0.36, 0.32f, 0.28f, 0.32f, 0.25f, AnimMode.FLOAT_BOB),
+                    part(Material.WHITE_CONCRETE, 0.0, 2.12, -0.48, 0.40f, 0.28f, 0.32f, 0f, AnimMode.FLOAT_BOB),
+                    part(Material.PINK_CONCRETE, 0.78, 1.76, -0.36, 0.32f, 0.28f, 0.32f, -0.25f, AnimMode.FLOAT_BOB)
+            ));
+            default -> {
+                if (formKey == null || formKey.isEmpty()) {
+                    yield null;
+                }
+                if (formKey.startsWith("zoan_")) {
+                    String label = formKey.substring(5).replace('_', ' ').toUpperCase();
+                    yield new FormVisualDef("✦ ZOAN BÁN THÚ: " + label + " ✦", NamedTextColor.GOLD, List.of(
+                            part(Material.BONE_BLOCK, -0.28, 2.06, -0.02, 0.18f, 0.36f, 0.18f, 0.22f, AnimMode.STATIC),
+                            part(Material.BONE_BLOCK, 0.28, 2.06, -0.02, 0.18f, 0.36f, 0.18f, -0.22f, AnimMode.STATIC),
+                            part(Material.BROWN_CONCRETE, 0.0, 0.80, -0.72, 0.26f, 0.26f, 0.58f, 0f, AnimMode.TAIL_SWAY),
+                            orbitPart(Material.GOLD_BLOCK, 1.02, 1.28, 0.24f, 0.24f, 0.24f, 0.0)
+                    ));
+                }
+                String label = formKey.replace('_', ' ').toUpperCase();
+                yield new FormVisualDef("★ HÌNH THÁI: " + label + " ★", NamedTextColor.LIGHT_PURPLE, List.of(
+                        haloPart(Material.AMETHYST_BLOCK, 0.96, 1.68, -0.48, 0.24f, 0.0),
+                        haloPart(Material.SEA_LANTERN, 0.96, 1.68, -0.48, 0.22f, Math.PI * 0.5),
+                        haloPart(Material.AMETHYST_BLOCK, 0.96, 1.68, -0.48, 0.24f, Math.PI),
+                        haloPart(Material.SEA_LANTERN, 0.96, 1.68, -0.48, 0.22f, Math.PI * 1.5),
+                        part(Material.AMETHYST_BLOCK, -0.54, 1.44, -0.18, 0.34f, 0.38f, 0.34f, 0f, AnimMode.FLOAT_BOB),
+                        part(Material.AMETHYST_BLOCK, 0.54, 1.44, -0.18, 0.34f, 0.38f, 0.34f, 0f, AnimMode.FLOAT_BOB)
+                ));
+            }
         };
     }
 

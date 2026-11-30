@@ -1254,7 +1254,9 @@ public final class StructureManager implements Listener {
         if (captainChest) fruitChance = Math.min(0.60, fruitChance * 1.45);
         if (rng.nextDouble() < fruitChance) {
             DevilFruit picked = fruitManager.getWeightedRandomFruit();
-            items.add(itemFactory.createPhysicalFruitItem(picked));
+            if (picked != null) {
+                items.add(itemFactory.createPhysicalFruitItem(picked));
+            }
         }
 
         // 4. TINH CHẤT ĐÁ BIỂN (Xóa Trái Ác Quỷ - Hải Quân có tỷ lệ cao hơn)

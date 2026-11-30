@@ -1,0 +1,314 @@
+name: Build & Release OnePieceFruits (PaperMC 26.3)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+    inputs:
+      paper_api_version:
+        description: 'Ghi đè phiên bản paper-api (để trống để tự dò bản 26.3 mới nhất)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup JDK 25 (PaperMC 26.3 requirement)
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '25'
+          cache: 'maven'
+
+      - name: Verify Java environment
+        shell: bash
+        run: |
+          java -version
+          echo "JAVA_HOME=${JAVA_HOME:-<unset>}"
+          VER_RAW=$(java -version 2>&1 | awk -F '"' '/version/ {print $2; exit}')
+          if [ -z "$VER_RAW" ]; then
+            echo "::error::Could not detect active Java version."
+            exit 1
+          fi
+          MAJOR=$(echo "$VER_RAW" | cut -d'.' -f1)
+          if ! [[ "$MAJOR" =~ ^[0-9]+$ ]] || [ "$MAJOR" -lt 25 ]; then
+            echo "::error::PaperMC 26.3 requires Java 25 or newer, but detected Java $VER_RAW."
+            exit 1
+          fi
+          echo "Verified Java major version: $MAJOR ($VER_RAW)"
+
+      - name: Resolve latest PaperMC 26.3 API version
+        id: paper_ver
+        shell: bash
+        run: |
+          if [ -n "${{ github.event.inputs.paper_api_version }}" ]; then
+            echo "version=${{ github.event.inputs.paper_api_version }}" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          META_URL="https://repo.papermc.io/repository/maven-public/io/papermc/paper/paper-api/maven-metadata.xml"
+          META_XML=$(curl -fsSL "$META_URL" || true)
+          LATEST_26_3=$(echo "$META_XML" | grep -oE '<version>26\.3\.build\.[0-9]+-stable</version>' | sed -E 's#</?version>##g' | tail -n 1 || true)
+          if [ -z "$LATEST_26_3" ]; then
+            LATEST_26_3=$(echo "$META_XML" | grep -oE '<version>26\.3[^<]*-stable</version>' | sed -E 's#</?version>##g' | tail -n 1 || true)
+          fi
+          if [ -n "$LATEST_26_3" ]; then
+            echo "Resolved Paper 26.3 stable version: $LATEST_26_3"
+            echo "version=$LATEST_26_3" >> "$GITHUB_OUTPUT"
+          else
+            echo "Using pinned fallback version: 26.3.build.265-stable"
+            echo "version=26.3.build.265-stable" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Package Resource Packs & Embed Auto-Load Metadata into JAR
+        id: build_packs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          PACK_DIR="${RUNNER_TEMP}/onepiece-packs"
+          rm -rf "$PACK_DIR"
+          mkdir -p "$PACK_DIR" src/main/resources/bundled-packs
+
+          RELEASE_TAG="paper-jar-build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          JAVA_PACK_NAME="onepiece-java-26.3-pack.zip"
+          JAVA_PACK_PATH="${PACK_DIR}/${JAVA_PACK_NAME}"
+          PE_PACK_NAME="onepiece-pe-bedrock-pack.mcpack"
+          PE_PACK_PATH="${PACK_DIR}/${PE_PACK_NAME}"
+          GEYSER_MAP_PATH="${PACK_DIR}/onepiece_mappings.json"
+
+          if [ -f "packs/${JAVA_PACK_NAME}" ] && [ -f "src/main/resources/bundled-packs/${PE_PACK_NAME}" ]; then
+            cp "packs/${JAVA_PACK_NAME}" "$JAVA_PACK_PATH"
+            cp "packs/${JAVA_PACK_NAME}" "src/main/resources/bundled-packs/${JAVA_PACK_NAME}"
+            cp "src/main/resources/bundled-packs/${PE_PACK_NAME}" "$PE_PACK_PATH"
+            cp "src/main/resources/bundled-packs/onepiece_mappings.json" "$GEYSER_MAP_PATH"
+          else
+            (cd resourcepack/java && zip -rq "$JAVA_PACK_PATH" .)
+            (cd resourcepack/bedrock && zip -rq "$PE_PACK_PATH" .)
+            cp resourcepack/geyser/custom_mappings/onepiece_mappings.json "$GEYSER_MAP_PATH"
+            cp "$JAVA_PACK_PATH" "src/main/resources/bundled-packs/${JAVA_PACK_NAME}"
+            cp "$PE_PACK_PATH" "src/main/resources/bundled-packs/${PE_PACK_NAME}"
+            cp "$GEYSER_MAP_PATH" "src/main/resources/bundled-packs/onepiece_mappings.json"
+          fi
+
+          JAVA_PACK_SHA1=$(sha1sum "$JAVA_PACK_PATH" | awk '{print $1}')
+          PE_PACK_SHA1=$(sha1sum "$PE_PACK_PATH" | awk '{print $1}')
+          GEYSER_MAP_SHA1=$(sha1sum "$GEYSER_MAP_PATH" | awk '{print $1}')
+
+          CDN_COMMIT_SHA=""
+          CDN_TMP="${RUNNER_TEMP}/pack-cdn-repo"
+          rm -rf "$CDN_TMP"
+          mkdir -p "$CDN_TMP"
+          cp "$JAVA_PACK_PATH" "${CDN_TMP}/${JAVA_PACK_NAME}"
+          if (
+            cd "$CDN_TMP"
+            git init -q -b pack-cdn
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "${JAVA_PACK_NAME}"
+            git commit -q -m "Publish Java resource pack for ${RELEASE_TAG} (${JAVA_PACK_SHA1})"
+            git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pack-cdn:refs/heads/pack-cdn
+          ); then
+            CDN_COMMIT_SHA=$(git -C "$CDN_TMP" rev-parse HEAD)
+          fi
+
+          TAG_RELEASE_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${JAVA_PACK_NAME}"
+          LATEST_RELEASE_URL="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/${JAVA_PACK_NAME}"
+
+          if [ -n "$CDN_COMMIT_SHA" ]; then
+            RAW_CDN_URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${CDN_COMMIT_SHA}/${JAVA_PACK_NAME}"
+            JSDELIVR_CDN_URL="https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${CDN_COMMIT_SHA}/${JAVA_PACK_NAME}"
+            JAVA_PRIMARY_URL="${RAW_CDN_URL}"
+            JAVA_MIRRORS="${RAW_CDN_URL},${JSDELIVR_CDN_URL},${TAG_RELEASE_URL},${LATEST_RELEASE_URL}"
+          else
+            JAVA_PRIMARY_URL="${TAG_RELEASE_URL}"
+            JAVA_MIRRORS="${TAG_RELEASE_URL},${LATEST_RELEASE_URL}"
+          fi
+
+          cat > src/main/resources/bundled-packs/pack-meta.properties <<EOF
+          java.pack.url=${JAVA_PRIMARY_URL}
+          java.pack.mirrors=${JAVA_MIRRORS}
+          java.pack.sha1=${JAVA_PACK_SHA1}
+          java.pack.tag=${RELEASE_TAG}
+          bedrock.pack.sha1=${PE_PACK_SHA1}
+          geyser.mapping.sha1=${GEYSER_MAP_SHA1}
+          EOF
+
+          echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          echo "java_pack_path=$JAVA_PACK_PATH" >> "$GITHUB_OUTPUT"
+          echo "java_pack_name=$JAVA_PACK_NAME" >> "$GITHUB_OUTPUT"
+          echo "java_pack_sha1=$JAVA_PACK_SHA1" >> "$GITHUB_OUTPUT"
+          echo "pe_pack_path=$PE_PACK_PATH" >> "$GITHUB_OUTPUT"
+          echo "pe_pack_name=$PE_PACK_NAME" >> "$GITHUB_OUTPUT"
+          echo "geyser_map_path=$GEYSER_MAP_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Build Paper plugin JAR with Maven
+        run: mvn -B clean package -Dpaper.api.version="${{ steps.paper_ver.outputs.version }}"
+
+      - name: Verify built plugin JAR
+        id: verify_jar
+        shell: bash
+        run: |
+          if [ ! -d "target" ]; then
+            echo "::error::target/ directory does not exist after Maven build."
+            exit 1
+          fi
+
+          mapfile -t VALID_JARS < <(find target -maxdepth 1 -type f -name '*.jar' \
+            ! -name 'original-*.jar' \
+            ! -name '*-sources.jar' \
+            ! -name '*-javadoc.jar' \
+            ! -name '*-dev.jar' \
+            ! -name '*-plain.jar' | sort)
+
+          echo "Discovered JAR files in target/:"
+          printf '  %s\n' "${VALID_JARS[@]}"
+
+          if [ "${#VALID_JARS[@]}" -eq 0 ]; then
+            echo "::error::No valid compiled plugin .jar found in target/."
+            exit 1
+          fi
+          if [ "${#VALID_JARS[@]}" -gt 1 ]; then
+            echo "::error::Multiple valid JARs found in target/; unable to pick unambiguously."
+            exit 1
+          fi
+
+          JAR_PATH="${VALID_JARS[0]}"
+          if [ ! -f "$JAR_PATH" ] || [ ! -s "$JAR_PATH" ] || [[ "$JAR_PATH" != *.jar ]]; then
+            echo "::error::Verified JAR '$JAR_PATH' is missing, empty, or not a .jar file."
+            exit 1
+          fi
+
+          echo "Verified plugin JAR: $JAR_PATH"
+          echo "jar_path=$JAR_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Paper plugin JAR artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: paper-plugin-jar
+          path: ${{ steps.verify_jar.outputs.jar_path }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Prepare JAR and Resource Pack release assets
+        id: prepare_asset
+        shell: bash
+        run: |
+          SRC_JAR="${{ steps.verify_jar.outputs.jar_path }}"
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          SAFE_REPO=$(echo "$REPO_NAME" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9._-]+/-/g; s/^-+//; s/-+$//')
+          if [ -z "$SAFE_REPO" ]; then
+            SAFE_REPO="paper-plugin"
+          fi
+
+          TMP_DIR=$(mktemp -d)
+          ASSET_NAME="${SAFE_REPO}-build-${GITHUB_RUN_NUMBER}.jar"
+          ASSET_PATH="${TMP_DIR}/${ASSET_NAME}"
+          cp "$SRC_JAR" "$ASSET_PATH"
+
+          JAVA_PACK_PATH="${{ steps.build_packs.outputs.java_pack_path }}"
+          JAVA_PACK_NAME="${{ steps.build_packs.outputs.java_pack_name }}"
+          PE_PACK_PATH="${{ steps.build_packs.outputs.pe_pack_path }}"
+          PE_PACK_NAME="${{ steps.build_packs.outputs.pe_pack_name }}"
+          GEYSER_MAP_PATH="${{ steps.build_packs.outputs.geyser_map_path }}"
+
+          for f in "$ASSET_PATH" "$JAVA_PACK_PATH" "$PE_PACK_PATH" "$GEYSER_MAP_PATH"; do
+            if [ ! -f "$f" ] || [ ! -s "$f" ]; then
+              echo "::error::Failed to prepare release asset '$f'."
+              exit 1
+            fi
+          done
+
+          echo "asset_path=$ASSET_PATH" >> "$GITHUB_OUTPUT"
+          echo "asset_name=$ASSET_NAME" >> "$GITHUB_OUTPUT"
+          echo "java_pack_path=$JAVA_PACK_PATH" >> "$GITHUB_OUTPUT"
+          echo "java_pack_name=$JAVA_PACK_NAME" >> "$GITHUB_OUTPUT"
+          echo "pe_pack_path=$PE_PACK_PATH" >> "$GITHUB_OUTPUT"
+          echo "pe_pack_name=$PE_PACK_NAME" >> "$GITHUB_OUTPUT"
+          echo "geyser_map_path=$GEYSER_MAP_PATH" >> "$GITHUB_OUTPUT"
+
+      - name: Upload Resource Packs artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: onepiece-resource-packs
+          path: |
+            ${{ steps.prepare_asset.outputs.java_pack_path }}
+            ${{ steps.prepare_asset.outputs.pe_pack_path }}
+            ${{ steps.prepare_asset.outputs.geyser_map_path }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish JAR and Resource Packs to GitHub Releases
+        id: publish_release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh --version
+          ASSET_PATH="${{ steps.prepare_asset.outputs.asset_path }}"
+          ASSET_NAME="${{ steps.prepare_asset.outputs.asset_name }}"
+          JAVA_PACK_PATH="${{ steps.prepare_asset.outputs.java_pack_path }}"
+          JAVA_PACK_NAME="${{ steps.prepare_asset.outputs.java_pack_name }}"
+          JAVA_PACK_SHA1="${{ steps.build_packs.outputs.java_pack_sha1 }}"
+          PE_PACK_PATH="${{ steps.prepare_asset.outputs.pe_pack_path }}"
+          PE_PACK_NAME="${{ steps.prepare_asset.outputs.pe_pack_name }}"
+          GEYSER_MAP_PATH="${{ steps.prepare_asset.outputs.geyser_map_path }}"
+
+          TAG="paper-jar-build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          TITLE="Plugin & Resource Packs Build #${GITHUB_RUN_NUMBER}"
+          NOTES=$(cat <<EOF
+          Automatically built PaperMC 26.3 plugin JAR + Auto-Load Java & Bedrock PE 16x16 Resource Packs (892 Pixel Art items · 141 Devil Fruits · 727 Skills).
+
+          - **Plugin JAR (Zero-Setup PC & PE):** `${ASSET_NAME}` -> `plugins/`
+          - **Java Edition Pack (PC 26.3):** `${JAVA_PACK_NAME}` (SHA-1: `${JAVA_PACK_SHA1}`)
+          - **Bedrock / PE Pack (Geyser Auto-Sync):** `${PE_PACK_NAME}`
+          - **Geyser v2 Mapping:** `onepiece_mappings.json`
+          EOF
+          )
+
+          gh release create "$TAG" "$ASSET_PATH" "$JAVA_PACK_PATH" "$PE_PACK_PATH" "$GEYSER_MAP_PATH" \
+            --target "${GITHUB_SHA}" \
+            --title "$TITLE" \
+            --notes "$NOTES" \
+            --latest
+
+          echo "release_tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "release_title=$TITLE" >> "$GITHUB_OUTPUT"
+
+      - name: Report JAR download result
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          ASSET_NAME="${{ steps.prepare_asset.outputs.asset_name }}"
+          JAVA_PACK_NAME="${{ steps.prepare_asset.outputs.java_pack_name }}"
+          PE_PACK_NAME="${{ steps.prepare_asset.outputs.pe_pack_name }}"
+          if [ "${{ steps.publish_release.outcome }}" = "success" ]; then
+            TAG="${{ steps.publish_release.outputs.release_tag }}"
+            TITLE="${{ steps.publish_release.outputs.release_title }}"
+            RELEASE_URL=$(gh release view "$TAG" --json url --jq '.url')
+            {
+              echo "### PaperMC 26.3 Plugin & Resource Packs Published"
+              echo "- **Release:** [${TITLE}](${RELEASE_URL})"
+              echo "- **Plugin JAR:** `${ASSET_NAME}`"
+              echo "- **Java Pack (.zip):** `${JAVA_PACK_NAME}`"
+              echo "- **PE Bedrock Pack (.mcpack):** `${PE_PACK_NAME}`"
+              echo "- **Geyser Mapping:** `onepiece_mappings.json`"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::GitHub Release publishing failed, but JAR and Resource Pack artifacts remain available."
+            {
+              echo "### Build Succeeded (Release Publishing Failed)"
+              echo "- **Backup Artifacts:** `paper-plugin-jar` & `onepiece-resource-packs` trong Actions Artifacts."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi

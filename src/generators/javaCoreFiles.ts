@@ -307,7 +307,7 @@ ${workflowResolveBlock}
           TAG="paper-jar-build-\${GITHUB_RUN_NUMBER}-\${GITHUB_RUN_ATTEMPT}"
           TITLE="Plugin & Resource Packs Build #\${GITHUB_RUN_NUMBER}"
           NOTES=$(cat <<EOF
-          Automatically built PaperMC 26.3 plugin JAR + Auto-Load Java & Bedrock PE 16x16 Resource Packs (216 Pixel Art items).
+          Automatically built PaperMC 26.3 plugin JAR + Auto-Load Java & Bedrock PE 16x16 Resource Packs (892 Pixel Art items · 141 Devil Fruits · 727 Skills).
 
           - **Plugin JAR (Zero-Setup PC & PE):** \`\${ASSET_NAME}\` -> \`plugins/\`
           - **Java Edition Pack (PC 26.3):** \`\${JAVA_PACK_NAME}\` (SHA-1: \`\${JAVA_PACK_SHA1}\`)
@@ -372,7 +372,7 @@ ${workflowResolveBlock}
     <packaging>jar</packaging>
 
     <name>${config.pluginName}</name>
-    <description>Plugin One Piece (32 Trái Ác Quỷ, Haki &amp; Bách Khoa PDF) cho PaperMC 26.3 + Geyser/Floodgate</description>
+    <description>Plugin One Piece (141 Trái Ác Quỷ, 727 Chiêu thức, Haki &amp; Bách Khoa PDF) cho PaperMC 26.3 + Geyser/Floodgate</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -451,8 +451,8 @@ Plugin Minecraft sinh tồn nhập vai chủ đề **One Piece** xây dựng cho
 
 ## 1. Giới thiệu tính năng nổi bật
 
-- **32 Trái Ác Quỷ kích hoạt & 123 Chiêu thức VFX 3D:** Đầy đủ 3 hệ **Logia**, **Zoan (Thường / Cổ Đại / Thần Thoại)** và **Paramecia**, mỗi trái sở hữu từ **3 đến 5 chiêu thức** kèm hiệu ứng hạt, âm thanh và nội tại riêng biệt.
-- **Sách Bách Khoa 126 Trái Ác Quỷ:** Giao diện Chest GUI trực quan giúp tra cứu toàn bộ 126 Trái Ác Quỷ theo hệ và xem rõ 32 trái đang hoạt động trên máy chủ.
+- **141 Trái Ác Quỷ kích hoạt (100% trọn bộ PDF) & 727 Chiêu thức VFX 3D:** Đầy đủ 3 hệ **Logia**, **Zoan (Thường / Cổ Đại / Thần Thoại)**, **Paramecia**, **Nhân Tạo (SMILE)** và **Ngoại Truyện (Movie)** — mỗi trái sở hữu từ **5 đến 24 chiêu thức** (riêng Gomu Gomu sở hữu bộ 4 chiêu riêng biệt cho từng Gear 1–5 + 1 Công tắc Gear gọn đúng 5 ô Hotbar!).
+- **Sách Bách Khoa 141 Trái Ác Quỷ:** Giao diện Chest GUI trực quan giúp tra cứu toàn bộ 141 Trái Ác Quỷ theo hệ, 100% đều kích hoạt chơi trực tiếp trên máy chủ.
 - **Điều khiển thống nhất PC & PE + Chống mất/dupe đồ:**
   - Dùng vật phẩm chiêu thức (Chuột phải trên PC / Chạm giữ trên PE), đồng bộ bằng \`PersistentDataContainer\` (PDC) và \`CustomModelData\`.
   - Chặn vứt item chiêu ra đất, chặn cất vào rương/Shulker/khung tranh.
@@ -460,8 +460,8 @@ Plugin Minecraft sinh tồn nhập vai chủ đề **One Piece** xây dựng cho
   - **Nhược điểm nước sâu:** Người ăn Trái Ác Quỷ khi chạm nước sâu hơn 1 block sẽ bị làm chậm, yếu, khóa toàn bộ kỹ năng và bị kéo chìm.
 - **Lưu trữ SQLite bất đồng bộ:** Tự động lưu hồ sơ RPG, chỉ số, Thông Thạo, Haki và Tiền Truy Nã không gây tụt TPS.
 - **Công trình thế giới, Tàu ngoài khơi & Hệ thống Vũ Khí One Piece:** Tự sinh cân bằng **Nhà Gỗ Cướp Biển, Làng Bỏ Hoang, Tháp Canh Hải Quân** trên đất liền và **Chiến Thuyền Hải Tặc, Chiến Hạm Hải Quân** ngoài đại dương; Cướp Biển dùng **Dao Hải Tặc** & một số cầm **Súng Hỏa Mai**, Hải Quân cầm **Súng Trường Hải Quân**; rương kho báu chứa lương thực, nguyên liệu, Trái Ác Quỷ, **Tinh Chất Đá Biển** cùng tỷ lệ cực hiếm loot được **Súng & Đạn Chì** (hỗ trợ bắn Đạn Phủ Haki Vũ Trang xuyên Logia!).
-- **Hệ Thống 10 Chủng Tộc (GrandLine Race System) & Ngoại Hình 3D (PC & PE):** Chọn miễn phí 1 lần bằng \`/race\` (**Nhân Tộc, Người Cá, Tộc Thú Mink, Nguyệt Nhân Lunarian, Người Trời Skypiean, Tộc Ba Mắt, Người Khổng Lồ, Buccaneer, Tộc Quỷ Oni, Tộc Dài**), tiến hóa 4 bậc (I→IV), Thông Thạo Tộc Lv.1–6, 5 Nhiệm Vụ Chính + Daily + Boss + Thức Tỉnh + Nhiệm Vụ Bí Mật, và Vé Đổi Chủng Tộc (giữ nguyên tiến độ tộc cũ). Đồng thời hiển thị thật ngoại hình 3D bằng kích thước \`Attribute.SCALE\` & tạo hình hạt cho toàn bộ 10 Zoan, 3 loại Haki, Logia và 10 Chủng Tộc!
-- **Trọn bộ Resource Pack 16×16 Pixel Art (173 vật phẩm):** Có sẵn bản **Java (\`.zip\`)**, **Bedrock/PE (\`.mcpack\`)** và file ánh xạ **Geyser v2 (\`onepiece_mappings.json\`)** được đóng gói tự động trên GitHub Releases.
+- **Hệ Thống 10 Chủng Tộc (GrandLine Race System) & Ngoại Hình 3D (PC & PE):** Chọn miễn phí 1 lần bằng \`/race\` (**Nhân Tộc, Người Cá, Tộc Thú Mink, Nguyệt Nhân Lunarian, Người Trời Skypiean, Tộc Ba Mắt, Người Khổng Lồ, Buccaneer, Tộc Quỷ Oni, Tộc Dài**), tiến hóa 4 bậc (I→IV), Thông Thạo Tộc Lv.1–6, 5 Nhiệm Vụ Chính + Daily + Boss + Thức Tỉnh + Nhiệm Vụ Bí Mật, và Vé Đổi Chủng Tộc (giữ nguyên tiến độ tộc cũ). Đồng thời hiển thị thật ngoại hình 3D bằng kích thước \`Attribute.SCALE\` & \`BlockDisplay\` cho toàn bộ Zoan, Gomu Gear 2–5, Haki, Logia và 10 Chủng Tộc!
+- **Trọn bộ Resource Pack 16×16 Pixel Art (892 vật phẩm):** Có sẵn bản **Java (\`.zip\`)**, **Bedrock/PE (\`.mcpack\`)** và file ánh xạ **Geyser v2 (\`onepiece_mappings.json\`)** được đóng gói tự động trên GitHub Releases.
 
 ---
 
@@ -494,7 +494,7 @@ Plugin Minecraft sinh tồn nhập vai chủ đề **One Piece** xây dựng cho
 | \`/myprofile\` | \`/profile\`, \`/opprofile\`, \`/hoso\` | Xem hồ sơ chi tiết của bản thân (Cấp, Tiền Truy Nã, 3 chỉ số, Trái Ác Quỷ, Thông Thạo, Stamina, Haki). |
 | \`/skills\` | \`/chieu\`, \`/opskills\` | Xem danh sách chiêu thức của trái hiện tại, trạng thái mở/khóa theo Thông Thạo, hồi chiêu thực tế và Stamina tiêu hao. |
 | \`/syncitems\` | \`/opitems\`, \`/getitems\` | Đồng bộ và cấp lại toàn bộ Item Chiêu, Item Haki đã mở khóa và Sách Bách Khoa vào túi đồ (hồi lệnh 5 giây). |
-| \`/codex\` | \`/bachkhoa\`, \`/opbook\` | Mở nhanh Sách Bách Khoa tra cứu 126 Trái Ác Quỷ theo hệ. |
+| \`/codex\` | \`/bachkhoa\`, \`/opbook\` | Mở nhanh Sách Bách Khoa tra cứu 141 Trái Ác Quỷ theo hệ. |
 | \`/pack\` | \`/resourcepack\`, \`/oppack\`, \`/taigoi\` | Kích hoạt tải lại gói tài nguyên 16×16 ngay trong game (PC) hoặc kiểm tra trạng thái tự nạp Geyser (PE). |
 | \`/board\` | \`/hud\`, \`/sidebar\` | Bật/tắt bảng chỉ số & đếm ngược hồi chiêu chiêu thức ở cạnh phải màn hình (tối ưu cho PC & PE). |
 | \`/shop\` | \`/cuahang\`, \`/opshop\` | Mở Cửa Hàng Sinh Tồn 27 ô đổi Kim Cương lấy **Tinh Chất Đá Biển**. |
@@ -502,9 +502,9 @@ Plugin Minecraft sinh tồn nhập vai chủ đề **One Piece** xây dựng cho
 | \`/bounty top\` | \`/truyna top\`, \`/topbounty top\` | Xem Bảng Xếp Hạng **Top 10 Hải Tặc** có Tiền Truy Nã cao nhất server. |
 | \`/haki <armament\\|observation\\|conqueror>\` | — | Bật/tắt nhanh Haki Vũ Trang, Haki Quan Sát hoặc bùng phát Haki Bá Vương (khi đã mở khóa). |
 | \`/fruit info\` | — | Xem tóm tắt Trái Ác Quỷ hiện tại, nội tại, chiêu thức và cấp Haki. |
-| \`/fruit book\` | — | Mở Sách Bách Khoa 126 Trái Ác Quỷ. |
+| \`/fruit book\` | — | Mở Sách Bách Khoa 141 Trái Ác Quỷ. |
 | \`/race [info\\|quests\\|evolve\\|mode\\|boss\\|reroll]\` | \`/toc\`, \`/chungtoc\` | Mở bảng chọn Chủng Tộc miễn phí 1 lần, quản lý tiến hóa 4 bậc, nhiệm vụ tộc, đổi chế độ và gọi Boss tộc. |
-| \`/fruit list\` | — | Liệt kê danh sách 32 \`fruit_id\` đang kích hoạt trên server. |
+| \`/fruit list\` | — | Liệt kê danh sách 141 \`fruit_id\` đang kích hoạt trên server. |
 
 > **Chế độ Sáng tạo (Creative):** Người chơi ở chế độ Creative (hoặc có quyền Admin) dùng được thêm \`/fruit remover\` (nhận Đá Hải Lâu Tẩy Trái Creative) và \`/fruit clear\` (tự xóa Trái Ác Quỷ của mình).
 
@@ -564,7 +564,7 @@ Plugin Minecraft sinh tồn nhập vai chủ đề **One Piece** xây dựng cho
 
 ## 5. Cài đặt siêu gọn (Tự động nạp Resource Pack cho PC & PE)
 
-Người chơi **PC và PE KHÔNG cần tải hay cài thủ công bất kỳ gói tài nguyên nào** — chỉ cần vào server là tự động nạp đủ 216 hình ảnh 16×16:
+Người chơi **PC và PE KHÔNG cần tải hay cài thủ công bất kỳ gói tài nguyên nào** — chỉ cần vào server là tự động nạp đủ 892 hình ảnh 16×16:
 
 1. Tải duy nhất file **Plugin JAR (\`*-build-*.jar\`)** từ mục **GitHub Releases** và thả vào thư mục \`plugins/\` của máy chủ **PaperMC 26.3 (Java 25)**.
 2. **Với PC (Java Edition):** Plugin đã nhúng sẵn đường dẫn cố định và mã \`SHA-1\` từ bản phát hành mới nhất, tự động gửi gói tài nguyên chồng lên (không ghi đè pack cũ của server) khi người chơi vào game.
@@ -583,7 +583,7 @@ api-version: '26.3'
 loadbefore: [Geyser-Spigot, Geyser-Paper]
 softdepend: [BetterStructures]
 authors: [GrandLineForge]
-description: Plugin One Piece RPG 4 Giai Đoạn (32 Trái Ác Quỷ, 123 Chiêu VFX 3D, Thuộc Tính, Haki, Supply Drop & Bounty) cho PaperMC 26.3 + Geyser/Floodgate.
+description: Plugin One Piece RPG 4 Giai Đoạn (141 Trái Ác Quỷ, 727 Chiêu VFX 3D, Thuộc Tính, Haki, Supply Drop & Bounty) cho PaperMC 26.3 + Geyser/Floodgate.
 libraries:
   - org.xerial:sqlite-jdbc:3.47.2.0
 
@@ -627,7 +627,7 @@ commands:
     usage: /syncitems
     permission: onepiece.use
   codex:
-    description: Mở nhanh Sách Bách Khoa 126 Trái Ác Quỷ
+    description: Mở nhanh Sách Bách Khoa 141 Trái Ác Quỷ
     aliases: [bachkhoa, opbook]
     usage: /codex
     permission: onepiece.use
@@ -679,8 +679,19 @@ general:
   give-encyclopedia-book-on-join: ${config.giveEncyclopediaBookOnJoin}
   give-haki-toggle-items-on-join: ${config.giveHakiToggleItemsOnJoin}
   give-creative-remover-in-creative: ${config.giveCreativeRemoverInCreative}
+  # Quy tắc độc quyền nguyên tác: mỗi Trái Ác Quỷ chỉ 1 người chơi sở hữu duy nhất toàn server (kể cả khi offline)
+  unique-fruits-per-server: ${config.uniqueFruitsPerServer}
   # Bật true nếu bạn đã cài Java 26.3 Resource Pack có định nghĩa assets/onepiece/items/*
   use-item-model-component: ${config.useItemModelComponent}
+
+# Phá hủy địa hình bằng chiêu mạnh & kiếm khí (TUYỆT ĐỐI KHÔNG RƠI VẬT PHẨM, bảo vệ rương & block hệ thống)
+combat:
+  block-destruction:
+    enabled: ${config.blockDestructionEnabled}
+    heavy-skills: ${config.blockDestructionHeavySkills}
+    sword-slashes: ${config.blockDestructionSwordSlashes}
+    drop-items: false
+    max-blocks-per-cast: ${config.blockDestructionMaxPerCast}
 
 # Tự động nạp gói tài nguyên cho cả PC (Java) & PE (Bedrock/Geyser) không cần người chơi tự cài
 resource-pack:
@@ -691,7 +702,7 @@ resource-pack:
   # Để trống để tự dùng các mirror tốc độ cao (raw.githubusercontent, jsDelivr, GitHub Releases) + tự xác thực SHA-1
   java-url: ""
   java-sha1: ""
-  prompt-message: "Tải gói tài nguyên OnePieceFruits (216 hình ảnh Trái Ác Quỷ, Chiêu, Chủng Tộc, Vũ Khí & Haki 16x16)?"
+  prompt-message: "Tải gói tài nguyên OnePieceFruits (892 hình ảnh Trái Ác Quỷ, Chiêu Gear 1-5, Chủng Tộc, Vũ Khí & Haki 16x16)?"
   kick-message: "Server yêu cầu bật gói tài nguyên OnePieceFruits! Hãy bật 'Server Resource Packs: Enabled' rồi vào lại."
   # Tự động giải nén gói PE (.mcpack) và mapping vào plugins/Geyser-Spigot khi server khởi động
   auto-sync-geyser: true
@@ -824,7 +835,7 @@ structures:
 # =============================================================
 better-structures:
   enabled: true
-  # Tỷ lệ ra Trái Ác Quỷ vật lý (ngẫu nhiên đủ 32 trái theo tỷ lệ 70/25/5) trong mỗi rương BetterStructures
+  # Tỷ lệ ra Trái Ác Quỷ vật lý (ngẫu nhiên đủ 141 trái theo tỷ lệ 70/25/5) trong mỗi rương BetterStructures
   fruit-chance: 0.14
   # Tỷ lệ ra Tinh Chất Đá Biển trong mỗi rương BetterStructures
   seaprism-chance: 0.22
@@ -895,6 +906,13 @@ custom-model-data:
     race_reroll_ticket: ${config.raceCmds?.raceRerollTicket ?? 3305}
     race_material: ${config.raceCmds?.raceMaterial ?? 3306}
     race_flame_toggle: ${config.raceCmds?.raceFlameToggle ?? 3307}
+  gomu-gears:
+    gear_off: ${config.gomuGearCmds?.gearOff ?? 3421}
+    gear2: ${config.gomuGearCmds?.gear2 ?? 2053}
+    gear3: ${config.gomuGearCmds?.gear3 ?? 2151}
+    gear4_boundman: ${config.gomuGearCmds?.gear4Boundman ?? 2152}
+    gear4_snakeman: ${config.gomuGearCmds?.gear4Snakeman ?? 3422}
+    gear5_nika: ${config.gomuGearCmds?.gear5Nika ?? 2153}
   fruits:
 ${fruitCmdYaml}
   skills:
@@ -905,7 +923,7 @@ ${skillCmdYaml}
       path: 'src/main/java/com/onepiece/fruits/OnePiecePlugin.java',
       language: 'java',
       category: 'java',
-      description: 'Lớp chính khởi chạy plugin, SQLite, 32 Trái Ác Quỷ, Hệ thống Tiến Trình RPG, GUI 27 ô, Rương Sự Kiện, World Loot & Bounty.',
+      description: 'Lớp chính khởi chạy plugin, SQLite, 141 Trái Ác Quỷ, Hệ thống Tiến Trình RPG, GUI 27 ô, Rương Sự Kiện, World Loot & Bounty.',
       content: `package com.onepiece.fruits;
 
 import com.onepiece.fruits.book.EncyclopediaGUI;
@@ -1432,10 +1450,12 @@ public final class PlayerProfile {
     private volatile long conquerorAuraUntilMs;
     private volatile long stunImmunityUntilMs;
 
-    // Trạng thái Gear (Gomu 1/2/3/4/5) & Hình Thái / Bay / Nội tại đặc thù của 32 Trái Ác Quỷ
+    // Trạng thái Gear (Gomu 1/2/3/4/5 vĩnh viễn không hao Stamina) & Hình Thái / Bay / Nội tại đặc thù
     private volatile int gomuGear = 1;
     private volatile long gomuGearUntilMs;
     private volatile boolean gomuSnakeman;
+    private volatile int preferredGomuGear = 2;
+    private volatile boolean preferredGomuSnakeman;
     private volatile String activeFruitForm = "";
     private volatile long activeFruitFormUntilMs;
     private volatile long fruitFlightUntilMs;
@@ -1876,7 +1896,11 @@ public final class PlayerProfile {
     }
 
     public int getActiveGomuGear() {
-        if (gomuGear <= 1 || System.currentTimeMillis() >= gomuGearUntilMs) {
+        if (gomuGear <= 1) {
+            gomuGear = 1;
+            return 1;
+        }
+        if (gomuGearUntilMs != Long.MAX_VALUE && System.currentTimeMillis() >= gomuGearUntilMs) {
             gomuGear = 1;
             return 1;
         }
@@ -1884,16 +1908,54 @@ public final class PlayerProfile {
     }
 
     public void activateGomuGear(int gear, long durationMs) {
-        this.gomuGear = Math.max(1, Math.min(5, gear));
-        this.gomuGearUntilMs = (gear <= 1) ? 0L : (System.currentTimeMillis() + Math.max(1000L, durationMs));
+        int clamped = Math.max(1, Math.min(5, gear));
+        this.gomuGear = clamped;
+        if (clamped <= 1) {
+            this.gomuGearUntilMs = 0L;
+        } else if (durationMs <= 0L || durationMs == Long.MAX_VALUE) {
+            this.gomuGearUntilMs = Long.MAX_VALUE;
+            this.preferredGomuGear = clamped;
+        } else {
+            this.gomuGearUntilMs = System.currentTimeMillis() + Math.max(1000L, durationMs);
+            this.preferredGomuGear = clamped;
+        }
+    }
+
+    public void setGomuGearPermanent(int gear, boolean snakeman) {
+        int clamped = Math.max(1, Math.min(5, gear));
+        this.gomuGear = clamped;
+        if (clamped <= 1) {
+            this.gomuGearUntilMs = 0L;
+        } else {
+            this.gomuGearUntilMs = Long.MAX_VALUE;
+            this.preferredGomuGear = clamped;
+            if (clamped == 4) {
+                this.gomuSnakeman = snakeman;
+                this.preferredGomuSnakeman = snakeman;
+            }
+        }
+    }
+
+    public int getPreferredGomuGear() {
+        return Math.max(2, Math.min(5, preferredGomuGear));
+    }
+
+    public boolean isPreferredGomuSnakeman() {
+        return preferredGomuSnakeman;
     }
 
     public boolean isGomuSnakeman() {
         return gomuSnakeman;
     }
 
+    public void setGomuSnakeman(boolean snakeman) {
+        this.gomuSnakeman = snakeman;
+        this.preferredGomuSnakeman = snakeman;
+    }
+
     public boolean toggleGomuSnakeman() {
         this.gomuSnakeman = !this.gomuSnakeman;
+        this.preferredGomuSnakeman = this.gomuSnakeman;
         return this.gomuSnakeman;
     }
 
@@ -1911,12 +1973,21 @@ public final class PlayerProfile {
     }
 
     public void grantFruitFlight(long durationMs) {
-        this.fruitFlightUntilMs = System.currentTimeMillis() + Math.max(1000L, durationMs);
+        if (durationMs <= 0L || durationMs == Long.MAX_VALUE) {
+            this.fruitFlightUntilMs = Long.MAX_VALUE;
+        } else {
+            this.fruitFlightUntilMs = System.currentTimeMillis() + Math.max(1000L, durationMs);
+        }
+        this.fruitFlightGranted = true;
+    }
+
+    public void grantPermanentFruitFlight() {
+        this.fruitFlightUntilMs = Long.MAX_VALUE;
         this.fruitFlightGranted = true;
     }
 
     public boolean isFruitFlightActive() {
-        return System.currentTimeMillis() < fruitFlightUntilMs;
+        return fruitFlightUntilMs == Long.MAX_VALUE || System.currentTimeMillis() < fruitFlightUntilMs;
     }
 
     public boolean isFruitFlightGranted() {
@@ -2142,6 +2213,9 @@ public final class SQLiteStorage {
     public record BountyEntry(UUID uuid, String playerName, long bounty, String fruitId, int characterLevel) {
     }
 
+    public record FruitOwnershipRecord(UUID uuid, String playerName, String fruitId) {
+    }
+
     private final OnePiecePlugin plugin;
     private final File dbFile;
     private final ExecutorService dbExecutor;
@@ -2363,6 +2437,55 @@ public final class SQLiteStorage {
             plugin.getLogger().log(Level.SEVERE, "Error loading Top Bounties from SQLite", ex);
         }
         return out;
+    }
+
+    public List<FruitOwnershipRecord> loadAllOwnedFruitsSync() {
+        List<FruitOwnershipRecord> out = new ArrayList<>();
+        String sql = """
+            SELECT uuid, player_name, fruit_id
+            FROM player_profiles
+            WHERE fruit_id IS NOT NULL AND fruit_id != '' AND LOWER(fruit_id) != 'none';
+        """;
+        try {
+            ensureConnected();
+            try (PreparedStatement ps = connection.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    try {
+                        UUID id = UUID.fromString(rs.getString("uuid"));
+                        String name = rs.getString("player_name");
+                        if (name == null || name.isBlank()) name = id.toString().substring(0, 8);
+                        String fid = rs.getString("fruit_id");
+                        if (fid != null && !fid.isBlank() && !"none".equalsIgnoreCase(fid)) {
+                            out.add(new FruitOwnershipRecord(id, name, fid.toLowerCase()));
+                        }
+                    } catch (IllegalArgumentException ignored) {
+                    }
+                }
+            }
+        } catch (SQLException ex) {
+            plugin.getLogger().log(Level.SEVERE, "Error loading owned Devil Fruits from SQLite", ex);
+        }
+        return out;
+    }
+
+    public CompletableFuture<Void> clearOfflinePlayerFruitAsync(UUID uuid) {
+        return CompletableFuture.runAsync(() -> clearOfflinePlayerFruitSync(uuid), dbExecutor);
+    }
+
+    public void clearOfflinePlayerFruitSync(UUID uuid) {
+        if (uuid == null) return;
+        String sql = "UPDATE player_profiles SET fruit_id = 'none', fruit_mastery = 0, fruit_mastery_xp = 0.0, updated_at = ? WHERE uuid = ?;";
+        try {
+            ensureConnected();
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                ps.setLong(1, System.currentTimeMillis());
+                ps.setString(2, uuid.toString());
+                ps.executeUpdate();
+            }
+        } catch (SQLException ex) {
+            plugin.getLogger().log(Level.SEVERE, "Error clearing offline player fruit in SQLite for " + uuid, ex);
+        }
     }
 
     public CompletableFuture<Void> saveProfileAsync(PlayerProfile profile) {

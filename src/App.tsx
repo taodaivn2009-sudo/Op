@@ -10,8 +10,13 @@ import { DeployGuideView } from './components/DeployGuideView';
 import { EncyclopediaView } from './components/EncyclopediaView';
 import { ResourcePackView } from './components/ResourcePackView';
 import { StudioTab, TopBar } from './components/TopBar';
+import { PLAYABLE_FRUITS } from './data/pdfFruitsCatalog';
 import { buildDefaultPluginConfig, PluginConfig } from './data/pluginConfig';
 import { buildFullProject, downloadProjectAsZip } from './generators/projectBuilder';
+
+const TOTAL_PLAYABLE_FRUITS = PLAYABLE_FRUITS.length;
+const TOTAL_PLAYABLE_SKILLS = PLAYABLE_FRUITS.reduce((sum, f) => sum + (f.playable?.skills.length ?? 0), 0);
+const TOTAL_TEXTURE_COUNT = TOTAL_PLAYABLE_FRUITS + TOTAL_PLAYABLE_SKILLS + 18;
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<StudioTab>('code');
@@ -91,7 +96,7 @@ export default function App() {
       <footer className="border-t border-slate-800/80 bg-[#0B1120]">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-6 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <span>Grand Line Forge · Plugin PaperMC 26.3 (Java 25 · Maven · SQLite · Geyser/Floodgate)</span>
-          <span>32 Trái Ác Quỷ · 166 Chiêu thức · 216 Texture 16×16 (Java &amp; PE)</span>
+          <span>{TOTAL_PLAYABLE_FRUITS} Trái Ác Quỷ · {TOTAL_PLAYABLE_SKILLS} Chiêu thức · {TOTAL_TEXTURE_COUNT} Texture 16×16 (Java &amp; PE)</span>
         </div>
       </footer>
 

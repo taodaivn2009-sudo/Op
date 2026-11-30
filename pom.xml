@@ -10,7 +10,7 @@
     <packaging>jar</packaging>
 
     <name>OnePieceFruits</name>
-    <description>Plugin One Piece (32 Trái Ác Quỷ, Haki &amp; Bách Khoa PDF) cho PaperMC 26.3 + Geyser/Floodgate</description>
+    <description>Plugin One Piece (141 Trái Ác Quỷ, 727 Chiêu thức, Haki &amp; Bách Khoa PDF) cho PaperMC 26.3 + Geyser/Floodgate</description>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

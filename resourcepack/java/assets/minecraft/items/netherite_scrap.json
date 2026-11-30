@@ -1,0 +1,41 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/netherite_scrap"
+    },
+    "entries": [
+      {
+        "threshold": 2369,
+        "model": {
+          "type": "minecraft:model",
+          "model": "onepiece:item/skill_gasha_meteor"
+        }
+      },
+      {
+        "threshold": 2370,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/netherite_scrap"
+        }
+      },
+      {
+        "threshold": 3101,
+        "model": {
+          "type": "minecraft:model",
+          "model": "onepiece:item/fruit_remover"
+        }
+      },
+      {
+        "threshold": 3102,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/netherite_scrap"
+        }
+      }
+    ]
+  }
+}

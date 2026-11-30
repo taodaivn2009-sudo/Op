@@ -68,6 +68,54 @@ export function ConfigView({ config, onChange, onReset, onJumpToCode }: ConfigVi
         material: 'NETHERITE_SCRAP',
         value: config.hakiCmds.fruitRemover,
         onEdit: (v) => onChange({ ...config, hakiCmds: { ...config.hakiCmds, fruitRemover: v } }),
+      },
+      {
+        group: 'haki',
+        key: 'gomu_gear_off',
+        label: 'Công Tắc Gear Gomu (Tắt)',
+        material: 'SLIME_BALL',
+        value: config.gomuGearCmds.gearOff,
+        onEdit: (v) => onChange({ ...config, gomuGearCmds: { ...config.gomuGearCmds, gearOff: v } }),
+      },
+      {
+        group: 'haki',
+        key: 'gomu_gear2',
+        label: 'Công Tắc Gear 2 (Hơi Nước)',
+        material: 'REDSTONE',
+        value: config.gomuGearCmds.gear2,
+        onEdit: (v) => onChange({ ...config, gomuGearCmds: { ...config.gomuGearCmds, gear2: v } }),
+      },
+      {
+        group: 'haki',
+        key: 'gomu_gear3',
+        label: 'Công Tắc Gear 3 (Bóng Xương)',
+        material: 'IRON_INGOT',
+        value: config.gomuGearCmds.gear3,
+        onEdit: (v) => onChange({ ...config, gomuGearCmds: { ...config.gomuGearCmds, gear3: v } }),
+      },
+      {
+        group: 'haki',
+        key: 'gomu_gear4',
+        label: 'Công Tắc Gear 4 (Boundman)',
+        material: 'NETHERITE_INGOT',
+        value: config.gomuGearCmds.gear4Boundman,
+        onEdit: (v) => onChange({ ...config, gomuGearCmds: { ...config.gomuGearCmds, gear4Boundman: v } }),
+      },
+      {
+        group: 'haki',
+        key: 'gomu_gear4_snake',
+        label: 'Công Tắc Gear 4 (Snakeman)',
+        material: 'AMETHYST_SHARD',
+        value: config.gomuGearCmds.gear4Snakeman,
+        onEdit: (v) => onChange({ ...config, gomuGearCmds: { ...config.gomuGearCmds, gear4Snakeman: v } }),
+      },
+      {
+        group: 'haki',
+        key: 'gomu_gear5',
+        label: 'Công Tắc Gear 5 (Thần Mặt Trời Nika)',
+        material: 'BLAZE_ROD',
+        value: config.gomuGearCmds.gear5Nika,
+        onEdit: (v) => onChange({ ...config, gomuGearCmds: { ...config.gomuGearCmds, gear5Nika: v } }),
       }
     );
 
@@ -208,6 +256,67 @@ export function ConfigView({ config, onChange, onReset, onJumpToCode }: ConfigVi
                 Tự động phát <code className="text-amber-300">Đá Hải Lâu Tẩy Trái</code> khi vào chế độ Sáng tạo (Creative) và tự thu hồi khi chuyển về Sinh tồn.
               </span>
             </label>
+
+            <label className="flex cursor-pointer items-start gap-2.5 text-xs text-slate-300">
+              <input
+                type="checkbox"
+                checked={config.uniqueFruitsPerServer}
+                onChange={(e) => updateField('uniqueFruitsPerServer', e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-700 accent-amber-500"
+              />
+              <span>
+                <strong className="text-slate-100">Mỗi Trái Ác Quỷ chỉ 1 người sở hữu toàn server</strong> (chỉ giải phóng khi tẩy bằng Đá Biển hoặc Admin xóa/chuyển).
+              </span>
+            </label>
+          </section>
+
+          <section className="rounded-lg border border-slate-800 bg-[#111827] p-5 space-y-4">
+            <h2 className="text-sm font-semibold text-slate-100">Phá Block Chiêu Mạnh &amp; Kiếm Khí (Không Rơi Item)</h2>
+
+            <label className="flex cursor-pointer items-start gap-2.5 text-xs text-slate-300">
+              <input
+                type="checkbox"
+                checked={config.blockDestructionEnabled}
+                onChange={(e) => updateField('blockDestructionEnabled', e.target.checked)}
+                className="mt-0.5 h-4 w-4 rounded border-slate-700 accent-amber-500"
+              />
+              <span>
+                Bật phá địa hình không rơi vật phẩm (tự động bảo vệ rương, Bedrock, Obsidian, cổng, Spawner &amp; Beacon).
+              </span>
+            </label>
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={config.blockDestructionHeavySkills}
+                  disabled={!config.blockDestructionEnabled}
+                  onChange={(e) => updateField('blockDestructionHeavySkills', e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-700 accent-amber-500"
+                />
+                <span>Chiêu mạnh / Tuyệt kỹ</span>
+              </label>
+
+              <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={config.blockDestructionSwordSlashes}
+                  disabled={!config.blockDestructionEnabled}
+                  onChange={(e) => updateField('blockDestructionSwordSlashes', e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-700 accent-amber-500"
+                />
+                <span>Tất cả Kiếm Khí</span>
+              </label>
+            </div>
+
+            <NumberField
+              label="Giới hạn tối đa block phá mỗi lần tung chiêu"
+              value={config.blockDestructionMaxPerCast}
+              min={20}
+              max={600}
+              step={20}
+              onChange={(v) => updateField('blockDestructionMaxPerCast', v)}
+            />
           </section>
 
           <section className="rounded-lg border border-slate-800 bg-[#111827] p-5 space-y-4">
@@ -309,7 +418,7 @@ export function ConfigView({ config, onChange, onReset, onJumpToCode }: ConfigVi
                 Bảng ánh xạ CustomModelData (Java &amp; Bedrock)
               </h2>
               <p className="mt-0.5 text-xs text-slate-400 tabular-nums">
-                Đang hiển thị {cmdRows.length} mã định danh (Trái 1001–1032 · Chiêu 2001–2123 · Haki/Sách/Sáng tạo 3001–3101)
+                Đang hiển thị {cmdRows.length} mã định danh (Trái 1001–1141 · Chiêu 2001–3420 · Haki/Vũ khí/Chủng tộc/Gear 3001–3422)
               </p>
             </div>
 
@@ -335,7 +444,7 @@ export function ConfigView({ config, onChange, onReset, onJumpToCode }: ConfigVi
                       cmdGroup === g ? 'bg-slate-800 text-amber-400' : 'text-slate-400 hover:text-slate-200'
                     }`}
                   >
-                    {g === 'all' ? 'Tất cả' : g === 'haki' ? 'Haki/Sách' : g === 'fruits' ? '32 Trái' : 'Chiêu'}
+                    {g === 'all' ? 'Tất cả' : g === 'haki' ? 'Haki/Sách' : g === 'fruits' ? `${PLAYABLE_FRUITS.length} Trái` : 'Chiêu'}
                   </button>
                 ))}
               </div>

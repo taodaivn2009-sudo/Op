@@ -241,6 +241,23 @@ public final class CombatListener implements Listener {
             }
         }
 
+        // 2b. Bara Bara no Mi miễn nhiễm đòn chém (kiếm/rìu) khi không bật Haki Vũ Trang
+        if (defenderFruit != null && defenderFruit.isImmuneToSlashing()
+                && !defenderProfile.isSubmergedInDeepWater()
+                && !defenderProfile.isFruitNullified()
+                && !attackerHasArmament
+                && attacker != null) {
+            String weaponName = attacker.getInventory().getItemInMainHand().getType().name();
+            if (weaponName.endsWith("_SWORD") || weaponName.endsWith("_AXE")) {
+                event.setCancelled(true);
+                defender.getWorld().spawnParticle(Particle.CLOUD, defender.getLocation().add(0, 1.0, 0), 14, 0.4, 0.5, 0.4, 0.04, null, true);
+                defender.getWorld().playSound(defender.getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0.9f, 1.45f);
+                defender.sendActionBar(Component.text("★ Bara Bara: Phân tách miễn nhiễm đòn chém!", NamedTextColor.RED));
+                attacker.sendActionBar(Component.text("Lưỡi chém xuyên qua cơ thể phân tách Bara Bara! Hãy dùng đòn đấm hoặc bật Haki.", NamedTextColor.YELLOW));
+                return;
+            }
+        }
+
         // 3. Yami Yami dị biệt chịu thêm sát thương
         if (defenderFruit != null && defenderFruit.takesExtraDamageAsYami()) {
             event.setDamage(event.getDamage() * 1.35);

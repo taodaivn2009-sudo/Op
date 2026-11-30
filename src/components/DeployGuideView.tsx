@@ -31,13 +31,13 @@ const COMMAND_LIST: CommandDoc[] = [
   { cmd: '/myprofile [player]', group: 'player', role: 'Người chơi (/profile, /hoso)', desc: 'Xem toàn bộ hồ sơ hải tặc: Trái Ác Quỷ, Nội tại, thanh Stamina, 3 cấp Haki & trạng thái hồi chiêu.' },
   { cmd: '/skills', group: 'player', role: 'Người chơi (/chieu)', desc: 'Liệt kê chi tiết các chiêu thức của Trái Ác Quỷ hiện tại kèm thời gian hồi chiêu và tiêu hao Stamina.' },
   { cmd: '/syncitems', group: 'player', role: 'Người chơi (/getitems)', desc: 'Đồng bộ và cấp lại toàn bộ Item Chiêu, 3 Item Haki & Sách Bách Khoa lên Hotbar (chống mất đồ).' },
-  { cmd: '/codex', group: 'player', role: 'Người chơi (/bachkhoa)', desc: 'Mở nhanh Sách Bách Khoa 126 Trái Ác Quỷ (GUI 54 ô thân thiện cảm ứng PE).' },
-  { cmd: '/fruit info | book | list', group: 'player', role: 'Người chơi', desc: 'Tra cứu nhanh thông tin trái, mở sách hoặc xem danh sách 32 mã fruit_id.' },
+  { cmd: '/codex', group: 'player', role: 'Người chơi (/bachkhoa)', desc: `Mở nhanh Sách Bách Khoa ${PLAYABLE_FRUITS.length} Trái Ác Quỷ (GUI 54 ô thân thiện cảm ứng PE).` },
+  { cmd: '/fruit info | book | list', group: 'player', role: 'Người chơi', desc: `Tra cứu nhanh thông tin trái, mở sách hoặc xem danh sách ${PLAYABLE_FRUITS.length} mã fruit_id.` },
   { cmd: '/fruit remover | clear', group: 'player', role: 'Sáng tạo / Admin', desc: 'Nhận Đá Hải Lâu Tẩy Trái hoặc xóa ngay Trái Ác Quỷ trong chế độ Creative.' },
   { cmd: '/haki <armament|observation|conqueror>', group: 'player', role: 'Người chơi', desc: 'Bật/tắt Haki Vũ Trang, Quan Sát hoặc kích hoạt Haki Bá Vương.' },
   // Lệnh Quản trị viên
   { cmd: '/opadmin inspect <player>', group: 'admin', role: 'Admin (/opa)', desc: 'Soi toàn bộ hồ sơ người chơi: UUID, GameMode, Trái, Stamina, 3 cấp Haki và trạng thái chiến đấu.' },
-  { cmd: '/opadmin givefruit <player> <fruit_id>', group: 'admin', role: 'Admin (OP)', desc: 'Cấp hoặc đổi ngay 1 trong 32 Trái Ác Quỷ + đồng bộ lại Item Chiêu.' },
+  { cmd: '/opadmin givefruit <player> <fruit_id>', group: 'admin', role: 'Admin (OP)', desc: `Cấp hoặc đổi ngay 1 trong ${PLAYABLE_FRUITS.length} Trái Ác Quỷ + đồng bộ lại Item Chiêu.` },
   { cmd: '/opadmin randomfruit <player>', group: 'admin', role: 'Admin (OP)', desc: 'Random lại một Trái Ác Quỷ ngẫu nhiên cho người chơi.' },
   { cmd: '/opadmin clearfruit <player>', group: 'admin', role: 'Admin (OP)', desc: 'Xóa sạch Trái Ác Quỷ của người chơi về trạng thái không trái.' },
   { cmd: '/opadmin sethaki <player> <armament|observation|conqueror|all> <1-10>', group: 'admin', role: 'Admin (OP)', desc: 'Chỉnh cấp độ từng loại Haki hoặc cả 3 loại (Lv.1–10) và lưu SQLite.' },
@@ -127,7 +127,7 @@ export function DeployGuideView({ config, onNotify }: DeployGuideViewProps) {
         pdcSummary: 'item_role="BOOK"',
         cmd: config.hakiCmds.book,
         controlHint: 'PC: Chuột phải · PE: Chạm giữ để mở GUI',
-        detail: 'Mở kho tra cứu 126 Trái Ác Quỷ theo 6 nhóm từ tài liệu PDF kèm bản Written Book chi tiết.',
+        detail: `Mở kho tra cứu ${PLAYABLE_FRUITS.length} Trái Ác Quỷ đầy đủ theo hệ từ tài liệu PDF kèm bản Written Book chi tiết.`,
       });
     }
 
@@ -162,7 +162,7 @@ export function DeployGuideView({ config, onNotify }: DeployGuideViewProps) {
 
   const gitSteps = `git init
 git add .
-git commit -m "Deploy ${config.pluginName} PaperMC 26.3 (32 Devil Fruits)"
+git commit -m "Deploy ${config.pluginName} PaperMC 26.3 (${PLAYABLE_FRUITS.length} Devil Fruits)"
 git branch -M main
 git remote add origin https://github.com/<USERNAME>/<REPO>.git
 git push -u origin main`;
@@ -186,7 +186,7 @@ git push -u origin main`;
               Mô phỏng Thanh Hotbar tách Item Chiêu &amp; HUD Stamina (PC + Geyser PE)
             </h2>
             <p className="mt-0.5 text-xs text-slate-400">
-              Chọn 1 trong 32 Trái Ác Quỷ và bấm từng ô Hotbar để kiểm tra thẻ PDC và mã CustomModelData.
+              Chọn 1 trong {PLAYABLE_FRUITS.length} Trái Ác Quỷ và bấm từng ô Hotbar để kiểm tra thẻ PDC và mã CustomModelData.
             </p>
           </div>
           <select

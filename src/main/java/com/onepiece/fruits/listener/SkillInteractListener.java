@@ -3,6 +3,7 @@ package com.onepiece.fruits.listener;
 import com.onepiece.fruits.OnePiecePlugin;
 import com.onepiece.fruits.book.EncyclopediaGUI;
 import com.onepiece.fruits.fruit.DevilFruit;
+import com.onepiece.fruits.fruit.ParameciaFruits;
 import com.onepiece.fruits.fruit.Skill;
 import com.onepiece.fruits.fruit.SkillEffects;
 import com.onepiece.fruits.gui.SeaPrismConfirmGUI;
@@ -132,6 +133,7 @@ public final class SkillInteractListener implements Listener {
                 }
             }
             case "SKILL" -> handleFruitSkill(player, item);
+            case "GOMU_GEAR" -> fruitManager.handleGomuGearControllerClick(player, player.isSneaking());
             case "RACE_SKILL" -> {
                 int slot = itemFactory.getRaceSkillSlot(item);
                 if (slot >= 1 && plugin.getRaceManager() != null) {
@@ -186,16 +188,44 @@ public final class SkillInteractListener implements Listener {
         Skill skill = fruit.getSkillById(skillId);
         if (skill == null) return;
 
-        // Kiểm tra mốc Cấp Thông Thạo mở khóa chiêu (0 / 0 / 25 / 60 / 95)
-        int skillIndex = fruit.getSkillIndex(skill.getId());
-        if (skillIndex >= 0 && !profile.isSkillUnlocked(skillIndex)) {
-            int req = PlayerProfile.getRequiredMasteryForSkill(skillIndex);
-            String tierLabel = PlayerProfile.getSkillTierLabel(skillIndex);
-            player.sendActionBar(Component.text(
-                    tierLabel + " chưa mở khóa! Cần Thông Thạo Lv." + req + " (Hiện có: Lv." + profile.getFruitMastery() + ")",
-                    NamedTextColor.RED
-            ));
-            return;
+        // Kiểm tra mốc Cấp Thông Thạo mở khóa chiêu (riêng Gomu kiểm tra theo Gear 1..5 và slot 0..3)
+        int skillIndex;
+        if ("gomu_gomu".equalsIgnoreCase(fruit.getId())) {
+            int reqGear = ParameciaFruits.getRequiredGearForGomuSkill(skill.getId());
+            int maxUnlockedGear = ParameciaFruits.getMaxUnlockedGomuGear(player, profile);
+            if (reqGear > maxUnlockedGear) {
+                int reqMastery = ParameciaFruits.getRequiredMasteryForGomuGear(reqGear);
+                player.sendActionBar(Component.text(
+                        "Gear " + reqGear + " chưa mở khóa! Cần Thông Thạo Gomu Lv." + reqMastery + " (Hiện có: Lv." + profile.getFruitMastery() + ")",
+                        NamedTextColor.RED
+                ));
+                return;
+            }
+            if (reqGear != profile.getActiveGomuGear()) {
+                fruitManager.syncPlayerPluginItems(player, profile);
+                return;
+            }
+            skillIndex = ParameciaFruits.getGomuSkillSlotIndex(skill.getId());
+            boolean bypass = player.getGameMode() == GameMode.CREATIVE || player.hasPermission("onepiece.admin");
+            if (reqGear == 1 && !bypass && !profile.isSkillUnlocked(skillIndex)) {
+                int req = PlayerProfile.getRequiredMasteryForSkill(skillIndex);
+                player.sendActionBar(Component.text(
+                        "Chiêu chưa mở khóa! Cần Thông Thạo Lv." + req + " (Hiện có: Lv." + profile.getFruitMastery() + ")",
+                        NamedTextColor.RED
+                ));
+                return;
+            }
+        } else {
+            skillIndex = fruit.getSkillIndex(skill.getId());
+            if (skillIndex >= 0 && !profile.isSkillUnlocked(skillIndex)) {
+                int req = PlayerProfile.getRequiredMasteryForSkill(skillIndex);
+                String tierLabel = PlayerProfile.getSkillTierLabel(skillIndex);
+                player.sendActionBar(Component.text(
+                        tierLabel + " chưa mở khóa! Cần Thông Thạo Lv." + req + " (Hiện có: Lv." + profile.getFruitMastery() + ")",
+                        NamedTextColor.RED
+                ));
+                return;
+            }
         }
 
         double remaining = profile.getRemainingCooldownSeconds(skill.getId());

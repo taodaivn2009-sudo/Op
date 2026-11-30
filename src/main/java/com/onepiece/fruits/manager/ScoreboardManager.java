@@ -244,8 +244,20 @@ public final class ScoreboardManager {
         // 2. Trái Ác Quỷ & Thông Thạo
         DevilFruit fruit = fruitManager.getFruit(profile.getFruitId());
         if (fruit != null) {
+            String fruitTitle = trimText(fruit.getJapaneseName(), 16);
+            if ("gomu_gomu".equalsIgnoreCase(fruit.getId())) {
+                int g = profile.getActiveGomuGear();
+                String gTag = switch (g) {
+                    case 2 -> " [G2]";
+                    case 3 -> " [G3]";
+                    case 4 -> profile.isGomuSnakeman() ? " [G4S]" : " [G4B]";
+                    case 5 -> " [G5★]";
+                    default -> " [G1]";
+                };
+                fruitTitle = "Gomu Gomu" + gTag;
+            }
             lines.add(Component.text("Trái: ", NamedTextColor.GRAY)
-                    .append(Component.text(trimText(fruit.getJapaneseName(), 16), fruit.getType().getColor(), TextDecoration.BOLD)));
+                    .append(Component.text(fruitTitle, fruit.getType().getColor(), TextDecoration.BOLD)));
             int dmgPct = (int) Math.round((profile.getMasteryDamageMultiplier() - 1.0) * 100.0);
             int cdPct = (int) Math.round((1.0 - profile.getMasteryCooldownMultiplier()) * 100.0);
             lines.add(Component.text("TT: ", NamedTextColor.GRAY)
@@ -292,12 +304,22 @@ public final class ScoreboardManager {
         }
 
         if (fruit != null) {
-            List<Skill> skills = fruit.getSkills();
-            for (int i = 0; i < skills.size() && lines.size() < LINE_ENTRIES.length; i++) {
-                if (!profile.isSkillUnlocked(i)) {
+            List<Skill> activeSkills;
+            boolean isGomu = "gomu_gomu".equalsIgnoreCase(fruit.getId());
+            if (isGomu) {
+                activeSkills = new ArrayList<>();
+                for (String sid : com.onepiece.fruits.fruit.ParameciaFruits.getGomuSkillIdsForGear(profile.getActiveGomuGear(), profile.isGomuSnakeman())) {
+                    Skill s = fruit.getSkillById(sid);
+                    if (s != null) activeSkills.add(s);
+                }
+            } else {
+                activeSkills = fruit.getSkills();
+            }
+            for (int i = 0; i < activeSkills.size() && lines.size() < LINE_ENTRIES.length; i++) {
+                if (!(isGomu && profile.getActiveGomuGear() >= 2) && !profile.isSkillUnlocked(i)) {
                     continue;
                 }
-                Skill sk = skills.get(i);
+                Skill sk = activeSkills.get(i);
                 double rem = profile.getRemainingCooldownSeconds(sk.getId());
                 String shortName = trimText(shortSkillName(sk.getDisplayName()), 11);
                 if (rem > 0.05) {

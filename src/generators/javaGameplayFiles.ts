@@ -973,7 +973,11 @@ public final class SupplyDropManager {
 
             Inventory inv = chest.getBlockInventory();
             DevilFruit fruit = fruitManager.getWeightedRandomFruit();
-            inv.setItem(13, itemFactory.createPhysicalFruitItem(fruit));
+            if (fruit != null) {
+                inv.setItem(13, itemFactory.createPhysicalFruitItem(fruit));
+            } else {
+                inv.setItem(13, itemFactory.createSeaPrismEssenceItem());
+            }
 
             double essenceChance = plugin.getConfig().getDouble("world-loot.supply-drop.seaprism-essence-chance", 0.50);
             if (rng.nextDouble() < essenceChance) {
@@ -1282,7 +1286,8 @@ public final class WorldLootListener implements Listener {
         // 3. Rơi Trái Ác Quỷ, Cuộn Haki Bá Vương, Tinh Chất Đá Biển & Tiền Truy Nã từ Boss / Quái Biển / PvP
         if (type == EntityType.WITHER) {
             if (rng.nextDouble() < plugin.getConfig().getDouble("world-loot.boss-drops.wither-fruit-chance", 0.35)) {
-                event.getDrops().add(itemFactory.createPhysicalFruitItem(fruitManager.getWeightedRandomFruit()));
+                DevilFruit dropFruit = fruitManager.getWeightedRandomFruit();
+                if (dropFruit != null) event.getDrops().add(itemFactory.createPhysicalFruitItem(dropFruit));
             }
             if (rng.nextDouble() < plugin.getConfig().getDouble("world-loot.boss-drops.wither-conqueror-chance", 0.25)) {
                 event.getDrops().add(itemFactory.createConquerorScrollItem());
@@ -1291,7 +1296,8 @@ public final class WorldLootListener implements Listener {
             progressionManager.awardBounty(killer, profile, reward, "Hạ gục Boss Wither");
         } else if (type == EntityType.WARDEN) {
             if (rng.nextDouble() < plugin.getConfig().getDouble("world-loot.boss-drops.warden-fruit-chance", 0.35)) {
-                event.getDrops().add(itemFactory.createPhysicalFruitItem(fruitManager.getWeightedRandomFruit()));
+                DevilFruit dropFruit = fruitManager.getWeightedRandomFruit();
+                if (dropFruit != null) event.getDrops().add(itemFactory.createPhysicalFruitItem(dropFruit));
             }
             if (rng.nextDouble() < plugin.getConfig().getDouble("world-loot.boss-drops.warden-conqueror-chance", 0.30)) {
                 event.getDrops().add(itemFactory.createConquerorScrollItem());
@@ -1300,7 +1306,8 @@ public final class WorldLootListener implements Listener {
             progressionManager.awardBounty(killer, profile, reward, "Hạ gục Boss Warden");
         } else if (type == EntityType.ELDER_GUARDIAN) {
             if (rng.nextDouble() < plugin.getConfig().getDouble("world-loot.boss-drops.elder-guardian-fruit-chance", 0.25)) {
-                event.getDrops().add(itemFactory.createPhysicalFruitItem(fruitManager.getWeightedRandomFruit()));
+                DevilFruit dropFruit = fruitManager.getWeightedRandomFruit();
+                if (dropFruit != null) event.getDrops().add(itemFactory.createPhysicalFruitItem(dropFruit));
             }
             if (rng.nextDouble() < plugin.getConfig().getDouble("world-loot.boss-drops.elder-guardian-conqueror-chance", 0.15)) {
                 event.getDrops().add(itemFactory.createConquerorScrollItem());
@@ -1365,7 +1372,8 @@ public final class WorldLootListener implements Listener {
                     event.getDrops().add(itemFactory.createLeadBulletItem(rng.nextInt(2, 5)));
                 }
                 if (rng.nextDouble() < 0.18) {
-                    event.getDrops().add(itemFactory.createPhysicalFruitItem(fruitManager.getWeightedRandomFruit()));
+                    DevilFruit dropFruit = fruitManager.getWeightedRandomFruit();
+                    if (dropFruit != null) event.getDrops().add(itemFactory.createPhysicalFruitItem(dropFruit));
                 }
                 if (rng.nextDouble() < 0.20) {
                     event.getDrops().add(itemFactory.createSeaPrismEssenceItem());
@@ -1406,7 +1414,8 @@ public final class WorldLootListener implements Listener {
                     event.getDrops().add(itemFactory.createSeaPrismEssenceItem());
                 }
                 if (rng.nextDouble() < 0.15) {
-                    event.getDrops().add(itemFactory.createPhysicalFruitItem(fruitManager.getWeightedRandomFruit()));
+                    DevilFruit dropFruit = fruitManager.getWeightedRandomFruit();
+                    if (dropFruit != null) event.getDrops().add(itemFactory.createPhysicalFruitItem(dropFruit));
                 }
             }
             default -> {
@@ -1433,7 +1442,9 @@ public final class WorldLootListener implements Listener {
         double chance = plugin.getConfig().getDouble("world-loot.structure-chest-fruit-chance", 0.08);
         if (ThreadLocalRandom.current().nextDouble() < chance) {
             DevilFruit fruit = fruitManager.getWeightedRandomFruit();
-            event.getLoot().add(itemFactory.createPhysicalFruitItem(fruit));
+            if (fruit != null) {
+                event.getLoot().add(itemFactory.createPhysicalFruitItem(fruit));
+            }
         }
     }
 
@@ -2029,7 +2040,7 @@ public final class ResourcePackManager implements Listener {
             plugin.getLogger().info("[OnePiecePack] " + summary);
         }
         if (!customEnabled) {
-            plugin.getLogger().warning("[OnePiecePack] Lưu ý: Hãy đảm bảo 'enable-custom-content: true' trong " + geyserDir.getPath() + "/config.yml để PE hiển thị đầy đủ 216 hình ảnh!");
+            plugin.getLogger().warning("[OnePiecePack] Lưu ý: Hãy đảm bảo 'enable-custom-content: true' trong " + geyserDir.getPath() + "/config.yml để PE hiển thị đầy đủ 892 hình ảnh!");
         }
 
         this.lastGeyserSync = new GeyserSyncResult(true, packUpdated, mappingUpdated, customEnabled, summary);
@@ -2152,7 +2163,7 @@ public final class ResourcePackManager implements Listener {
             // Bắt buộc kiểm tra lại mirror tươi mới khi người chơi gõ /pack
             cachedMirrorsTimestampMs = 0L;
             player.sendMessage(plugin.prefix().append(
-                    Component.text("Đang kiểm tra máy chủ tải gói tài nguyên OnePieceFruits (216 hình ảnh 16x16)...", NamedTextColor.YELLOW)
+                    Component.text("Đang kiểm tra máy chủ tải gói tài nguyên OnePieceFruits (892 hình ảnh 16x16)...", NamedTextColor.YELLOW)
             ));
         }
 
@@ -2283,7 +2294,7 @@ public final class ResourcePackManager implements Listener {
         try {
             String promptRaw = plugin.getConfig().getString(
                     "resource-pack.prompt-message",
-                    "Tải gói tài nguyên OnePieceFruits (216 hình ảnh Trái Ác Quỷ, Chiêu, Chủng Tộc, Vũ Khí & Haki 16x16)?"
+                    "Tải gói tài nguyên OnePieceFruits (892 hình ảnh Trái Ác Quỷ, Chiêu, Chủng Tộc, Vũ Khí & Haki 16x16)?"
             );
             ResourcePackInfo info = ResourcePackInfo.resourcePackInfo()
                     .id(packUuid)
@@ -2347,7 +2358,7 @@ public final class ResourcePackManager implements Listener {
             case SUCCESSFULLY_LOADED -> {
                 activeSessions.remove(player.getUniqueId(), session);
                 player.sendActionBar(
-                        Component.text("✔ Đã tự động nạp gói tài nguyên OnePieceFruits (216 hình ảnh 16x16)!", NamedTextColor.GREEN)
+                        Component.text("✔ Đã tự động nạp gói tài nguyên OnePieceFruits (892 hình ảnh 16x16)!", NamedTextColor.GREEN)
                 );
             }
             case DECLINED -> {
@@ -2674,8 +2685,20 @@ public final class ScoreboardManager {
         // 2. Trái Ác Quỷ & Thông Thạo
         DevilFruit fruit = fruitManager.getFruit(profile.getFruitId());
         if (fruit != null) {
+            String fruitTitle = trimText(fruit.getJapaneseName(), 16);
+            if ("gomu_gomu".equalsIgnoreCase(fruit.getId())) {
+                int g = profile.getActiveGomuGear();
+                String gTag = switch (g) {
+                    case 2 -> " [G2]";
+                    case 3 -> " [G3]";
+                    case 4 -> profile.isGomuSnakeman() ? " [G4S]" : " [G4B]";
+                    case 5 -> " [G5★]";
+                    default -> " [G1]";
+                };
+                fruitTitle = "Gomu Gomu" + gTag;
+            }
             lines.add(Component.text("Trái: ", NamedTextColor.GRAY)
-                    .append(Component.text(trimText(fruit.getJapaneseName(), 16), fruit.getType().getColor(), TextDecoration.BOLD)));
+                    .append(Component.text(fruitTitle, fruit.getType().getColor(), TextDecoration.BOLD)));
             int dmgPct = (int) Math.round((profile.getMasteryDamageMultiplier() - 1.0) * 100.0);
             int cdPct = (int) Math.round((1.0 - profile.getMasteryCooldownMultiplier()) * 100.0);
             lines.add(Component.text("TT: ", NamedTextColor.GRAY)
@@ -2722,12 +2745,22 @@ public final class ScoreboardManager {
         }
 
         if (fruit != null) {
-            List<Skill> skills = fruit.getSkills();
-            for (int i = 0; i < skills.size() && lines.size() < LINE_ENTRIES.length; i++) {
-                if (!profile.isSkillUnlocked(i)) {
+            List<Skill> activeSkills;
+            boolean isGomu = "gomu_gomu".equalsIgnoreCase(fruit.getId());
+            if (isGomu) {
+                activeSkills = new ArrayList<>();
+                for (String sid : com.onepiece.fruits.fruit.ParameciaFruits.getGomuSkillIdsForGear(profile.getActiveGomuGear(), profile.isGomuSnakeman())) {
+                    Skill s = fruit.getSkillById(sid);
+                    if (s != null) activeSkills.add(s);
+                }
+            } else {
+                activeSkills = fruit.getSkills();
+            }
+            for (int i = 0; i < activeSkills.size() && lines.size() < LINE_ENTRIES.length; i++) {
+                if (!(isGomu && profile.getActiveGomuGear() >= 2) && !profile.isSkillUnlocked(i)) {
                     continue;
                 }
-                Skill sk = skills.get(i);
+                Skill sk = activeSkills.get(i);
                 double rem = profile.getRemainingCooldownSeconds(sk.getId());
                 String shortName = trimText(shortSkillName(sk.getDisplayName()), 11);
                 if (rem > 0.05) {

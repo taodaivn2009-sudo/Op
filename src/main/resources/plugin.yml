@@ -5,7 +5,7 @@ api-version: '26.3'
 loadbefore: [Geyser-Spigot, Geyser-Paper]
 softdepend: [BetterStructures]
 authors: [GrandLineForge]
-description: Plugin One Piece RPG 4 Giai Đoạn (32 Trái Ác Quỷ, 123 Chiêu VFX 3D, Thuộc Tính, Haki, Supply Drop & Bounty) cho PaperMC 26.3 + Geyser/Floodgate.
+description: Plugin One Piece RPG 4 Giai Đoạn (141 Trái Ác Quỷ, 727 Chiêu VFX 3D, Thuộc Tính, Haki, Supply Drop & Bounty) cho PaperMC 26.3 + Geyser/Floodgate.
 libraries:
   - org.xerial:sqlite-jdbc:3.47.2.0
 
@@ -49,7 +49,7 @@ commands:
     usage: /syncitems
     permission: onepiece.use
   codex:
-    description: Mở nhanh Sách Bách Khoa 126 Trái Ác Quỷ
+    description: Mở nhanh Sách Bách Khoa 141 Trái Ác Quỷ
     aliases: [bachkhoa, opbook]
     usage: /codex
     permission: onepiece.use

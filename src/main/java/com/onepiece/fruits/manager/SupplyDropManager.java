@@ -103,7 +103,11 @@ public final class SupplyDropManager {
 
             Inventory inv = chest.getBlockInventory();
             DevilFruit fruit = fruitManager.getWeightedRandomFruit();
-            inv.setItem(13, itemFactory.createPhysicalFruitItem(fruit));
+            if (fruit != null) {
+                inv.setItem(13, itemFactory.createPhysicalFruitItem(fruit));
+            } else {
+                inv.setItem(13, itemFactory.createSeaPrismEssenceItem());
+            }
 
             double essenceChance = plugin.getConfig().getDouble("world-loot.supply-drop.seaprism-essence-chance", 0.50);
             if (rng.nextDouble() < essenceChance) {

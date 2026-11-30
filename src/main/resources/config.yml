@@ -8,8 +8,19 @@ general:
   give-encyclopedia-book-on-join: true
   give-haki-toggle-items-on-join: true
   give-creative-remover-in-creative: true
+  # Quy tắc độc quyền nguyên tác: mỗi Trái Ác Quỷ chỉ 1 người chơi sở hữu duy nhất toàn server (kể cả khi offline)
+  unique-fruits-per-server: true
   # Bật true nếu bạn đã cài Java 26.3 Resource Pack có định nghĩa assets/onepiece/items/*
   use-item-model-component: false
+
+# Phá hủy địa hình bằng chiêu mạnh & kiếm khí (TUYỆT ĐỐI KHÔNG RƠI VẬT PHẨM, bảo vệ rương & block hệ thống)
+combat:
+  block-destruction:
+    enabled: true
+    heavy-skills: true
+    sword-slashes: true
+    drop-items: false
+    max-blocks-per-cast: 180
 
 # Tự động nạp gói tài nguyên cho cả PC (Java) & PE (Bedrock/Geyser) không cần người chơi tự cài
 resource-pack:
@@ -20,7 +31,7 @@ resource-pack:
   # Để trống để tự dùng các mirror tốc độ cao (raw.githubusercontent, jsDelivr, GitHub Releases) + tự xác thực SHA-1
   java-url: ""
   java-sha1: ""
-  prompt-message: "Tải gói tài nguyên OnePieceFruits (216 hình ảnh Trái Ác Quỷ, Chiêu, Chủng Tộc, Vũ Khí & Haki 16x16)?"
+  prompt-message: "Tải gói tài nguyên OnePieceFruits (892 hình ảnh Trái Ác Quỷ, Chiêu Gear 1-5, Chủng Tộc, Vũ Khí & Haki 16x16)?"
   kick-message: "Server yêu cầu bật gói tài nguyên OnePieceFruits! Hãy bật 'Server Resource Packs: Enabled' rồi vào lại."
   # Tự động giải nén gói PE (.mcpack) và mapping vào plugins/Geyser-Spigot khi server khởi động
   auto-sync-geyser: true
@@ -153,7 +164,7 @@ structures:
 # =============================================================
 better-structures:
   enabled: true
-  # Tỷ lệ ra Trái Ác Quỷ vật lý (ngẫu nhiên đủ 32 trái theo tỷ lệ 70/25/5) trong mỗi rương BetterStructures
+  # Tỷ lệ ra Trái Ác Quỷ vật lý (ngẫu nhiên đủ 141 trái theo tỷ lệ 70/25/5) trong mỗi rương BetterStructures
   fruit-chance: 0.14
   # Tỷ lệ ra Tinh Chất Đá Biển trong mỗi rương BetterStructures
   seaprism-chance: 0.22
@@ -224,6 +235,13 @@ custom-model-data:
     race_reroll_ticket: 3305
     race_material: 3306
     race_flame_toggle: 3307
+  gomu-gears:
+    gear_off: 3421
+    gear2: 2053
+    gear3: 2151
+    gear4_boundman: 2152
+    gear4_snakeman: 3422
+    gear5_nika: 2153
   fruits:
     moku_moku: 1006
     suna_suna: 1007
@@ -233,30 +251,139 @@ custom-model-data:
     yami_yami: 1008
     pika_pika: 1010
     magu_magu: 1005
+    numa_numa: 1033
     gasu_gasu: 1009
     yuki_yuki: 1004
+    mori_mori: 1034
+    susu_susu: 1035
+    ushi_bison: 1036
+    hito_hito: 1037
     tori_falcon: 1012
+    mogu_mogu: 1038
+    inu_dachshund: 1039
+    inu_jackal: 1040
+    uma_uma: 1041
     neko_leopard: 1011
+    zou_zou: 1042
     inu_wolf: 1013
     ushi_giraffe: 1014
+    hebi_cobra: 1043
+    hebi_anaconda: 1044
+    sara_axolotl: 1045
+    mushi_kabuto: 1046
+    mushi_suzumebachi: 1047
+    kame_kame: 1048
+    inu_tanuki: 1049
+    tama_tama: 1050
+    ryu_allosaurus: 1051
     zou_mammoth: 1016
+    ryu_spinosaurus: 1052
     ryu_pteranodon: 1015
+    ryu_brachiosaurus: 1053
+    ryu_pachy: 1054
+    neko_sabertiger: 1055
+    kumo_rosamygale: 1056
+    ryu_triceratops: 1057
     gomu_gomu: 1021
     tori_phoenix: 1017
     hito_daibutsu: 1019
+    inu_kyubi: 1058
+    hebi_orochi: 1059
     uo_seiryu: 1018
+    hito_onyudo: 1060
     inu_okuchi: 1020
+    uma_pegasus: 1061
+    ato_ato: 1068
+    awa_awa: 1069
+    bane_bane: 1070
+    bara_bara: 1071
     bari_bari: 1028
+    bata_bata: 1072
+    beri_beri: 1073
+    beta_beta: 1074
+    bisu_bisu: 1075
     bomu_bomu: 1030
+    buki_buki: 1076
+    buku_buku: 1077
+    chiyu_chiyu: 1078
+    choki_choki: 1079
+    deka_deka: 1080
+    doa_doa: 1081
     doku_doku: 1029
+    doru_doru: 1082
+    fude_fude: 1083
+    fuku_fuku: 1084
+    fuwa_fuwa: 1085
+    gabu_gabu: 1086
+    giro_giro: 1087
+    gocha_gocha: 1088
     gura_gura: 1023
+    guru_guru: 1089
+    hana_hana: 1090
+    hira_hira: 1091
+    hobi_hobi: 1092
+    horo_horo: 1093
+    horu_horu: 1094
+    hoya_hoya: 1095
+    ishi_ishi: 1096
     ito_ito: 1024
+    jake_jake: 1097
+    jiki_jiki: 1098
+    juku_juku: 1099
+    kage_kage: 1100
+    kibi_kibi: 1101
+    kilo_kilo: 1102
+    kobu_kobu: 1103
+    kuku_kuku: 1104
+    kuri_kuri: 1105
+    maki_maki: 1106
+    mane_mane: 1107
+    mato_mato: 1108
+    memo_memo: 1109
     mero_mero: 1031
+    mira_mira: 1110
     mochi_mochi: 1026
+    muchi_muchi: 1111
+    nagi_nagi: 1112
+    netsu_netsu: 1113
     nikyu_nikyu: 1027
+    nomi_nomi: 1114
+    nori_nori: 1115
+    noro_noro: 1116
+    nui_nui: 1117
     ope_ope: 1022
+    ori_ori: 1118
+    oshi_oshi: 1119
+    pamu_pamu: 1120
+    pero_pero: 1121
+    poke_poke: 1122
+    riki_riki: 1123
+    sabi_sabi: 1124
+    shari_shari: 1125
+    shibo_shibo: 1126
+    shiku_shiku: 1127
+    shima_shima: 1128
+    shiro_shiro: 1129
+    soru_soru: 1130
+    sube_sube: 1131
+    sui_sui: 1132
+    suke_suke: 1133
+    supa_supa: 1134
+    toge_toge: 1135
+    toki_toki: 1136
+    ton_ton: 1137
+    toshi_toshi: 1138
+    wapu_wapu: 1139
+    wara_wara: 1140
+    woshu_woshu: 1141
     yomi_yomi: 1032
     zushi_zushi: 1025
+    vegapunk_seiryu: 1062
+    smile_fruit: 1063
+    uta_uta: 1064
+    goru_goru: 1065
+    gasha_gasha: 1066
+    moa_moa: 1067
   skills:
     moku_whiteblow: 2015
     moku_whitelauncher: 2088
@@ -299,6 +426,11 @@ custom-model-data:
     magu_inugami: 2087
     magu_ryusei: 2014
     magu_volcano: 2128
+    numa_mudshot: 2201
+    numa_gatling: 2202
+    numa_sink: 2203
+    numa_mire: 2204
+    numa_abyss: 2205
     gasu_gastille: 2022
     gasu_bluesword: 2133
     gasu_shinokuni: 2092
@@ -309,16 +441,61 @@ custom-model-data:
     yuki_kamakura: 2025
     yuki_mannen_monster: 2136
     yuki_mannenyuki: 2093
+    mori_roots: 2206
+    mori_thorns: 2207
+    mori_flower_flight: 2208
+    mori_drain: 2209
+    mori_kinniku: 2210
+    susu_crow_shot: 2211
+    susu_murder: 2212
+    susu_flight: 2213
+    susu_slash: 2214
+    susu_obelisk: 2215
+    bison_hybrid: 2216
+    bison_fiddle: 2217
+    bison_cleave: 2218
+    bison_stomp: 2219
+    bison_stampede: 2220
+    hito_kungfu: 2221
+    hito_kokutei: 2222
+    hito_guard: 2223
+    hito_horn: 2224
+    hito_monster: 2225
     falcon_hybrid: 2029
     falcon_dive: 2030
     falcon_talon: 2138
     falcon_gale: 2095
     falcon_flight: 2139
+    mogu_hybrid: 2226
+    mogu_claw: 2227
+    mogu_highway: 2228
+    mogu_trap: 2229
+    mogu_banana: 2230
+    dachshund_hybrid: 2231
+    dachshund_sneeze: 2232
+    dachshund_barrage: 2233
+    dachshund_dash: 2234
+    dachshund_salvo: 2235
+    jackal_hybrid: 2236
+    jackal_fang: 2237
+    jackal_lunge: 2238
+    jackal_roar: 2239
+    jackal_execution: 2240
+    uma_hybrid: 2241
+    uma_gallop: 2242
+    uma_kick: 2243
+    uma_soar: 2244
+    uma_charge: 2245
     neko_hybrid: 2026
     neko_pounce: 2027
     neko_rankyaku: 2094
     neko_rokuogan: 2028
     neko_awakening: 2137
+    zou_hybrid: 2246
+    zou_ivory_dart: 2247
+    zou_trunk_sweep: 2248
+    zou_stomp: 2249
+    zou_charge: 2250
     wolf_hybrid: 2031
     wolf_claw: 2032
     wolf_fang: 2140
@@ -329,23 +506,114 @@ custom-model-data:
     giraffe_rankyaku_rain: 2142
     giraffe_amanedachi: 2034
     giraffe_awakening: 2143
+    cobra_hybrid: 2251
+    cobra_venom_spit: 2252
+    cobra_salamander: 2253
+    cobra_coil: 2254
+    cobra_domain: 2255
+    anaconda_hybrid: 2256
+    anaconda_crush: 2257
+    anaconda_slam: 2258
+    anaconda_yamata: 2259
+    anaconda_colossus: 2260
+    axolotl_hybrid: 2261
+    axolotl_slime: 2262
+    axolotl_regen: 2263
+    axolotl_ignite: 2264
+    axolotl_shinokuni: 2265
+    kabuto_hybrid: 2266
+    kabuto_uppercut: 2267
+    kabuto_shell: 2268
+    kabuto_flight: 2269
+    kabuto_cannon: 2270
+    hornet_hybrid: 2271
+    hornet_sting: 2272
+    hornet_needles: 2273
+    hornet_flight: 2274
+    hornet_swarm: 2275
+    kame_hybrid: 2276
+    kame_fortress: 2277
+    kame_spin: 2278
+    kame_punch: 2279
+    kame_quake: 2280
+    tanuki_hybrid: 2281
+    tanuki_steam: 2282
+    tanuki_leaf_trick: 2283
+    tanuki_belly_drum: 2284
+    tanuki_boil: 2285
+    tama_hybrid: 2286
+    tama_leg_bene: 2287
+    tama_hiyoko: 2288
+    tama_yolk_shield: 2289
+    tama_niwatori: 2290
+    allo_hybrid: 2291
+    allo_bite: 2292
+    allo_xcaliber: 2293
+    allo_tail: 2294
+    allo_predator: 2295
     mammoth_hybrid: 2038
     mammoth_stampede: 2039
     mammoth_trunk: 2099
     mammoth_roar: 2145
     mammoth_meteor_stomp: 2146
+    spino_hybrid: 2296
+    spino_claw: 2297
+    spino_pounce: 2298
+    spino_tail: 2299
+    spino_frenzy: 2300
     ptera_hybrid: 2035
     ptera_tempura: 2036
     ptera_barizodon: 2098
     ptera_skyflight: 2144
     ptera_karyudon: 2037
+    brachio_hybrid: 2301
+    brachio_laser: 2302
+    brachio_bomber: 2303
+    brachio_snake: 2304
+    brachio_barrage: 2305
+    pachy_hybrid: 2306
+    pachy_ulti_mortar: 2307
+    pachy_meteor: 2308
+    pachy_skull_guard: 2309
+    pachy_gun: 2310
+    saber_hybrid: 2311
+    saber_gagan: 2312
+    saber_shigan: 2313
+    saber_rankyaku: 2314
+    saber_hunt: 2315
+    kumo_hybrid: 2316
+    kumo_web_trap: 2317
+    kumo_ocho: 2318
+    kumo_knuckle: 2319
+    kumo_wanyudo: 2320
+    tricera_hybrid: 2321
+    tricera_heli: 2322
+    tricera_tamakera: 2323
+    tricera_shield: 2324
+    tricera_magnum: 2325
     gomu_pistol: 2051
     gomu_gatling: 2052
-    gomu_gear2: 2053
+    gomu_bazooka: 3401
+    gomu_whip: 3402
+    gomu_jet_pistol: 3403
+    gomu_jet_gatling: 3404
     gomu_redhawk: 2106
-    gomu_gear3: 2151
-    gomu_gear4: 2152
-    gomu_gear5: 2153
+    gomu_jet_bazooka: 3405
+    gomu_gigant_pistol: 3406
+    gomu_elephant_gun: 3407
+    gomu_elephant_gatling: 3408
+    gomu_grizzly_magnum: 3409
+    gomu_kong_gun: 3410
+    gomu_rhino_schneider: 3411
+    gomu_kong_organ: 3412
+    gomu_king_kong_gun: 3413
+    gomu_jet_culverin: 3414
+    gomu_python: 3415
+    gomu_black_mamba: 3416
+    gomu_king_cobra: 3417
+    gomu_dawn_pistol: 3418
+    gomu_kaminari: 3419
+    gomu_gigant: 3420
     gomu_bajrang: 2107
     phoenix_hybrid: 2040
     phoenix_bluebird: 2042
@@ -357,63 +625,453 @@ custom-model-data:
     daibutsu_shockwave: 2047
     daibutsu_sanctuary: 2104
     daibutsu_buddha_wrath: 2149
+    kyubi_hybrid: 2326
+    kyubi_fox_fire: 2327
+    kyubi_mimic: 2328
+    kyubi_tail_slash: 2329
+    kyubi_domain: 2330
+    orochi_hybrid: 2331
+    orochi_eight_fangs: 2332
+    orochi_breath: 2333
+    orochi_rebirth: 2334
+    orochi_cataclysm: 2335
     seiryu_hybrid: 2043
     seiryu_kaifu: 2045
     seiryu_bolo: 2044
     seiryu_raimei: 2102
     seiryu_tatsumaki: 2101
     seiryu_flameclouds: 2148
+    onyudo_hybrid: 2336
+    onyudo_naginata: 2337
+    onyudo_ward: 2338
+    onyudo_stomp: 2339
+    onyudo_colossus: 2340
     okuchi_hybrid: 2048
     okuchi_glacier: 2049
     okuchi_raimei: 2050
     okuchi_mirror: 2105
     okuchi_frost_wolf: 2150
+    pegasus_hybrid: 2341
+    pegasus_flight: 2342
+    pegasus_dive: 2343
+    pegasus_gale: 2344
+    pegasus_meteor: 2345
+    ato_broken_fuja: 2376
+    ato_modern_art: 2377
+    ato_abstract_canvas: 2378
+    ato_dying_art: 2379
+    ato_heavens_doormat: 2380
+    awa_bubble_master: 2381
+    awa_golden_hour: 2382
+    awa_sheep_cloud: 2383
+    awa_relax_foam: 2384
+    awa_tidal_foam: 2385
+    bane_spring_snipe: 2386
+    bane_spring_deathknock: 2387
+    bane_spring_rebound: 2388
+    bane_spring_leap: 2389
+    bane_spring_hopper: 2390
+    bara_cannon: 2391
+    bara_senbei: 2392
+    bara_car_flight: 2393
+    bara_festival: 2394
+    bara_muggy_ball: 2395
     bari_pistol: 2117
     bari_crash: 2071
     bari_stairs: 2160
     bari_shield: 2070
     bari_dome: 2161
+    bata_butter_bind: 2396
+    bata_melted_barrage: 2397
+    bata_butter_wall: 2398
+    bata_churn_vortex: 2399
+    bata_butter_prison: 2400
+    beri_orb_barrage: 2401
+    beri_scatter_dodge: 2402
+    beri_blunt_immunity: 2403
+    beri_orb_storm: 2404
+    beri_meteor_cluster: 2405
+    beta_beto_launcher: 2406
+    beta_chain: 2407
+    beta_sticky_coat: 2408
+    beta_hana_sniper: 2409
+    beta_sticky_meteor: 2410
+    bisu_roll_pretzel: 2411
+    bisu_honey_pretzel: 2412
+    bisu_biscuit_wall: 2413
+    bisu_soldier_army: 2414
+    bisu_soldier_armor: 2415
     bomu_breath: 2074
     bomu_nosecannon: 2163
     bomu_jetblast: 2164
     bomu_kick: 2075
     bomu_breeze: 2120
+    buki_revolver_girl: 2416
+    buki_sickle_girl: 2417
+    buki_espada_girl: 2418
+    buki_flamethrower: 2419
+    buki_missile_girl: 2420
+    buku_paper_barrage: 2421
+    buku_book_flight: 2422
+    buku_illusion_beam: 2423
+    buku_bookmark_swap: 2424
+    buku_book_world: 2425
+    chiyu_healing_tear: 2426
+    chiyu_chiyupopo: 2427
+    chiyu_restoration_ray: 2428
+    chiyu_sanctuary_shield: 2429
+    chiyu_miracle_restore: 2430
+    choki_giant_snip: 2431
+    choki_paper_stone: 2432
+    choki_scissor_dash: 2433
+    choki_folded_wall: 2434
+    choki_earth_ribbon: 2435
+    deka_titan_stomp: 2436
+    deka_giant_punch: 2437
+    deka_sweeping_arm: 2438
+    deka_sea_splash: 2439
+    deka_colossus: 2440
+    doa_air_door: 2441
+    doa_kaiten_door: 2442
+    doa_tekkai_rin: 2443
+    doa_door_swap: 2444
+    doa_dimension_ambush: 2445
     doku_hydra: 2072
     doku_chloroball: 2118
     doku_venom: 2073
     doku_swamp: 2119
     doku_demonform: 2162
+    doru_candle_lock: 2446
+    doru_candle_wall: 2447
+    doru_wax_harpoon: 2448
+    doru_candle_service: 2449
+    doru_champion: 2450
+    fude_ukiyo_arrows: 2451
+    fude_ink_crane: 2452
+    fude_ink_serpent: 2453
+    fude_ink_clone: 2454
+    fude_kazenbo: 2455
+    fuku_foxfire_slash: 2456
+    fuku_samurai_armor: 2457
+    fuku_ninja_disguise: 2458
+    fuku_karyu_issen: 2459
+    fuku_akazaya_oath: 2460
+    fuwa_zamba: 2461
+    fuwa_sky_float: 2462
+    fuwa_shishi_odoshi: 2463
+    fuwa_shishi_senjindani: 2464
+    fuwa_earth_lions: 2465
+    gabu_heavy_flame: 2466
+    gabu_molotov_barrage: 2467
+    gabu_drunken_sip: 2468
+    gabu_alcohol_vortex: 2469
+    gabu_inferno_tavern: 2470
+    giro_clairvoyance: 2471
+    giro_peeping_mind: 2472
+    giro_mekujira: 2473
+    giro_tear_barrage: 2474
+    giro_all_seeing_domain: 2475
+    gocha_scythe_arc: 2476
+    gocha_tenfold_barrage: 2477
+    gocha_split_dash: 2478
+    gocha_united_wall: 2479
+    gocha_decuplet_colossus: 2480
     gura_punch: 2057
     gura_helm: 2110
     gura_tsunami: 2111
     gura_seaquake: 2058
     gura_aircrack: 2155
+    guru_toppu_matasaburo: 2481
+    guru_propeller_flight: 2482
+    guru_rotor_charge: 2483
+    guru_typhoon_spiral: 2484
+    guru_hurricane_burst: 2485
+    hana_clutch: 2486
+    hana_cien_fleur_wing: 2487
+    hana_mil_fleur_stomp: 2488
+    hana_fishman_karate: 2489
+    hana_demonio_fleur: 2490
+    hira_corrida_glaive: 2491
+    hira_steel_cape: 2492
+    hira_half_moon: 2493
+    hira_army_bandera: 2494
+    hira_death_enjambre: 2495
+    hobi_toy_touch: 2496
+    hobi_contract_curse: 2497
+    hobi_headcracker: 2498
+    hobi_memory_erase: 2499
+    hobi_toy_factory: 2500
+    horo_negative_hollow: 2501
+    horo_mini_hollow: 2502
+    horo_astral_flight: 2503
+    horo_ghost_shield: 2504
+    horo_toku_hollow: 2505
+    horu_death_wink: 2506
+    horu_healing_hormone: 2507
+    horu_tension_hormone: 2508
+    horu_rolling_esthe: 2509
+    horu_hell_wink: 2510
+    hoya_genie_slash: 2511
+    hoya_majin_thrust: 2512
+    hoya_majin_barrage: 2513
+    hoya_smoke_guard: 2514
+    hoya_majin_colossus: 2515
+    ishi_charlestone: 2516
+    ishi_stone_merge: 2517
+    ishi_bitestone: 2518
+    ishi_pulpostone: 2519
+    ishi_golem_colossus: 2520
     ito_fivecolor: 2059
     ito_skywalk: 2060
     ito_overheat: 2112
     ito_birdcage: 2061
     ito_awakening: 2156
+    jake_boxer_barrage: 2521
+    jake_iron_body: 2522
+    jake_zip_rush: 2523
+    jake_knockout_hook: 2524
+    jake_bobby_fusion: 2525
+    jiki_punk_gibson: 2526
+    jiki_repel_vortex: 2527
+    jiki_corna_dio: 2528
+    jiki_assign: 2529
+    jiki_damned_punk: 2530
+    juku_mature_decay: 2531
+    juku_kunoichi_kunai: 2532
+    juku_smoke_vanish: 2533
+    juku_ground_collapse: 2534
+    juku_prime_bloom: 2535
+    kage_brick_bat: 2536
+    kage_doppelman_swap: 2537
+    kage_tsuno_tokage: 2538
+    kage_black_box: 2539
+    kage_shadows_asgard: 2540
+    kibi_dango_toss: 2541
+    kibi_dango_heal: 2542
+    kibi_komachiyo_rush: 2543
+    kibi_gifters_volley: 2544
+    kibi_onigashima_command: 2545
+    kilo_1kg_float: 2546
+    kilo_1000kg_press: 2547
+    kilo_5000kg_drop: 2548
+    kilo_heavy_anchor: 2549
+    kilo_10000kg_guillotine: 2550
+    kobu_flag_rally: 2551
+    kobu_flag_spear: 2552
+    kobu_battle_cry: 2553
+    kobu_iron_morale: 2554
+    kobu_awaken_spirit: 2555
+    kuku_chef_cleaver: 2556
+    kuku_gourmet_feast: 2557
+    kuku_sponge_cushion: 2558
+    kuku_meat_cleave: 2559
+    kuku_whole_cake_slice: 2560
+    kuri_monster: 2561
+    kuri_whip: 2562
+    kuri_coat: 2563
+    kuri_surge: 2564
+    kuri_swamp: 2565
+    maki_absorb: 2566
+    maki_bolo_return: 2567
+    maki_shuriken: 2568
+    maki_bunshin: 2569
+    maki_zou_flood: 2570
+    mane_swan_kick: 2571
+    mane_montage: 2572
+    mane_barrage: 2573
+    mane_copy_swap: 2574
+    mane_bombardier: 2575
+    mato_mark: 2576
+    mato_axes: 2577
+    mato_daggers: 2578
+    mato_coral: 2579
+    mato_noah: 2580
+    memo_flashback: 2581
+    memo_snip: 2582
+    memo_edit: 2583
+    memo_film_shield: 2584
+    memo_erase: 2585
     mero_arrow: 2077
     mero_perfume: 2121
     mero_pistol_kiss: 2165
     mero_mellow: 2076
     mero_domain: 2166
+    mira_reflection: 2586
+    mira_beam: 2587
+    mira_warp: 2588
+    mira_shards: 2589
+    mira_world: 2590
     mochi_dodge: 2066
     mochi_barrage: 2064
     mochi_trap: 2065
     mochi_buzzcut: 2115
     mochi_awakening: 2158
+    muchi_crack: 2591
+    muchi_lash_barrage: 2592
+    muchi_command_earth: 2593
+    muchi_bind: 2594
+    muchi_building_crush: 2595
+    nagi_silent_step: 2596
+    nagi_calm_dome: 2597
+    nagi_mute_shot: 2598
+    nagi_hush: 2599
+    nagi_sanctuary: 2600
+    netsu_gaze: 2601
+    netsu_denpun: 2602
+    netsu_punch: 2603
+    netsu_radiance: 2604
+    netsu_kaiko: 2605
     nikyu_padcannon: 2067
     nikyu_repel: 2068
     nikyu_tsuppari: 2116
     nikyu_painbubble: 2159
     nikyu_ursus: 2069
+    nomi_laser: 2606
+    nomi_frontier_dome: 2607
+    nomi_antigrav: 2608
+    nomi_seraphim_barrage: 2609
+    nomi_mother_flame: 2610
+    nori_mount_charge: 2611
+    nori_pacifista_beam: 2612
+    nori_salvo: 2613
+    nori_hijack: 2614
+    nori_titan_mount: 2615
+    noro_beam: 2616
+    noro_megaton: 2617
+    noro_sword: 2618
+    noro_mirror_field: 2619
+    noro_kyubi_dome: 2620
+    nui_stitch: 2621
+    nui_tontatta_dash: 2622
+    nui_needles: 2623
+    nui_patchwork: 2624
+    nui_grand_seam: 2625
     ope_shambles: 2055
     ope_injection: 2108
     ope_room: 2054
     ope_takt: 2154
     ope_gamma: 2056
     ope_puncture: 2109
+    ori_awase: 2626
+    ori_shackles: 2627
+    ori_cage_guard: 2628
+    ori_bind_dash: 2629
+    ori_prison: 2630
+    oshi_tunnel: 2631
+    oshi_harpoon: 2632
+    oshi_earth_wall: 2633
+    oshi_pillars: 2634
+    oshi_tectonic: 2635
+    pamu_met_punc: 2636
+    pamu_catapult: 2637
+    pamu_hair_needles: 2638
+    pamu_landmines: 2639
+    pamu_rock_fest: 2640
+    pero_arrows: 2641
+    pero_wall: 2642
+    pero_wave: 2643
+    pero_slug: 2644
+    pero_maiden: 2645
+    poke_mallet: 2646
+    poke_arsenal: 2647
+    poke_stash_heal: 2648
+    poke_hammer_sweep: 2649
+    poke_grand_hammer: 2650
+    riki_hado_elbow: 2651
+    riki_galleon_lariat: 2652
+    riki_mountain_throw: 2653
+    riki_muscle_guard: 2654
+    riki_champion_quake: 2655
+    sabi_rust_touch: 2656
+    sabi_blade_crumble: 2657
+    sabi_corrosion_cloud: 2658
+    sabi_iron_decay: 2659
+    sabi_scrap_domain: 2660
+    shari_wheel_dash: 2661
+    shari_spin_punch: 2662
+    shari_drift_cyclone: 2663
+    shari_tire_grind: 2664
+    shari_turbo_overdrive: 2665
+    shibo_wring_drain: 2666
+    shibo_juice_slash: 2667
+    shibo_detox_wring: 2668
+    shibo_hydro_torrent: 2669
+    shibo_giant_absorb: 2670
+    shiku_feminization: 2671
+    shiku_sick_apples: 2672
+    shiku_reaper_scythe: 2673
+    shiku_plague_wind: 2674
+    shiku_pandemic_dome: 2675
+    shima_island_hand: 2676
+    shima_rock_barrage: 2677
+    shima_tectonic_lift: 2678
+    shima_island_quake: 2679
+    shima_island_giant: 2680
+    shiro_castle_cannon: 2681
+    shiro_castle_tank: 2682
+    shiro_fortress_wall: 2683
+    shiro_artillery_rain: 2684
+    shiro_big_father: 2685
+    soru_soul_pocus: 2686
+    soru_ikoku: 2687
+    soru_heavenly_fire: 2688
+    soru_fulgora: 2689
+    soru_misery_homies: 2690
+    sube_spur: 2691
+    sube_deflect_skin: 2692
+    sube_mace_swing: 2693
+    sube_slip_field: 2694
+    sube_charm_whirl: 2695
+    sui_ground_swim: 2696
+    sui_diaper_bomb: 2697
+    sui_shark_torpedo: 2698
+    sui_wall_dive: 2699
+    sui_nyan_suplex: 2700
+    suke_vanish: 2701
+    suke_phantom_stab: 2702
+    suke_hidden_bazooka: 2703
+    suke_invisible_slash: 2704
+    suke_ghost_mist: 2705
+    supa_sparkling_daisy: 2706
+    supa_spider_guard: 2707
+    supa_spiral_hollow: 2708
+    supa_atomic_spurt: 2709
+    supa_atomic_spar: 2710
+    toge_stinger_finger: 2711
+    toge_hedgehog: 2712
+    toge_sea_urchin: 2713
+    toge_flail: 2714
+    toge_doping: 2715
+    toki_time_leap: 2716
+    toki_chrono_swap: 2717
+    toki_future_ray: 2718
+    toki_time_stasis: 2719
+    toki_chrono_vortex: 2720
+    ton_10_ton_vise: 2721
+    ton_100_ton_press: 2722
+    ton_shield_weight: 2723
+    ton_1000_ton_meteor: 2724
+    ton_10000_ton_vise: 2725
+    toshi_age_ray: 2726
+    toshi_nde: 2727
+    toshi_youth_heal: 2728
+    toshi_distorted_giant: 2729
+    toshi_nika_future: 2730
+    wapu_blink: 2731
+    wapu_senriku_snipe: 2732
+    wapu_warp_swap: 2733
+    wapu_warp_barrage: 2734
+    wapu_void_ambush: 2735
+    wara_straw_doll: 2736
+    wara_straw_sword: 2737
+    wara_nail_barrage: 2738
+    wara_tarot_curse: 2739
+    wara_straw_man: 2740
+    woshu_wash_wave: 2741
+    woshu_hang_dry: 2742
+    woshu_pure_cleanse: 2743
+    woshu_spin_cycle: 2744
+    woshu_justice_laundry: 2745
     yomi_soulsolid: 2078
     yomi_hanauta: 2122
     yomi_astral: 2167
@@ -424,3 +1082,33 @@ custom-model-data:
     zushi_float: 2157
     zushi_gravwell: 2114
     zushi_meteor: 2063
+    pink_seiryu_form: 2346
+    pink_seiryu_bolo: 2347
+    pink_seiryu_clouds: 2348
+    pink_seiryu_bite: 2349
+    pink_seiryu_wind: 2350
+    smile_lion_roar: 2351
+    smile_gazelle: 2352
+    smile_batman: 2353
+    smile_laugh: 2354
+    smile_chimera: 2355
+    uta_aria: 2356
+    uta_knight: 2357
+    uta_lullaby: 2358
+    uta_tot_musica: 2359
+    uta_world: 2360
+    goru_splash: 2361
+    goru_rain: 2362
+    goru_shield: 2363
+    goru_inferno: 2364
+    goru_tesoro: 2365
+    gasha_punch: 2366
+    gasha_cannons: 2367
+    gasha_magnet: 2368
+    gasha_meteor: 2369
+    gasha_colossus: 2370
+    moa_speed100: 2371
+    moa_rock100: 2372
+    moa_cannon100: 2373
+    moa_punch100: 2374
+    moa_overdrive: 2375

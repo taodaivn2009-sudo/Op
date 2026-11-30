@@ -63,8 +63,12 @@ public final class PassiveTickTask extends BukkitRunnable {
                 player.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, 30, 2, true, false));
                 player.addPotionEffect(new PotionEffect(PotionEffectType.WEAKNESS, 30, 2, true, false));
                 if (profile.isZoanHybridActive() || profile.getActiveGomuGear() > 1 || !profile.getActiveFruitForm().isEmpty()) {
+                    boolean hadGomuGear = profile.getActiveGomuGear() > 1;
                     profile.setZoanHybridActive(false);
                     profile.clearFruitFormStates();
+                    if (hadGomuGear) {
+                        fruitManager.syncPlayerPluginItems(player, profile);
+                    }
                     if (plugin.getVisualAuraManager() != null) {
                         plugin.getVisualAuraManager().forceRefresh(player, profile);
                     }
@@ -151,7 +155,7 @@ public final class PassiveTickTask extends BukkitRunnable {
                 profile.setLastDodgeRechargeMs(now);
             }
 
-            // 4. Hiệu ứng Zoan Bán Thú & Nội tại định kỳ của 32 Trái Ác Quỷ
+            // 4. Hiệu ứng Zoan Bán Thú & Nội tại định kỳ của 141 Trái Ác Quỷ
             DevilFruit activeFruit = fruitManager.getFruit(profile.getFruitId());
             if (activeFruit != null && !deepWater && !profile.isFruitNullified()) {
                 if (profile.isZoanHybridActive()) {
@@ -172,18 +176,27 @@ public final class PassiveTickTask extends BukkitRunnable {
         String id = fruit.getId();
         Location loc = player.getLocation();
 
-        // 1. Gomu Gear 2/3/4/5 buffs định kỳ
+        // 1. Gomu Gear 2/3/4/5 buffs định kỳ (vĩnh viễn, 0 hao Stamina đến khi người chơi tự tắt hoặc chạm nước sâu)
         if ("gomu_gomu".equalsIgnoreCase(id)) {
             int gear = profile.getActiveGomuGear();
             if (gear == 2) {
                 player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 30, 2, true, false));
                 player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 30, 1, true, false));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, 30, 1, true, false));
             } else if (gear == 3) {
                 player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 30, 1, true, false));
-                player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 30, 0, true, false));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 30, 1, true, false));
             } else if (gear == 4) {
+                if (!profile.isFruitFlightActive()) {
+                    profile.grantPermanentFruitFlight();
+                }
+                if (!player.getAllowFlight()) {
+                    player.setAllowFlight(true);
+                }
                 if (profile.isGomuSnakeman()) {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 30, 3, true, false));
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 30, 2, true, false));
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, 30, 2, true, false));
                     player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 30, 1, true, false));
                 } else {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 30, 2, true, false));
@@ -191,9 +204,15 @@ public final class PassiveTickTask extends BukkitRunnable {
                     player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 30, 2, true, false));
                 }
             } else if (gear == 5) {
+                if (!profile.isFruitFlightActive()) {
+                    profile.grantPermanentFruitFlight();
+                }
+                if (!player.getAllowFlight()) {
+                    player.setAllowFlight(true);
+                }
                 player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 30, 3, true, false));
                 player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 30, 3, true, false));
-                player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 30, 1, true, false));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 30, 2, true, false));
                 player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 30, 3, true, false));
                 player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 30, 1, true, false));
                 // Giải phóng mọi hiệu ứng làm chậm / suy yếu / mù (Ý Chí Tự Do của Thần Mặt Trời Nika)

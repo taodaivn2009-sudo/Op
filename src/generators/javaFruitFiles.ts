@@ -1,4 +1,5 @@
 import { ProjectFile } from './javaCoreFiles';
+import { generateExtraFruitJavaFiles } from './extraFruitJavaGen';
 
 export function generateFruitFiles(): ProjectFile[] {
   return [
@@ -57,11 +58,17 @@ import java.util.Set;
 public abstract class DevilFruit {
 
     private static final Set<String> LEGENDARY_IDS = Set.of(
-            "gura_gura", "ope_ope", "yami_yami", "pika_pika", "magu_magu", "gomu_gomu"
+            "gura_gura", "ope_ope", "yami_yami", "pika_pika", "magu_magu", "gomu_gomu",
+            "mori_mori", "fuwa_fuwa", "jiki_jiki", "soru_soru", "uta_uta", "goru_goru",
+            "gasha_gasha", "vegapunk_seiryu"
     );
 
     private static final Set<String> RARE_PARAMECIA_IDS = Set.of(
-            "zushi_zushi", "mochi_mochi", "ito_ito", "nikyu_nikyu", "yomi_yomi"
+            "zushi_zushi", "mochi_mochi", "ito_ito", "nikyu_nikyu", "yomi_yomi",
+            "kage_kage", "hana_hana", "bisu_bisu", "pero_pero", "ishi_ishi",
+            "riki_riki", "toshi_toshi", "wapu_wapu", "toki_toki", "moa_moa",
+            "chiyu_chiyu", "nomi_nomi", "horu_horu", "shibo_shibo", "shiro_shiro",
+            "shima_shima", "deka_deka", "suke_suke", "mira_mira", "wara_wara", "bara_bara"
     );
 
     private final String id;
@@ -188,11 +195,12 @@ public abstract class DevilFruit {
     }
 
     public boolean isImmuneToPoison() {
-        return "doku_doku".equals(id) || "gasu_gasu".equals(id);
+        return "doku_doku".equals(id) || "gasu_gasu".equals(id)
+                || "hebi_cobra".equals(id) || "sara_axolotl".equals(id) || "kumo_rosamygale".equals(id);
     }
 
     public boolean isImmuneToExplosion() {
-        return "bomu_bomu".equals(id);
+        return "bomu_bomu".equals(id) || "pamu_pamu".equals(id);
     }
 
     public boolean isImmuneToLightning() {
@@ -200,11 +208,20 @@ public abstract class DevilFruit {
     }
 
     public boolean isImmuneToFire() {
-        return "mera_mera".equals(id) || "magu_magu".equals(id) || "tori_phoenix".equals(id);
+        return "mera_mera".equals(id) || "magu_magu".equals(id) || "tori_phoenix".equals(id)
+                || "netsu_netsu".equals(id) || "vegapunk_seiryu".equals(id);
     }
 
     public boolean isImmuneToFall() {
-        return "moku_moku".equals(id) || "ito_ito".equals(id);
+        return "moku_moku".equals(id) || "ito_ito".equals(id)
+                || "fuwa_fuwa".equals(id) || "guru_guru".equals(id) || "bane_bane".equals(id)
+                || "kilo_kilo".equals(id) || "uma_pegasus".equals(id) || "mushi_kabuto".equals(id)
+                || "mushi_suzumebachi".equals(id) || "bara_bara".equals(id) || "tori_falcon".equals(id)
+                || "ryu_pteranodon".equals(id) || "tori_phoenix".equals(id);
+    }
+
+    public boolean isImmuneToSlashing() {
+        return "bara_bara".equals(id);
     }
 
     /**
@@ -240,9 +257,11 @@ import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
@@ -257,7 +276,106 @@ import java.util.UUID;
 
 public final class SkillEffects {
 
+    private static final Set<Material> PROTECTED_BLOCKS = Set.of(
+            Material.WATER, Material.LAVA, Material.BUBBLE_COLUMN,
+            Material.BEDROCK, Material.BARRIER, Material.END_PORTAL_FRAME, Material.END_PORTAL,
+            Material.NETHER_PORTAL, Material.END_GATEWAY, Material.COMMAND_BLOCK,
+            Material.CHAIN_COMMAND_BLOCK, Material.REPEATING_COMMAND_BLOCK, Material.STRUCTURE_BLOCK,
+            Material.STRUCTURE_VOID, Material.JIGSAW, Material.LIGHT, Material.REINFORCED_DEEPSLATE,
+            Material.OBSIDIAN, Material.CRYING_OBSIDIAN, Material.RESPAWN_ANCHOR,
+            Material.SPAWNER, Material.TRIAL_SPAWNER, Material.VAULT,
+            Material.BEACON, Material.CONDUIT, Material.DRAGON_EGG,
+            Material.CHEST, Material.TRAPPED_CHEST, Material.ENDER_CHEST, Material.BARREL,
+            Material.HOPPER, Material.DROPPER, Material.DISPENSER,
+            Material.FURNACE, Material.BLAST_FURNACE, Material.SMOKER, Material.BREWING_STAND,
+            Material.ENCHANTING_TABLE, Material.ANVIL, Material.CHIPPED_ANVIL, Material.DAMAGED_ANVIL,
+            Material.SMITHING_TABLE, Material.CRAFTING_TABLE, Material.LODESTONE, Material.SHULKER_BOX
+    );
+
     private SkillEffects() {
+    }
+
+    /**
+     * Bảo vệ tuyệt đối rương chứa đồ, cổng, spawner, bedrock, obsidian và các khối không thể phá.
+     */
+    public static boolean isProtectedFromSkillDestruction(Block block) {
+        if (block == null) return true;
+        Material mat = block.getType();
+        if (mat.isAir() || mat.getHardness() < 0.0f) return true;
+        if (PROTECTED_BLOCKS.contains(mat)) return true;
+        String name = mat.name();
+        if (name.endsWith("_SHULKER_BOX") || name.endsWith("_BED")
+                || name.endsWith("_SIGN") || name.endsWith("_HANGING_SIGN")) {
+            return true;
+        }
+        return block.getState() instanceof InventoryHolder;
+    }
+
+    /**
+     * Phá hủy địa hình bằng chiêu mạnh hoặc kiếm khí: TUYỆT ĐỐI KHÔNG RƠI VẬT PHẨM (setType AIR, 0 drop)
+     * kèm giới hạn số block mỗi lần thi triển để bảo vệ TPS.
+     */
+    public static int destroyBlocksNoDrop(OnePiecePlugin plugin, Player caster, Location center,
+                                          double radius, int maxBlocksOverride, boolean isSlash) {
+        if (plugin == null || center == null || center.getWorld() == null || radius <= 0.2) {
+            return 0;
+        }
+        if (!plugin.getConfig().getBoolean("combat.block-destruction.enabled", true)) {
+            return 0;
+        }
+        String subKey = isSlash ? "combat.block-destruction.sword-slashes" : "combat.block-destruction.heavy-skills";
+        if (!plugin.getConfig().getBoolean(subKey, true)) {
+            return 0;
+        }
+        int configCap = Math.max(1, plugin.getConfig().getInt("combat.block-destruction.max-blocks-per-cast", 180));
+        int cap = Math.min(Math.max(1, maxBlocksOverride), configCap);
+
+        World world = center.getWorld();
+        int r = (int) Math.ceil(radius);
+        double rSq = radius * radius;
+        int cx = center.getBlockX();
+        int cy = center.getBlockY();
+        int cz = center.getBlockZ();
+        int minY = world.getMinHeight() + 1;
+        int maxY = world.getMaxHeight() - 1;
+
+        boolean protectCasterFloor = !isSlash && caster != null
+                && caster.getWorld().equals(world)
+                && caster.getLocation().distanceSquared(center) <= 9.0;
+        int casterFootY = caster != null ? caster.getLocation().getBlockY() : Integer.MIN_VALUE;
+
+        int broken = 0;
+        int debrisSpawned = 0;
+        for (int dx = -r; dx <= r && broken < cap; dx++) {
+            for (int dz = -r; dz <= r && broken < cap; dz++) {
+                int dyMin = isSlash ? -1 : Math.max(-r, -(int) Math.ceil(radius * 0.75));
+                for (int dy = dyMin; dy <= r && broken < cap; dy++) {
+                    double distSq = (dx * dx) + (dy * dy * 1.15) + (dz * dz);
+                    if (distSq > rSq) continue;
+                    int by = cy + dy;
+                    if (by < minY || by > maxY) continue;
+                    if (protectCasterFloor && by < casterFootY && Math.abs(dx) <= 1 && Math.abs(dz) <= 1) {
+                        continue;
+                    }
+                    Block block = world.getBlockAt(cx + dx, by, cz + dz);
+                    if (isProtectedFromSkillDestruction(block)) continue;
+
+                    BlockData brokenData = block.getBlockData();
+                    // setType(Material.AIR, false): Xóa block trực tiếp, TUYỆT ĐỐI KHÔNG rơi ra vật phẩm!
+                    block.setType(Material.AIR, false);
+                    broken++;
+                    if (debrisSpawned < 14 && (broken == 1 || broken % 3 == 0)) {
+                        world.spawnParticle(Particle.BLOCK, block.getLocation().add(0.5, 0.5, 0.5),
+                                4, 0.25, 0.25, 0.25, 0.05, brokenData, true);
+                        debrisSpawned++;
+                    }
+                }
+            }
+        }
+        if (broken > 0) {
+            world.playSound(center, Sound.BLOCK_STONE_BREAK, isSlash ? 0.65f : 0.95f, isSlash ? 1.2f : 0.8f);
+        }
+        return broken;
     }
 
     public static double scaledDamage(OnePiecePlugin plugin, PlayerProfile profile, double baseDamage) {
@@ -527,16 +645,25 @@ public final class SkillEffects {
                     double d = stepStart + ((stepEnd - stepStart) * s) / subSteps;
                     Location point = start.clone().add(direction.clone().multiply(d));
 
-                    if (point.getBlock().getType().isSolid()) {
-                        world.spawnParticle(Particle.EXPLOSION, point, 2, 0.2, 0.2, 0.2, 0, null, true);
-                        spawnFx(world, point, particle, dust, 18, 0.45, 0.45, 0.45, 0.06);
-                        spawnRing(world, point, 2.0, 18, particle, dust);
-                        world.playSound(point, Sound.ENTITY_GENERIC_EXPLODE, 0.65f, 1.25f);
-                        if (lightningStrike) {
-                            world.strikeLightningEffect(point);
+                    Block hitBlock = point.getBlock();
+                    if (hitBlock.getType().isSolid()) {
+                        boolean isSlashBeam = (particle == Particle.SWEEP_ATTACK);
+                        if (isSlashBeam && !isProtectedFromSkillDestruction(hitBlock)) {
+                            destroyBlocksNoDrop(plugin, caster, point, 1.15, 16, true);
+                        } else {
+                            if (baseDamage >= 12.0 && hitRadius >= 2.2) {
+                                destroyBlocksNoDrop(plugin, caster, point, Math.min(3.4, hitRadius * 1.15), 95, false);
+                            }
+                            world.spawnParticle(Particle.EXPLOSION, point, 2, 0.2, 0.2, 0.2, 0, null, true);
+                            spawnFx(world, point, particle, dust, 18, 0.45, 0.45, 0.45, 0.06);
+                            spawnRing(world, point, 2.0, 18, particle, dust);
+                            world.playSound(point, Sound.ENTITY_GENERIC_EXPLODE, 0.65f, 1.25f);
+                            if (lightningStrike) {
+                                world.strikeLightningEffect(point);
+                            }
+                            cancel();
+                            return;
                         }
-                        cancel();
-                        return;
                     }
 
                     // Đuôi xoắn ốc kép theo sau viên đạn
@@ -709,6 +836,10 @@ public final class SkillEffects {
             }
         }.runTaskTimer(plugin, 0L, 1L);
 
+        if (baseDamage >= 12.5 && radius >= 6.5) {
+            destroyBlocksNoDrop(plugin, caster, center, Math.min(4.4, radius * 0.48), 115, false);
+        }
+
         for (Entity entity : world.getNearbyEntities(center, radius, radius * 0.85, radius)) {
             if (entity instanceof LivingEntity target && !target.equals(caster)) {
                 dealSkillDamage(plugin, caster, profile, target, baseDamage, knockback, effects);
@@ -856,6 +987,9 @@ public final class SkillEffects {
                 if (step % 4 == 0) {
                     world.playSound(base, sound, 0.65f, 1.05f);
                 }
+                if (baseDamage >= 12.0 && step % 2 == 0) {
+                    destroyBlocksNoDrop(plugin, caster, base.clone().add(0, 1.2, 0), Math.min(2.0, funnelRadius * 0.65), 18, false);
+                }
 
                 for (Entity e : world.getNearbyEntities(base.clone().add(0, 2.0, 0), funnelRadius + 0.6, 3.2, funnelRadius + 0.6)) {
                     if (e instanceof LivingEntity target && !target.equals(caster)) {
@@ -892,6 +1026,7 @@ public final class SkillEffects {
         Set<UUID> hitTargets = new HashSet<>();
         double halfRad = Math.toRadians(arcWidthDeg * 0.5);
 
+        final int[] brokenTotal = {0};
         new BukkitRunnable() {
             int step = 1;
             final int totalSteps = 10;
@@ -915,6 +1050,10 @@ public final class SkillEffects {
                     spawnFx(world, pt, particle, dust, 2, 0.06, 0.12, 0.06, 0.01);
                     if (i % 3 == 0) {
                         world.spawnParticle(Particle.SWEEP_ATTACK, pt, 1, 0, 0, 0, 0);
+                    }
+                    // Kiếm khí chém xẻ địa hình dọc cánh cung (KHÔNG rơi vật phẩm)
+                    if (i % 2 == 0 && brokenTotal[0] < 110) {
+                        brokenTotal[0] += destroyBlocksNoDrop(plugin, caster, pt, 0.9, Math.min(10, 110 - brokenTotal[0]), true);
                     }
                 }
 
@@ -1030,6 +1169,9 @@ public final class SkillEffects {
                 if (lightningStrike) {
                     world.strikeLightningEffect(strikeLoc);
                 }
+                if (damage >= 9.0) {
+                    destroyBlocksNoDrop(plugin, caster, strikeLoc, 2.5, 52, false);
+                }
                 for (Entity e : world.getNearbyEntities(strikeLoc, 4.2, 4.5, 4.2)) {
                     if (e instanceof LivingEntity target && !target.equals(caster)) {
                         target.setNoDamageTicks(0);
@@ -1124,6 +1266,7 @@ public final class SkillEffects {
                         spawnRing(world, impact, radius * 0.65, 24, trailParticle, null);
                         spawnRing(world, impact, radius, 34, Particle.FLAME, null);
                         world.playSound(impact, Sound.ENTITY_GENERIC_EXPLODE, 1.3f, 0.72f);
+                        destroyBlocksNoDrop(plugin, caster, impact, Math.min(5.0, Math.max(2.8, radius * 0.56)), 165, false);
                         for (Entity e : world.getNearbyEntities(impact, radius, radius, radius)) {
                             if (e instanceof LivingEntity target && !target.equals(caster)) {
                                 dealSkillDamage(plugin, caster, profile, target, damage, 1.05,
@@ -2350,241 +2493,231 @@ public final class ParameciaFruits {
         );
     }
 
+    public static final int GOMU_GEAR2_MASTERY = 1;
+    public static final int GOMU_GEAR3_MASTERY = 2;
+    public static final int GOMU_GEAR4_MASTERY = 3;
+    public static final int GOMU_GEAR5_MASTERY = 4;
+
+    public static int getRequiredMasteryForGomuGear(int gear) {
+        return switch (gear) {
+            case 2 -> GOMU_GEAR2_MASTERY;
+            case 3 -> GOMU_GEAR3_MASTERY;
+            case 4 -> GOMU_GEAR4_MASTERY;
+            case 5 -> GOMU_GEAR5_MASTERY;
+            default -> 0;
+        };
+    }
+
+    public static int getMaxUnlockedGomuGear(org.bukkit.entity.Player player, com.onepiece.fruits.model.PlayerProfile profile) {
+        if (player != null && (player.getGameMode() == org.bukkit.GameMode.CREATIVE || player.hasPermission("onepiece.admin"))) {
+            return 5;
+        }
+        int mastery = profile != null ? profile.getFruitMastery() : 0;
+        if (mastery >= GOMU_GEAR5_MASTERY) return 5;
+        if (mastery >= GOMU_GEAR4_MASTERY) return 4;
+        if (mastery >= GOMU_GEAR3_MASTERY) return 3;
+        if (mastery >= GOMU_GEAR2_MASTERY) return 2;
+        return 1;
+    }
+
+    public static List<String> getGomuSkillIdsForGear(int gear, boolean snakeman) {
+        return switch (gear) {
+            case 2 -> List.of("gomu_jet_pistol", "gomu_jet_gatling", "gomu_redhawk", "gomu_jet_bazooka");
+            case 3 -> List.of("gomu_gigant_pistol", "gomu_elephant_gun", "gomu_elephant_gatling", "gomu_grizzly_magnum");
+            case 4 -> snakeman
+                    ? List.of("gomu_jet_culverin", "gomu_python", "gomu_black_mamba", "gomu_king_cobra")
+                    : List.of("gomu_kong_gun", "gomu_rhino_schneider", "gomu_kong_organ", "gomu_king_kong_gun");
+            case 5 -> List.of("gomu_dawn_pistol", "gomu_kaminari", "gomu_gigant", "gomu_bajrang");
+            default -> List.of("gomu_pistol", "gomu_gatling", "gomu_bazooka", "gomu_whip");
+        };
+    }
+
+    public static int getRequiredGearForGomuSkill(String skillId) {
+        if (skillId == null) return 1;
+        return switch (skillId) {
+            case "gomu_jet_pistol", "gomu_jet_gatling", "gomu_redhawk", "gomu_jet_bazooka" -> 2;
+            case "gomu_gigant_pistol", "gomu_elephant_gun", "gomu_elephant_gatling", "gomu_grizzly_magnum" -> 3;
+            case "gomu_kong_gun", "gomu_rhino_schneider", "gomu_kong_organ", "gomu_king_kong_gun",
+                 "gomu_jet_culverin", "gomu_python", "gomu_black_mamba", "gomu_king_cobra" -> 4;
+            case "gomu_dawn_pistol", "gomu_kaminari", "gomu_gigant", "gomu_bajrang" -> 5;
+            default -> 1;
+        };
+    }
+
+    public static int getGomuSkillSlotIndex(String skillId) {
+        if (skillId == null) return 0;
+        return switch (skillId) {
+            case "gomu_pistol", "gomu_jet_pistol", "gomu_gigant_pistol", "gomu_kong_gun", "gomu_jet_culverin", "gomu_dawn_pistol" -> 0;
+            case "gomu_gatling", "gomu_jet_gatling", "gomu_elephant_gun", "gomu_rhino_schneider", "gomu_python", "gomu_kaminari" -> 1;
+            case "gomu_bazooka", "gomu_redhawk", "gomu_elephant_gatling", "gomu_kong_organ", "gomu_black_mamba", "gomu_gigant" -> 2;
+            default -> 3;
+        };
+    }
+
     private static DevilFruit createGomuGomu() {
         return new SimpleParamecia("gomu_gomu", "Hito Hito no Mi, Model: Nika (Gomu Gomu)", "Trái Cao Su (Thần Mặt Trời Nika)", "Monkey D. Luffy",
                 Material.SLIME_BALL,
-                "Đủ bộ Gear 1 → 2 → 3 → 4 (Boundman/Snakeman) → 5 (Thần Mặt Trời Nika): Miễn nhiễm sét đánh, giảm 75% sát thương rơi & tự cường hóa Pistol/Gatling theo Gear đang bật!",
+                "Bật/Tắt vĩnh viễn Gear 2 → 3 → 4 (Boundman/Snakeman) → 5 (Nika) không hao Stamina chỉ với 1 nút chuyển Gear (tối đa đúng 5 ô đồ: 4 chiêu độc quyền theo Gear + 1 nút Gear)! Miễn sét & giảm 75% sát thương rơi.",
                 List.of(
-                        // Slot 0 (Lv.0) — Gear 1: Pistol (tự động biến hóa theo Gear 1/2/3/4 Boundman/4 Snakeman/5 Nika!)
-                        new SimpleSkill("gomu_pistol", "Gear 1: Gomu Gomu no Pistol", "Vươn tay cao su đấm xa 16 block; tự biến hóa theo Gear đang bật (Jet Pistol → Gigant Pistol → Kong Gun → Dawn Pistol)!", 4, 16, Material.SLIME_BALL,
+                        // === GEAR 1 (4 chiêu cơ bản) ===
+                        new SimpleSkill("gomu_pistol", "Gomu Gomu no Pistol", "[Gear 1] Vươn tay cao su đấm thẳng 16 block gây sát thương nhanh và đẩy lùi mục tiêu.", 4.0, 14, Material.SLIME_BALL,
+                                (plugin, p, prof) -> SkillEffects.fireBeam(plugin, p, prof, 16, 1.5, 8.5, 1.05,
+                                        Particle.CLOUD, null, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0, false)),
+                        new SimpleSkill("gomu_gatling", "Gomu Gomu no Gatling", "[Gear 1] Tung liên hoàn 7 cú đấm cao su liên tiếp về phía trước.", 7.0, 22, Material.MAGMA_CREAM,
+                                (plugin, p, prof) -> SkillEffects.fireBarrage(plugin, p, prof, 7, 2, 12, 3.0,
+                                        Particle.CRIT, null, Sound.ENTITY_PLAYER_ATTACK_SWEEP)),
+                        new SimpleSkill("gomu_bazooka", "Gomu Gomu no Bazooka", "[Gear 1] Giật lùi hai tay rồi tung song chưởng cao su hất văng kẻ địch cực xa.", 8.0, 24, Material.WIND_CHARGE,
+                                (plugin, p, prof) -> SkillEffects.fireBeam(plugin, p, prof, 15, 2.0, 10.0, 1.65,
+                                        Particle.CLOUD, null, Sound.ENTITY_GENERIC_EXPLODE, 0, false)),
+                        new SimpleSkill("gomu_whip", "Gomu Gomu no Whip", "[Gear 1] Vươn chân cao su quét vòng cung rộng 130° hất tung hàng loạt mục tiêu.", 9.0, 24, Material.LEAD,
+                                (plugin, p, prof) -> SkillEffects.fireSlashArc(plugin, p, prof, 12, 130, 9.5, 1.15,
+                                        Particle.CLOUD, null, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0)),
+
+                        // === GEAR 2 (4 chiêu hơi nước siêu tốc) ===
+                        new SimpleSkill("gomu_jet_pistol", "Gear 2: Jet Pistol", "[Gear 2] Cú đấm hơi nước siêu thanh xuyên 20 block cực nhanh (giảm thêm 20% hồi chiêu Gear 2).", 4.5, 16, Material.REDSTONE,
                                 (plugin, p, prof) -> {
-                                    int gear = prof.getActiveGomuGear();
-                                    if (gear == 2) {
-                                        p.sendActionBar(Component.text("★ GEAR 2: GOMU GOMU NO JET PISTOL!", NamedTextColor.RED));
-                                        return SkillEffects.fireBeam(plugin, p, prof, 20, 1.7, 10.5, 1.2,
-                                                Particle.DUST, Color.fromRGB(255, 110, 130), Sound.ENTITY_BLAZE_SHOOT, 0, false);
-                                    }
-                                    if (gear == 3) {
-                                        p.sendActionBar(Component.text("★ GEAR 3: GOMU GOMU NO GIGANT PISTOL!", NamedTextColor.GOLD));
-                                        return SkillEffects.fireBeam(plugin, p, prof, 19, 2.5, 12.5, 1.5,
-                                                Particle.EXPLOSION, null, Sound.ENTITY_GENERIC_EXPLODE, 0, false,
-                                                new PotionEffect(PotionEffectType.SLOWNESS, 50, 2));
-                                    }
-                                    if (gear == 4) {
-                                        if (prof.isGomuSnakeman()) {
-                                            p.sendActionBar(Component.text("★ GEAR 4 SNAKEMAN: GOMU GOMU NO CULVERIN!", NamedTextColor.DARK_RED));
-                                            return SkillEffects.fireBeam(plugin, p, prof, 24, 1.8, 12.0, 1.25,
-                                                    Particle.DUST, Color.fromRGB(220, 25, 45), Sound.ENTITY_WARDEN_SONIC_BOOM, 0, false,
-                                                    new PotionEffect(PotionEffectType.WEAKNESS, 50, 1));
-                                        }
-                                        p.sendActionBar(Component.text("★ GEAR 4 BOUNDMAN: GOMU GOMU NO KONG GUN!", NamedTextColor.DARK_RED));
-                                        return SkillEffects.fireBeam(plugin, p, prof, 22, 2.6, 13.5, 1.7,
-                                                Particle.SONIC_BOOM, null, Sound.ENTITY_WARDEN_SONIC_BOOM, 0, false,
-                                                new PotionEffect(PotionEffectType.SLOWNESS, 60, 2));
-                                    }
-                                    if (gear == 5) {
-                                        p.sendActionBar(Component.text("☀ GEAR 5 NIKA: GOMU GOMU NO DAWN PISTOL!", NamedTextColor.WHITE));
-                                        return SkillEffects.fireBeam(plugin, p, prof, 24, 2.5, 14.5, 1.65,
-                                                Particle.END_ROD, null, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0, true,
-                                                new PotionEffect(PotionEffectType.SLOWNESS, 60, 2));
-                                    }
-                                    return SkillEffects.fireBeam(plugin, p, prof, 16, 1.5, 8.5, 1.05,
-                                            Particle.CLOUD, null, Sound.ENTITY_PLAYER_ATTACK_SWEEP, 0, false);
+                                    p.sendActionBar(Component.text("★ GEAR 2: GOMU GOMU NO JET PISTOL!", NamedTextColor.RED));
+                                    return SkillEffects.fireBeam(plugin, p, prof, 20, 1.75, 10.5, 1.25,
+                                            Particle.DUST, Color.fromRGB(255, 110, 130), Sound.ENTITY_BLAZE_SHOOT, 0, false);
                                 }),
-                        // Slot 1 (Lv.0) — Gear 1: Gatling (tự động nâng cấp theo Gear 1/2/3/4/5!)
-                        new SimpleSkill("gomu_gatling", "Gear 1: Gomu Gomu no Gatling", "Tung 7 cú đấm cao su liên hoàn; tự nâng cấp theo Gear (Jet Gatling → Elephant Gatling → Kong Organ/Mamba → Dawn Gatling)!", 8, 26, Material.MAGMA_CREAM,
+                        new SimpleSkill("gomu_jet_gatling", "Gear 2: Jet Gatling", "[Gear 2] Xả 10 cú đấm hơi nước siêu tốc dồn sát thương liên hoàn.", 7.5, 24, Material.RED_DYE,
                                 (plugin, p, prof) -> {
-                                    int gear = prof.getActiveGomuGear();
-                                    if (gear == 2) {
-                                        p.sendActionBar(Component.text("★ GEAR 2: GOMU GOMU NO JET GATLING!", NamedTextColor.RED));
-                                        return SkillEffects.fireBarrage(plugin, p, prof, 9, 2, 16, 3.4,
-                                                Particle.DUST, Color.fromRGB(255, 120, 140), Sound.ENTITY_BLAZE_SHOOT);
-                                    }
-                                    if (gear == 3) {
-                                        p.sendActionBar(Component.text("★ GEAR 3: GOMU GOMU NO ELEPHANT GATLING!", NamedTextColor.GOLD));
-                                        return SkillEffects.fireBarrage(plugin, p, prof, 8, 3, 17, 4.4,
-                                                Particle.EXPLOSION, null, Sound.ENTITY_GENERIC_EXPLODE,
-                                                new PotionEffect(PotionEffectType.SLOWNESS, 40, 1));
-                                    }
-                                    if (gear == 4) {
-                                        if (prof.isGomuSnakeman()) {
-                                            p.sendActionBar(Component.text("★ GEAR 4 SNAKEMAN: BLACK MAMBA!", NamedTextColor.DARK_RED));
-                                            return SkillEffects.fireBarrage(plugin, p, prof, 12, 1, 20, 3.6,
-                                                    Particle.DUST, Color.fromRGB(215, 25, 45), Sound.ENTITY_PLAYER_ATTACK_SWEEP);
-                                        }
-                                        p.sendActionBar(Component.text("★ GEAR 4 BOUNDMAN: KONG ORGAN!", NamedTextColor.DARK_RED));
-                                        return SkillEffects.fireBarrage(plugin, p, prof, 9, 2, 19, 4.6,
-                                                Particle.CRIT, null, Sound.ENTITY_WARDEN_SONIC_BOOM,
-                                                new PotionEffect(PotionEffectType.SLOWNESS, 45, 2));
-                                    }
-                                    if (gear == 5) {
-                                        p.sendActionBar(Component.text("☀ GEAR 5 NIKA: DAWN GATLING!", NamedTextColor.WHITE));
-                                        return SkillEffects.fireBarrage(plugin, p, prof, 11, 2, 22, 4.8,
-                                                Particle.END_ROD, null, Sound.ENTITY_LIGHTNING_BOLT_THUNDER,
-                                                new PotionEffect(PotionEffectType.WEAKNESS, 50, 1));
-                                    }
-                                    return SkillEffects.fireBarrage(plugin, p, prof, 7, 2, 12, 3.0,
-                                            Particle.CRIT, null, Sound.ENTITY_PLAYER_ATTACK_SWEEP);
+                                    p.sendActionBar(Component.text("★ GEAR 2: GOMU GOMU NO JET GATLING!", NamedTextColor.RED));
+                                    return SkillEffects.fireBarrage(plugin, p, prof, 10, 2, 17, 3.5,
+                                            Particle.DUST, Color.fromRGB(255, 120, 140), Sound.ENTITY_BLAZE_SHOOT);
                                 }),
-                        // Slot 2 (Lv.1) — Gear 2
-                        new SimpleSkill("gomu_gear2", "Gear 2: Tăng Tốc Hơi Nước", "Kích hoạt Gear 2 trong 20 giây: hơi nước hồng 3D bốc quanh người, Speed III + Strength II + giảm 20% hồi chiêu Gomu!", 14, 24, Material.REDSTONE,
+                        new SimpleSkill("gomu_redhawk", "Gear 2: Red Hawk", "[Gear 2] Lao vọt 13 block tung cú đấm Hỏa Ưng bốc cháy phát nổ dữ dội.", 9.5, 28, Material.RED_DYE,
                                 (plugin, p, prof) -> {
-                                    prof.activateGomuGear(2, 20_000L);
-                                    if (plugin.getVisualAuraManager() != null) {
-                                        plugin.getVisualAuraManager().forceRefresh(p, prof);
-                                        plugin.getVisualAuraManager().announceTransformation(p, "★ GEAR 2: HƠI NƯỚC ★", "Tốc độ siêu thanh & -20% hồi chiêu (20s)", NamedTextColor.RED);
-                                    }
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 400, 2, false, false));
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 400, 1, false, false));
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 400, 1, false, false));
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, 400, 1, false, false));
-                                    SkillEffects.spawnRing(p.getWorld(), p.getLocation(), 2.8, 24, Particle.CLOUD, null);
-                                    SkillEffects.spawnFx(p.getWorld(), p.getLocation().add(0, 1.0, 0), Particle.DUST,
-                                            new Particle.DustOptions(Color.fromRGB(255, 115, 135), 1.5f), 32, 0.7, 0.9, 0.7, 0.04);
-                                    p.getWorld().playSound(p.getLocation(), Sound.ENTITY_BLAZE_SHOOT, 1.0f, 1.35f);
-                                    p.sendActionBar(Component.text("★ KÍCH HOẠT GEAR 2 (20s) — Giảm 20% hồi chiêu & Tăng tốc!", NamedTextColor.RED));
-                                    return true;
-                                }),
-                        // Slot 3 (Lv.2) — Gear 2: Red Hawk (Ở Gear 5 biến thành GOMU GOMU NO KAMINARI — Bắt Sét Nika!)
-                        new SimpleSkill("gomu_redhawk", "Gear 2: Red Hawk / Gear 5: Kaminari", "Lao vọt 12 block tung cú đấm Hỏa Ưng bốc cháy; khi đang bật Gear 5 biến hóa thành GOMU GOMU NO KAMINARI phóng thương sét Thần Mặt Trời 26 block!", 11, 32, Material.RED_DYE,
-                                (plugin, p, prof) -> {
-                                    if (prof.getActiveGomuGear() == 5) {
-                                        p.sendActionBar(Component.text("☀ GEAR 5 NIKA: GOMU GOMU NO KAMINARI (BẮT SÉT)! ☀", NamedTextColor.YELLOW));
-                                        p.getWorld().strikeLightningEffect(p.getLocation().add(p.getLocation().getDirection().normalize().multiply(8.0)));
-                                        return SkillEffects.fireBeam(plugin, p, prof, 26, 2.8, 16.5, 1.55,
-                                                Particle.ELECTRIC_SPARK, null, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0, true,
-                                                new PotionEffect(PotionEffectType.SLOWNESS, 70, 2),
-                                                new PotionEffect(PotionEffectType.GLOWING, 100, 0));
-                                    }
-                                    if (prof.getActiveGomuGear() < 2) {
-                                        prof.activateGomuGear(2, 8_000L);
-                                        if (plugin.getVisualAuraManager() != null) {
-                                            plugin.getVisualAuraManager().forceRefresh(p, prof);
-                                        }
-                                    }
-                                    return SkillEffects.dashOrBlink(plugin, p, prof, 12, false, 12.5,
+                                    p.sendActionBar(Component.text("★ GEAR 2: GOMU GOMU NO RED HAWK!", NamedTextColor.RED));
+                                    return SkillEffects.dashOrBlink(plugin, p, prof, 13, false, 13.0,
                                             Particle.FLAME, Sound.ENTITY_GENERIC_EXPLODE);
                                 }),
-                        // Slot 4 (Lv.3) — Gear 3: Bone Balloon + Elephant Gun (Ở Gear 5 biến thành GEAR 5: GIGANT!)
-                        new SimpleSkill("gomu_gear3", "Gear 3: Bóng Xương / Gear 5: Gigant", "Kích hoạt Gear 3 (18s): phồng cơ thể 1.34x + nắm đấm Haki 3D khổng lồ & giáng Elephant Gun; khi đang bật Gear 5 biến hóa thành GOMU GOMU NO GIGANT đập nát 9.5 block!", 16, 36, Material.IRON_INGOT,
+                        new SimpleSkill("gomu_jet_bazooka", "Gear 2: Jet Bazooka", "[Gear 2] Song chưởng siêu thanh bùng nổ hơi nước đẩy bay mọi kẻ địch phía trước.", 9.0, 26, Material.FIRE_CHARGE,
                                 (plugin, p, prof) -> {
-                                    if (prof.getActiveGomuGear() == 5) {
-                                        p.sendActionBar(Component.text("☀ GEAR 5 NIKA: GOMU GOMU NO GIGANT! ☀", NamedTextColor.WHITE));
-                                        p.getWorld().strikeLightningEffect(p.getLocation());
-                                        SkillEffects.spawnRing(p.getWorld(), p.getLocation(), 5.5, 32, Particle.CLOUD, null);
-                                        return SkillEffects.areaWave(plugin, p, prof, 9.5, 17.0, 1.85,
-                                                Particle.EXPLOSION, null, Sound.ENTITY_GENERIC_EXPLODE, 0, true,
-                                                new PotionEffect(PotionEffectType.SLOWNESS, 80, 3));
-                                    }
-                                    prof.activateGomuGear(3, 18_000L);
-                                    if (plugin.getVisualAuraManager() != null) {
-                                        plugin.getVisualAuraManager().forceRefresh(p, prof);
-                                        plugin.getVisualAuraManager().announceTransformation(p, "★ GEAR 3: BÓNG XƯƠNG ★", "Nắm đấm Haki khổng lồ 3D (18s)", NamedTextColor.GOLD);
-                                    }
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 360, 2, false, false));
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 360, 1, false, false));
-                                    p.sendActionBar(Component.text("★ GEAR 3: ELEPHANT GUN (18s — Nắm Đấm Khổng Lồ 3D)!", NamedTextColor.GOLD));
-                                    return SkillEffects.areaWave(plugin, p, prof, 7.5, 13.5, 1.45,
+                                    p.sendActionBar(Component.text("★ GEAR 2: GOMU GOMU NO JET BAZOOKA!", NamedTextColor.RED));
+                                    return SkillEffects.fireBeam(plugin, p, prof, 18, 2.2, 12.0, 1.85,
+                                            Particle.DUST, Color.fromRGB(255, 90, 110), Sound.ENTITY_GENERIC_EXPLODE, 40, false);
+                                }),
+
+                        // === GEAR 3 (4 chiêu khổng lồ phá địa hình) ===
+                        new SimpleSkill("gomu_gigant_pistol", "Gear 3: Gigant Pistol", "[Gear 3] Phồng nắm đấm khổng lồ đấm xuyên 20 block và đập vỡ địa hình (không rơi vật phẩm).", 6.5, 24, Material.IRON_INGOT,
+                                (plugin, p, prof) -> {
+                                    p.sendActionBar(Component.text("★ GEAR 3: GOMU GOMU NO GIGANT PISTOL!", NamedTextColor.GOLD));
+                                    return SkillEffects.fireBeam(plugin, p, prof, 20, 2.5, 13.5, 1.6,
+                                            Particle.EXPLOSION, null, Sound.ENTITY_GENERIC_EXPLODE, 0, false,
+                                            new PotionEffect(PotionEffectType.SLOWNESS, 55, 2));
+                                }),
+                        new SimpleSkill("gomu_elephant_gun", "Gear 3: Elephant Gun", "[Gear 3] Nắm đấm Haki Vũ Trang khổng lồ giáng xuống đập nát vùng 7.5 block (phá block không rơi đồ).", 11.0, 32, Material.CHARCOAL,
+                                (plugin, p, prof) -> {
+                                    p.sendActionBar(Component.text("★ GEAR 3: GOMU GOMU NO ELEPHANT GUN!", NamedTextColor.GOLD));
+                                    return SkillEffects.areaWave(plugin, p, prof, 7.5, 14.5, 1.55,
                                             Particle.EXPLOSION, null, Sound.ENTITY_GENERIC_EXPLODE, 0, true,
+                                            new PotionEffect(PotionEffectType.SLOWNESS, 65, 2));
+                                }),
+                        new SimpleSkill("gomu_elephant_gatling", "Gear 3: Elephant Gatling", "[Gear 3] Mưa 8 nắm đấm Haki khổng lồ oanh tạc liên tiếp gây choáng.", 11.0, 34, Material.GUNPOWDER,
+                                (plugin, p, prof) -> {
+                                    p.sendActionBar(Component.text("★ GEAR 3: GOMU GOMU NO ELEPHANT GATLING!", NamedTextColor.GOLD));
+                                    return SkillEffects.fireBarrage(plugin, p, prof, 8, 3, 18, 4.5,
+                                            Particle.EXPLOSION, null, Sound.ENTITY_GENERIC_EXPLODE,
+                                            new PotionEffect(PotionEffectType.SLOWNESS, 45, 1));
+                                }),
+                        new SimpleSkill("gomu_grizzly_magnum", "Gear 3: Grizzly Magnum", "[Gear 3] Song chưởng Haki khổng lồ đẩy bay & phá nát địa hình trong phạm vi lớn (0 drop).", 13.0, 36, Material.FLINT,
+                                (plugin, p, prof) -> {
+                                    p.sendActionBar(Component.text("★ GEAR 3: GOMU GOMU NO GRIZZLY MAGNUM!", NamedTextColor.GOLD));
+                                    return SkillEffects.fireBeam(plugin, p, prof, 21, 2.8, 15.5, 2.0,
+                                            Particle.EXPLOSION, null, Sound.ENTITY_WARDEN_SONIC_BOOM, 0, false,
+                                            new PotionEffect(PotionEffectType.SLOWNESS, 70, 2));
+                                }),
+
+                        // === GEAR 4: BOUNDMAN (4 chiêu sức mạnh & bay tự do) ===
+                        new SimpleSkill("gomu_kong_gun", "Gear 4: Kong Gun", "[Gear 4 Boundman] Nén nắm đấm vào cánh tay rồi bắn nổ 22 block phá vỡ địa hình (không rơi đồ).", 6.0, 26, Material.NETHERITE_INGOT,
+                                (plugin, p, prof) -> {
+                                    p.sendActionBar(Component.text("★ GEAR 4 BOUNDMAN: GOMU GOMU NO KONG GUN!", NamedTextColor.DARK_RED));
+                                    return SkillEffects.fireBeam(plugin, p, prof, 22, 2.6, 14.5, 1.8,
+                                            Particle.SONIC_BOOM, null, Sound.ENTITY_WARDEN_SONIC_BOOM, 0, false,
                                             new PotionEffect(PotionEffectType.SLOWNESS, 60, 2));
                                 }),
-                        // Slot 5 (Lv.4) — Gear 4: Boundman / Snakeman (Shift + Dùng để chuyển dạng)
-                        new SimpleSkill("gomu_gear4", "Gear 4: Boundman / Snakeman", "Kích hoạt Gear 4 (25s — Ngồi+Dùng đổi Boundman ↔ Snakeman): phồng 1.45x + vai Haki 3D + khăn hơi nước + bay 8s + phóng King Kong Gun / Python!", 20, 44, Material.NETHERITE_INGOT,
+                        new SimpleSkill("gomu_rhino_schneider", "Gear 4: Rhino Schneider", "[Gear 4 Boundman] Lao vọt 14 block tung song cước nén khí thổi bay kẻ địch.", 9.0, 28, Material.FEATHER,
                                 (plugin, p, prof) -> {
-                                    boolean snakeman = p.isSneaking() ? prof.toggleGomuSnakeman() : prof.isGomuSnakeman();
-                                    prof.activateGomuGear(4, 25_000L);
-                                    if (plugin.getVisualAuraManager() != null) {
-                                        plugin.getVisualAuraManager().forceRefresh(p, prof);
-                                        plugin.getVisualAuraManager().announceTransformation(
-                                                p,
-                                                snakeman ? "★ GEAR 4: SNAKEMAN ★" : "★ GEAR 4: BOUNDMAN ★",
-                                                snakeman ? "Tốc độ tối thượng & Python (25s)" : "Cơ bắp Haki khổng lồ & King Kong Gun (25s)",
-                                                snakeman ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.RED
-                                        );
-                                    }
-                                    SkillEffects.grantTemporaryFruitFlight(plugin, p, prof, 8_000L,
-                                            snakeman ? "GEAR 4: SNAKEMAN" : "GEAR 4: BOUNDMAN",
-                                            Particle.CLOUD, null, Sound.ENTITY_WARDEN_SONIC_BOOM);
-                                    if (snakeman) {
-                                        p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 500, 3, false, false));
-                                        p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 500, 2, false, false));
-                                        p.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, 500, 2, false, false));
-                                        p.sendActionBar(Component.text("★ GEAR 4: SNAKEMAN (25s) — Tốc Độ Tối Thượng & Python! (Shift+Dùng để đổi Boundman)", NamedTextColor.LIGHT_PURPLE));
-                                        return SkillEffects.fireBarrage(plugin, p, prof, 8, 2, 22, 4.2,
-                                                Particle.DUST, Color.fromRGB(220, 25, 45), Sound.ENTITY_WARDEN_SONIC_BOOM,
-                                                new PotionEffect(PotionEffectType.SLOWNESS, 50, 2));
-                                    }
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 500, 2, false, false));
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 500, 2, false, false));
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 500, 2, false, false));
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 500, 1, false, false));
-                                    p.sendActionBar(Component.text("★ GEAR 4: BOUNDMAN (25s) — King Kong Gun! (Shift+Dùng để đổi Snakeman)", NamedTextColor.DARK_RED));
-                                    return SkillEffects.fireBeam(plugin, p, prof, 22, 2.8, 14.5, 1.75,
-                                            Particle.SONIC_BOOM, null, Sound.ENTITY_WARDEN_SONIC_BOOM, 0, false,
-                                            new PotionEffect(PotionEffectType.SLOWNESS, 70, 3),
-                                            new PotionEffect(PotionEffectType.WEAKNESS, 60, 1));
+                                    p.sendActionBar(Component.text("★ GEAR 4 BOUNDMAN: RHINO SCHNEIDER!", NamedTextColor.DARK_RED));
+                                    return SkillEffects.dashOrBlink(plugin, p, prof, 14, false, 13.5,
+                                            Particle.EXPLOSION, Sound.ENTITY_WARDEN_SONIC_BOOM,
+                                            new PotionEffect(PotionEffectType.WEAKNESS, 55, 1));
                                 }),
-                        // Slot 6 (Lv.5) — Gear 5: Sun God Nika Awakening (45s, Shift+Dùng để tắt sớm, dùng lại để giáng Dawn Whip!)
-                        new SimpleSkill("gomu_gear5", "Gear 5: Thức Tỉnh Thần Mặt Trời Nika", "Biến hình GEAR 5 THẦN MẶT TRỜI NIKA (45s — Ngồi+Dùng để trở về người thường): tóc xoăn trắng + dải mây Hagoromo 3D + hào quang trắng toàn thân, bay mây tự do 45s, Nhịp Trống Giải Phóng, Toon Force phản đòn cao su & tiến hóa toàn bộ chiêu Gomu!", 18, 42, Material.BLAZE_ROD,
+                        new SimpleSkill("gomu_kong_organ", "Gear 4: Kong Organ", "[Gear 4 Boundman] Xả 10 cú đấm áp suất Kong Gun liên hoàn cực mạnh.", 10.0, 34, Material.NETHERITE_SCRAP,
                                 (plugin, p, prof) -> {
-                                    // Ngồi + Dùng khi đang bật Gear 5 -> tắt dạng Gear 5 sạch sẽ
-                                    if (prof.getActiveGomuGear() == 5 && p.isSneaking()) {
-                                        prof.activateGomuGear(1, 0L);
-                                        prof.setFruitFlightGranted(false);
-                                        if (p.getGameMode() != org.bukkit.GameMode.CREATIVE && p.getGameMode() != org.bukkit.GameMode.SPECTATOR && !prof.isFlameFlightActive()) {
-                                            p.setFlying(false);
-                                            p.setAllowFlight(false);
-                                        }
-                                        if (plugin.getVisualAuraManager() != null) {
-                                            plugin.getVisualAuraManager().forceRefresh(p, prof);
-                                        }
-                                        p.sendActionBar(Component.text("Đã tắt Gear 5 — Trở về dạng người thường.", NamedTextColor.GRAY));
-                                        return true;
-                                    }
+                                    p.sendActionBar(Component.text("★ GEAR 4 BOUNDMAN: KONG ORGAN!", NamedTextColor.DARK_RED));
+                                    return SkillEffects.fireBarrage(plugin, p, prof, 10, 2, 20, 4.8,
+                                            Particle.CRIT, null, Sound.ENTITY_WARDEN_SONIC_BOOM,
+                                            new PotionEffect(PotionEffectType.SLOWNESS, 45, 2));
+                                }),
+                        new SimpleSkill("gomu_king_kong_gun", "Gear 4: King Kong Gun", "[Gear 4 Boundman] Đại chiêu nắm đấm tối thượng giáng sập mặt đất phá hủy địa hình 8.5 block (0 drop)!", 16.0, 44, Material.FIRE_CHARGE,
+                                (plugin, p, prof) -> {
+                                    p.sendActionBar(Component.text("★ GEAR 4 BOUNDMAN: KING KONG GUN!", NamedTextColor.DARK_RED));
+                                    return SkillEffects.summonMeteor(plugin, p, prof, 1, 18.5, 8.5, Particle.EXPLOSION);
+                                }),
 
-                                    boolean alreadyNika = prof.getActiveGomuGear() == 5;
-                                    prof.activateGomuGear(5, 45_000L);
-                                    if (plugin.getVisualAuraManager() != null) {
-                                        plugin.getVisualAuraManager().forceRefresh(p, prof);
-                                        if (!alreadyNika) {
-                                            plugin.getVisualAuraManager().announceTransformation(
-                                                    p,
-                                                    "☀ GEAR 5: THẦN MẶT TRỜI NIKA ☀",
-                                                    "Nhịp Trống Giải Phóng • Tóc Trắng & Dải Mây Hagoromo 3D (45s)!",
-                                                    NamedTextColor.WHITE
-                                            );
-                                        }
-                                    }
-                                    AttributeInstance maxHp = p.getAttribute(Attribute.MAX_HEALTH);
-                                    double cap = maxHp != null ? maxHp.getValue() : 20.0;
-                                    p.setHealth(Math.min(cap, p.getHealth() + 8.0));
-                                    prof.addStamina(35.0);
-                                    SkillEffects.grantTemporaryFruitFlight(plugin, p, prof, 45_000L, "GEAR 5: THẦN MẶT TRỜI NIKA",
-                                            Particle.CLOUD, null, Sound.UI_TOAST_CHALLENGE_COMPLETE);
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 900, 3, false, false));
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 900, 3, false, false));
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 900, 2, false, false));
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 900, 3, false, false));
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 900, 1, false, false));
-                                    p.addPotionEffect(new PotionEffect(PotionEffectType.ABSORPTION, 900, 2, false, false));
-                                    p.getWorld().strikeLightningEffect(p.getLocation());
-                                    p.getWorld().playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 1.4f, 0.85f);
-                                    SkillEffects.spawnRing(p.getWorld(), p.getLocation(), 4.5, 32, Particle.CLOUD, null);
-                                    p.sendActionBar(Component.text("☀ GEAR 5: THẦN MẶT TRỜI NIKA (45s) — DAWN WHIP & NHỊP TRỐNG GIẢI PHÓNG! (Shift+Dùng để tắt) ☀", NamedTextColor.WHITE));
-                                    return SkillEffects.areaWave(plugin, p, prof, 9.0, 15.5, 1.5,
-                                            Particle.END_ROD, null, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0, true,
-                                            new PotionEffect(PotionEffectType.SLOWNESS, 70, 2),
-                                            new PotionEffect(PotionEffectType.GLOWING, 120, 0));
-                                }),
-                        // Slot 7 (Lv.6) — Gear 5 Ultimate: Bajrang Gun
-                        new SimpleSkill("gomu_bajrang", "Gear 5: Bajrang Gun (Nika)", "Tuyệt kỹ tối thượng giáng nắm đấm khổng lồ Thần Mặt Trời Nika từ bầu trời nghiền nát 9.5 block (+35% uy lực khi đang bật Gear 5)!", 24, 52, Material.YELLOW_DYE,
+                        // === GEAR 4: SNAKEMAN (4 chiêu tốc độ cực đại) ===
+                        new SimpleSkill("gomu_jet_culverin", "Gear 4 Snakeman: Jet Culverin", "[Gear 4 Snakeman] Tung cú đấm rắn bẻ góc tốc độ siêu thanh tầm xa 25 block.", 5.0, 22, Material.AMETHYST_SHARD,
                                 (plugin, p, prof) -> {
-                                    boolean inGear5 = prof.getActiveGomuGear() == 5;
-                                    double dmg = inGear5 ? 23.0 : 17.0;
-                                    double radius = inGear5 ? 9.5 : 8.5;
+                                    p.sendActionBar(Component.text("★ GEAR 4 SNAKEMAN: JET CULVERIN!", NamedTextColor.LIGHT_PURPLE));
+                                    return SkillEffects.fireBeam(plugin, p, prof, 25, 1.85, 13.0, 1.25,
+                                            Particle.DUST, Color.fromRGB(220, 25, 75), Sound.ENTITY_WARDEN_SONIC_BOOM, 0, false,
+                                            new PotionEffect(PotionEffectType.WEAKNESS, 50, 1));
+                                }),
+                        new SimpleSkill("gomu_python", "Gear 4 Snakeman: Python", "[Gear 4 Snakeman] Chuỗi 8 đòn rắn truy đuổi tốc độ cao kèm sát thương xuyên giáp.", 8.0, 28, Material.MAGENTA_DYE,
+                                (plugin, p, prof) -> {
+                                    p.sendActionBar(Component.text("★ GEAR 4 SNAKEMAN: GOMU GOMU NO PYTHON!", NamedTextColor.LIGHT_PURPLE));
+                                    return SkillEffects.fireBarrage(plugin, p, prof, 8, 2, 23, 4.4,
+                                            Particle.DUST, Color.fromRGB(220, 30, 95), Sound.ENTITY_WARDEN_SONIC_BOOM,
+                                            new PotionEffect(PotionEffectType.SLOWNESS, 45, 2));
+                                }),
+                        new SimpleSkill("gomu_black_mamba", "Gear 4 Snakeman: Black Mamba", "[Gear 4 Snakeman] Liên kích 12 cú đấm tốc độ cực đại bao phủ toàn bộ phía trước.", 9.5, 32, Material.PURPLE_DYE,
+                                (plugin, p, prof) -> {
+                                    p.sendActionBar(Component.text("★ GEAR 4 SNAKEMAN: BLACK MAMBA!", NamedTextColor.LIGHT_PURPLE));
+                                    return SkillEffects.fireBarrage(plugin, p, prof, 12, 1, 21, 4.0,
+                                            Particle.DUST, Color.fromRGB(165, 25, 195), Sound.ENTITY_PLAYER_ATTACK_SWEEP);
+                                }),
+                        new SimpleSkill("gomu_king_cobra", "Gear 4 Snakeman: King Cobra", "[Gear 4 Snakeman] Đòn kết liễu đầu rắn khổng lồ xuyên phá 26 block và công phá địa hình (0 drop)!", 14.0, 40, Material.ECHO_SHARD,
+                                (plugin, p, prof) -> {
+                                    p.sendActionBar(Component.text("★ GEAR 4 SNAKEMAN: KING COBRA!", NamedTextColor.LIGHT_PURPLE));
+                                    return SkillEffects.fireBeam(plugin, p, prof, 26, 2.7, 17.5, 1.85,
+                                            Particle.SONIC_BOOM, Color.fromRGB(215, 25, 85), Sound.ENTITY_WARDEN_SONIC_BOOM, 0, false,
+                                            new PotionEffect(PotionEffectType.SLOWNESS, 70, 2),
+                                            new PotionEffect(PotionEffectType.WEAKNESS, 70, 1));
+                                }),
+
+                        // === GEAR 5: THẦN MẶT TRỜI NIKA (4 chiêu độc quyền Gear 5) ===
+                        new SimpleSkill("gomu_dawn_pistol", "Gear 5: Dawn Pistol", "[Gear 5 Nika] Tung cú đấm trắng Thần Mặt Trời kèm tia sét xuyên 25 block phá vỡ địa hình (0 drop)!", 5.5, 24, Material.WHITE_DYE,
+                                (plugin, p, prof) -> {
+                                    p.sendActionBar(Component.text("☀ GEAR 5 NIKA: GOMU GOMU NO DAWN PISTOL! ☀", NamedTextColor.WHITE));
+                                    return SkillEffects.fireBeam(plugin, p, prof, 25, 2.6, 16.0, 1.7,
+                                            Particle.END_ROD, null, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0, true,
+                                            new PotionEffect(PotionEffectType.SLOWNESS, 60, 2));
+                                }),
+                        new SimpleSkill("gomu_kaminari", "Gear 5: Gomu Kaminari", "[Gear 5 Nika] Nắm lấy tia sét từ bầu trời ném thẳng 28 block giáng thiên lôi & phá block (0 drop)!", 10.0, 34, Material.GLOWSTONE_DUST,
+                                (plugin, p, prof) -> {
+                                    p.sendActionBar(Component.text("☀ GEAR 5 NIKA: GOMU GOMU NO KAMINARI (BẮT SÉT)! ☀", NamedTextColor.YELLOW));
+                                    p.getWorld().strikeLightningEffect(p.getLocation().add(p.getLocation().getDirection().normalize().multiply(8.0)));
+                                    return SkillEffects.fireBeam(plugin, p, prof, 28, 2.8, 18.0, 1.65,
+                                            Particle.ELECTRIC_SPARK, null, Sound.ENTITY_LIGHTNING_BOLT_THUNDER, 0, true,
+                                            new PotionEffect(PotionEffectType.SLOWNESS, 70, 2),
+                                            new PotionEffect(PotionEffectType.GLOWING, 100, 0));
+                                }),
+                        new SimpleSkill("gomu_gigant", "Gear 5: Gomu Gigant", "[Gear 5 Nika] Hóa thân khổng lồ giậm chấn động 9.5 block nghiền nát địa hình không rơi vật phẩm!", 13.0, 38, Material.SUGAR,
+                                (plugin, p, prof) -> {
+                                    p.sendActionBar(Component.text("☀ GEAR 5 NIKA: GOMU GOMU NO GIGANT! ☀", NamedTextColor.WHITE));
+                                    p.getWorld().strikeLightningEffect(p.getLocation());
+                                    SkillEffects.spawnRing(p.getWorld(), p.getLocation(), 5.5, 32, Particle.CLOUD, null);
+                                    return SkillEffects.areaWave(plugin, p, prof, 9.5, 19.0, 1.9,
+                                            Particle.EXPLOSION, null, Sound.ENTITY_GENERIC_EXPLODE, 0, true,
+                                            new PotionEffect(PotionEffectType.SLOWNESS, 80, 3));
+                                }),
+                        new SimpleSkill("gomu_bajrang", "Gear 5: Bajrang Gun (Nika)", "[Gear 5 Nika] Tuyệt kỹ tối thượng giáng nắm đấm khổng lồ Thần Mặt Trời từ không trung đập nát 9.5 block (0 drop)!", 19.0, 48, Material.YELLOW_DYE,
+                                (plugin, p, prof) -> {
                                     p.getWorld().playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 1.3f, 0.7f);
-                                    p.sendActionBar(Component.text("☀ GOMU GOMU NO BAJRANG GUN! ☀", NamedTextColor.GOLD));
-                                    return SkillEffects.summonMeteor(plugin, p, prof, 1, dmg, radius, Particle.CLOUD);
+                                    p.sendActionBar(Component.text("☀ GEAR 5 NIKA: GOMU GOMU NO BAJRANG GUN! ☀", NamedTextColor.GOLD));
+                                    return SkillEffects.summonMeteor(plugin, p, prof, 1, 23.0, 9.5, Particle.CLOUD);
                                 })
                 ));
     }
@@ -2943,14 +3076,21 @@ public final class ParameciaFruits {
       path: 'src/main/java/com/onepiece/fruits/manager/FruitManager.java',
       language: 'java',
       category: 'java',
-      description: 'Quản lý đăng ký 32 Trái Ác Quỷ, bộ nhớ đệm RAM, đồng bộ SQLite và cấp phát Item Chiêu lên Hotbar.',
+      description: 'Quản lý đăng ký 141 Trái Ác Quỷ, bộ nhớ đệm RAM, đồng bộ SQLite và cấp phát Item Chiêu lên Hotbar.',
       content: `package com.onepiece.fruits.manager;
 
 import com.onepiece.fruits.OnePiecePlugin;
 import com.onepiece.fruits.fruit.DevilFruit;
+import com.onepiece.fruits.fruit.ExtraLogiaFruits;
+import com.onepiece.fruits.fruit.ExtraParameciaFruitsA;
+import com.onepiece.fruits.fruit.ExtraParameciaFruitsB;
+import com.onepiece.fruits.fruit.ExtraParameciaFruitsC;
+import com.onepiece.fruits.fruit.ExtraZoanFruits;
 import com.onepiece.fruits.fruit.LogiaFruits;
 import com.onepiece.fruits.fruit.ParameciaFruits;
 import com.onepiece.fruits.fruit.Skill;
+import com.onepiece.fruits.fruit.SkillEffects;
+import com.onepiece.fruits.fruit.SpecialMovieFruits;
 import com.onepiece.fruits.fruit.ZoanFruits;
 import com.onepiece.fruits.model.FruitRarity;
 import com.onepiece.fruits.model.HakiType;
@@ -2962,6 +3102,7 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import org.bukkit.GameMode;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
@@ -2970,6 +3111,8 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 import java.time.Duration;
 import java.util.ArrayList;
@@ -2986,29 +3129,149 @@ public final class FruitManager {
 
     public static final String NO_FRUIT_ID = "none";
 
+    public record FruitOwner(UUID uuid, String playerName) {
+    }
+
     private final OnePiecePlugin plugin;
     private final SQLiteStorage storage;
     private final ItemFactory itemFactory;
     private final Map<String, DevilFruit> registeredFruits = new LinkedHashMap<>();
     private final Map<UUID, PlayerProfile> profiles = new ConcurrentHashMap<>();
+    // Sổ đăng ký Trái Ác Quỷ duy nhất toàn server (kể cả người chơi offline, nạp từ SQLite lúc khởi động)
+    private final Map<String, FruitOwner> fruitOwners = new ConcurrentHashMap<>();
 
     public FruitManager(OnePiecePlugin plugin, SQLiteStorage storage, ItemFactory itemFactory) {
         this.plugin = plugin;
         this.storage = storage;
         this.itemFactory = itemFactory;
         registerAllFruits();
+        loadInitialFruitOwners();
     }
 
     private void registerAllFruits() {
         for (DevilFruit f : LogiaFruits.createAll()) {
             registeredFruits.put(f.getId(), f);
         }
+        for (DevilFruit f : ExtraLogiaFruits.createAll()) {
+            registeredFruits.put(f.getId(), f);
+        }
         for (DevilFruit f : ZoanFruits.createAll()) {
+            registeredFruits.put(f.getId(), f);
+        }
+        for (DevilFruit f : ExtraZoanFruits.createAll()) {
             registeredFruits.put(f.getId(), f);
         }
         for (DevilFruit f : ParameciaFruits.createAll()) {
             registeredFruits.put(f.getId(), f);
         }
+        for (DevilFruit f : ExtraParameciaFruitsA.createAll()) {
+            registeredFruits.put(f.getId(), f);
+        }
+        for (DevilFruit f : ExtraParameciaFruitsB.createAll()) {
+            registeredFruits.put(f.getId(), f);
+        }
+        for (DevilFruit f : ExtraParameciaFruitsC.createAll()) {
+            registeredFruits.put(f.getId(), f);
+        }
+        for (DevilFruit f : SpecialMovieFruits.createAll()) {
+            registeredFruits.put(f.getId(), f);
+        }
+    }
+
+    private void loadInitialFruitOwners() {
+        fruitOwners.clear();
+        for (SQLiteStorage.FruitOwnershipRecord rec : storage.loadAllOwnedFruitsSync()) {
+            String fid = rec.fruitId().toLowerCase();
+            if (registeredFruits.containsKey(fid)) {
+                fruitOwners.putIfAbsent(fid, new FruitOwner(rec.uuid(), rec.playerName()));
+            }
+        }
+    }
+
+    public boolean isUniqueFruitsEnabled() {
+        return plugin.getConfig().getBoolean("general.unique-fruits-per-server", true);
+    }
+
+    public FruitOwner getFruitOwner(String fruitId) {
+        if (fruitId == null || fruitId.isBlank() || NO_FRUIT_ID.equalsIgnoreCase(fruitId)) {
+            return null;
+        }
+        return fruitOwners.get(fruitId.toLowerCase());
+    }
+
+    public boolean isFruitOwned(String fruitId) {
+        return isUniqueFruitsEnabled() && getFruitOwner(fruitId) != null;
+    }
+
+    public boolean isFruitOwnedByOther(String fruitId, UUID requesterUuid) {
+        if (!isUniqueFruitsEnabled()) return false;
+        FruitOwner owner = getFruitOwner(fruitId);
+        return owner != null && !owner.uuid().equals(requesterUuid);
+    }
+
+    public int getOwnedFruitCount() {
+        return fruitOwners.size();
+    }
+
+    public List<DevilFruit> getAvailableFruits() {
+        if (!isUniqueFruitsEnabled()) {
+            return new ArrayList<>(registeredFruits.values());
+        }
+        List<DevilFruit> available = new ArrayList<>();
+        for (DevilFruit fruit : registeredFruits.values()) {
+            if (!fruitOwners.containsKey(fruit.getId().toLowerCase())) {
+                available.add(fruit);
+            }
+        }
+        return available;
+    }
+
+    private void releaseFruitForPlayer(UUID uuid, String oldFruitId) {
+        if (uuid == null || oldFruitId == null || oldFruitId.isBlank() || NO_FRUIT_ID.equalsIgnoreCase(oldFruitId)) {
+            return;
+        }
+        String key = oldFruitId.toLowerCase();
+        FruitOwner existing = fruitOwners.get(key);
+        if (existing != null && existing.uuid().equals(uuid)) {
+            fruitOwners.remove(key);
+        }
+    }
+
+    private void claimFruitForPlayer(UUID uuid, String playerName, String fruitId) {
+        if (uuid == null || fruitId == null || fruitId.isBlank() || NO_FRUIT_ID.equalsIgnoreCase(fruitId)) {
+            return;
+        }
+        String safeName = (playerName != null && !playerName.isBlank()) ? playerName : uuid.toString().substring(0, 8);
+        fruitOwners.put(fruitId.toLowerCase(), new FruitOwner(uuid, safeName));
+    }
+
+    /**
+     * Thu hồi Trái Ác Quỷ từ chủ sở hữu hiện tại (kể cả khi đang offline) khi Admin dùng cờ force.
+     */
+    public boolean revokeFruitFromCurrentOwner(String fruitId, String reasonNotice) {
+        if (fruitId == null) return false;
+        FruitOwner owner = fruitOwners.remove(fruitId.toLowerCase());
+        if (owner == null) return false;
+
+        Player onlineOwner = Bukkit.getPlayer(owner.uuid());
+        if (onlineOwner != null && onlineOwner.isOnline()) {
+            PlayerProfile oldProf = profiles.get(owner.uuid());
+            if (oldProf != null && fruitId.equalsIgnoreCase(oldProf.getFruitId())) {
+                oldProf.resetFruitProgressionOnly();
+                disableFruitFlightSafely(onlineOwner, oldProf);
+                if (plugin.getVisualAuraManager() != null) {
+                    plugin.getVisualAuraManager().forceRefresh(onlineOwner, oldProf);
+                }
+                storage.saveProfileAsync(oldProf);
+                syncPlayerPluginItems(onlineOwner, oldProf);
+                if (reasonNotice != null && !reasonNotice.isBlank()) {
+                    onlineOwner.sendMessage(plugin.prefix().append(Component.text(reasonNotice, NamedTextColor.YELLOW)));
+                }
+            }
+        } else {
+            storage.clearOfflinePlayerFruitAsync(owner.uuid());
+        }
+        return true;
     }
 
     public int getRegisteredFruitCount() {
@@ -3029,20 +3292,28 @@ public final class FruitManager {
     }
 
     public DevilFruit getRandomFruit() {
-        List<DevilFruit> list = new ArrayList<>(registeredFruits.values());
+        List<DevilFruit> list = getAvailableFruits();
+        if (list.isEmpty()) {
+            return null;
+        }
         return list.get(ThreadLocalRandom.current().nextInt(list.size()));
     }
 
     /**
-     * Quay số Trái Ác Quỷ theo độ hiếm cấu hình (mặc định 70% Thường, 25% Hiếm, 5% Huyền Thoại).
+     * Quay số Trái Ác Quỷ chưa có chủ theo độ hiếm cấu hình (70% Thường, 25% Hiếm, 5% Huyền Thoại).
+     * Trả về null nếu toàn bộ 141 Trái Ác Quỷ trên server đều đã có người sở hữu.
      */
     public DevilFruit getWeightedRandomFruit() {
+        List<DevilFruit> available = getAvailableFruits();
+        if (available.isEmpty()) {
+            return null;
+        }
         int commonW = Math.max(0, plugin.getConfig().getInt("starter-rarity-weights.common", 70));
         int rareW = Math.max(0, plugin.getConfig().getInt("starter-rarity-weights.rare", 25));
         int legW = Math.max(0, plugin.getConfig().getInt("starter-rarity-weights.legendary", 5));
         int total = commonW + rareW + legW;
         if (total <= 0) {
-            return getRandomFruit();
+            return available.get(ThreadLocalRandom.current().nextInt(available.size()));
         }
         int roll = ThreadLocalRandom.current().nextInt(total);
         FruitRarity targetRarity;
@@ -3055,13 +3326,13 @@ public final class FruitManager {
         }
 
         List<DevilFruit> pool = new ArrayList<>();
-        for (DevilFruit fruit : registeredFruits.values()) {
+        for (DevilFruit fruit : available) {
             if (fruit.getRarity() == targetRarity) {
                 pool.add(fruit);
             }
         }
         if (pool.isEmpty()) {
-            return getRandomFruit();
+            return available.get(ThreadLocalRandom.current().nextInt(available.size()));
         }
         return pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
     }
@@ -3082,8 +3353,12 @@ public final class FruitManager {
                         loaded.setPlayerName(player.getName());
                         String savedId = loaded.getFruitId();
                         if (!NO_FRUIT_ID.equalsIgnoreCase(savedId) && getFruit(savedId) == null) {
-                            loaded.setFruitId(getWeightedRandomFruit().getId());
+                            DevilFruit replacement = getWeightedRandomFruit();
+                            loaded.setFruitId(replacement != null ? replacement.getId() : NO_FRUIT_ID);
                             storage.saveProfileAsync(loaded);
+                        }
+                        if (!NO_FRUIT_ID.equalsIgnoreCase(loaded.getFruitId())) {
+                            claimFruitForPlayer(player.getUniqueId(), player.getName(), loaded.getFruitId());
                         }
                         profiles.put(player.getUniqueId(), loaded);
                         if (plugin.getRaceManager() != null) {
@@ -3093,15 +3368,19 @@ public final class FruitManager {
                         syncPlayerPluginItems(player, loaded);
                         promptRaceSelectionIfNeeded(player, loaded);
                     } else {
-                        // Giai đoạn 1: Người chơi mới tự động nhận ngẫu nhiên 1 Trái (70% Thường / 25% Hiếm / 5% Huyền Thoại) ở Thông Thạo 0
+                        // Giai đoạn 1: Người chơi mới tự động nhận ngẫu nhiên 1 Trái chưa có chủ (70/25/5) ở Thông Thạo 0
                         DevilFruit picked = getWeightedRandomFruit();
+                        String starterFruitId = picked != null ? picked.getId() : NO_FRUIT_ID;
                         PlayerProfile created = PlayerProfile.createNewStarter(
                                 player.getUniqueId(),
                                 player.getName(),
-                                picked.getId(),
+                                starterFruitId,
                                 baseMaxStamina,
                                 maxDodges
                         );
+                        if (picked != null) {
+                            claimFruitForPlayer(player.getUniqueId(), player.getName(), picked.getId());
+                        }
                         profiles.put(player.getUniqueId(), created);
                         storage.saveProfileAsync(created);
                         if (plugin.getRaceManager() != null) {
@@ -3109,7 +3388,13 @@ public final class FruitManager {
                         }
                         applyPhysicalStats(player, created);
                         syncPlayerPluginItems(player, created);
-                        announceFruitReceived(player, picked, true);
+                        if (picked != null) {
+                            announceFruitReceived(player, picked, true);
+                        } else {
+                            player.sendMessage(plugin.prefix().append(
+                                    Component.text("Toàn bộ " + getRegisteredFruitCount() + " Trái Ác Quỷ trên server hiện đã có chủ sở hữu! Bạn có thể chiến đấu bằng Haki, Vũ Khí và Chủng Tộc.", NamedTextColor.YELLOW)
+                            ));
+                        }
                         promptRaceSelectionIfNeeded(player, created);
                     }
                 })
@@ -3162,7 +3447,20 @@ public final class FruitManager {
         }
     }
 
-    public void assignFruit(Player target, DevilFruit fruit, boolean isFirstJoin) {
+    public boolean assignFruit(Player target, DevilFruit fruit, boolean isFirstJoin) {
+        return assignFruit(target, fruit, isFirstJoin, false);
+    }
+
+    public boolean assignFruit(Player target, DevilFruit fruit, boolean isFirstJoin, boolean forceTransfer) {
+        if (target == null || fruit == null) return false;
+        if (isFruitOwnedByOther(fruit.getId(), target.getUniqueId())) {
+            if (!forceTransfer) {
+                return false;
+            }
+            revokeFruitFromCurrentOwner(fruit.getId(),
+                    "Admin đã chuyển quyền sở hữu trái " + fruit.getJapaneseName() + " sang người chơi khác.");
+        }
+
         PlayerProfile profile = profiles.get(target.getUniqueId());
         double baseMaxStamina = plugin.getConfig().getDouble("stamina.max", 100.0);
         int maxDodges = plugin.getConfig().getInt("haki.observation.max-dodges", 3);
@@ -3170,10 +3468,13 @@ public final class FruitManager {
             profile = PlayerProfile.createNewStarter(target.getUniqueId(), target.getName(), fruit.getId(), baseMaxStamina, maxDodges);
             profiles.put(target.getUniqueId(), profile);
         } else {
+            releaseFruitForPlayer(target.getUniqueId(), profile.getFruitId());
+            disableFruitFlightSafely(target, profile);
             profile.setFruitId(fruit.getId());
             profile.setFruitMastery(0);
             profile.setFruitMasteryXp(0.0);
         }
+        claimFruitForPlayer(target.getUniqueId(), target.getName(), fruit.getId());
         applyPhysicalStats(target, profile);
         if (plugin.getVisualAuraManager() != null) {
             plugin.getVisualAuraManager().forceRefresh(target, profile);
@@ -3181,11 +3482,12 @@ public final class FruitManager {
         storage.saveProfileAsync(profile);
         syncPlayerPluginItems(target, profile);
         announceFruitReceived(target, fruit, isFirstJoin);
+        return true;
     }
 
     /**
      * Ăn Trái Ác Quỷ vật lý nhặt từ rương/Boss/Supply Drop.
-     * AN TOÀN CHO PE: Nếu đã có trái thì HỦY thao tác và báo lỗi (không nổ chết).
+     * Kiểm tra quy tắc 1 Trái = 1 Người Sở Hữu toàn server trước khi tiêu thụ item.
      */
     public boolean eatPhysicalFruit(Player player, DevilFruit fruit, ItemStack handItem) {
         PlayerProfile profile = profiles.get(player.getUniqueId());
@@ -3205,6 +3507,21 @@ public final class FruitManager {
             return false;
         }
 
+        if (isFruitOwnedByOther(fruit.getId(), player.getUniqueId())) {
+            FruitOwner owner = getFruitOwner(fruit.getId());
+            String ownerName = owner != null ? owner.playerName() : "người chơi khác";
+            player.playSound(player.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 0.8f);
+            player.sendMessage(plugin.prefix().append(
+                    Component.text("Không thể ăn! Trái ", NamedTextColor.RED)
+                            .append(Component.text(fruit.getJapaneseName(), fruit.getType().getColor()))
+                            .append(Component.text(" hiện đã thuộc quyền sở hữu của ", NamedTextColor.RED))
+                            .append(Component.text(ownerName, NamedTextColor.GOLD))
+                            .append(Component.text(" trên server (chỉ giải phóng khi chủ sở hữu tẩy trái bằng Đá Biển hoặc Admin xóa).", NamedTextColor.GRAY))
+            ));
+            player.sendActionBar(Component.text("Trái này đã có người sở hữu (" + ownerName + ")!", NamedTextColor.RED));
+            return false;
+        }
+
         // Tiêu thụ 1 Trái Ác Quỷ vật lý
         if (handItem.getAmount() > 1) {
             handItem.setAmount(handItem.getAmount() - 1);
@@ -3213,7 +3530,7 @@ public final class FruitManager {
         }
 
         player.getWorld().spawnParticle(Particle.TOTEM_OF_UNDYING, player.getLocation().add(0, 1.0, 0), 32, 0.5, 0.8, 0.5, 0.12);
-        assignFruit(player, fruit, false);
+        assignFruit(player, fruit, false, false);
         return true;
     }
 
@@ -3242,8 +3559,208 @@ public final class FruitManager {
                 .append(Component.text(" để xem tiến độ nâng cấp!", NamedTextColor.AQUA)));
     }
 
+    private void disableFruitFlightSafely(Player player, PlayerProfile profile) {
+        if (player == null || profile == null) return;
+        profile.setFruitFlightGranted(false);
+        if (player.getGameMode() != GameMode.CREATIVE
+                && player.getGameMode() != GameMode.SPECTATOR
+                && !profile.isFlameFlightActive()) {
+            player.setFlying(false);
+            player.setAllowFlight(false);
+        }
+    }
+
     /**
-     * Xóa sạch Trái Ác Quỷ & Thông Thạo Trái, GIỮ NGUYÊN Cấp Nhân Vật, Thể Chất, Thể Lực, Cận Chiến, Bounty và Haki.
+     * Bật/Tắt vĩnh viễn Gear 1/2/3/4 (Boundman/Snakeman)/5 Nika cho Gomu Gomu (KHÔNG hao Stamina),
+     * đồng thời tự động hoán đổi đúng 5 vật phẩm kích hoạt trên ô đồ tại chỗ!
+     */
+    public boolean setGomuGear(Player player, PlayerProfile profile, int targetGear, boolean snakeman, boolean announce) {
+        if (player == null || profile == null || !"gomu_gomu".equalsIgnoreCase(profile.getFruitId())) {
+            return false;
+        }
+        int clamped = Math.max(1, Math.min(5, targetGear));
+        int maxUnlocked = ParameciaFruits.getMaxUnlockedGomuGear(player, profile);
+        if (clamped > maxUnlocked) {
+            int reqLv = ParameciaFruits.getRequiredMasteryForGomuGear(clamped);
+            player.sendActionBar(Component.text("Cần Thông Thạo Gomu Lv." + reqLv + " để mở khóa Gear " + clamped + "!", NamedTextColor.RED));
+            return false;
+        }
+
+        if (clamped <= 1) {
+            profile.setGomuGearPermanent(1, profile.isGomuSnakeman());
+            disableFruitFlightSafely(player, profile);
+            if (plugin.getVisualAuraManager() != null) {
+                plugin.getVisualAuraManager().forceRefresh(player, profile);
+            }
+            syncPlayerPluginItems(player, profile);
+            if (plugin.getScoreboardManager() != null) {
+                plugin.getScoreboardManager().updatePlayer(player, profile);
+            }
+            if (announce) {
+                player.getWorld().playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_PLING, 0.8f, 0.75f);
+                player.sendActionBar(Component.text("Đã tắt Gear — Trở về Gear 1 (Bộ chiêu cơ bản).", NamedTextColor.GRAY));
+            }
+            return true;
+        }
+
+        profile.setGomuGearPermanent(clamped, snakeman);
+        if (clamped >= 4) {
+            profile.grantPermanentFruitFlight();
+            if (!player.getAllowFlight()) {
+                player.setAllowFlight(true);
+            }
+        } else {
+            disableFruitFlightSafely(player, profile);
+        }
+
+        switch (clamped) {
+            case 2 -> {
+                player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 60, 2, true, false));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, 60, 1, true, false));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 60, 0, true, false));
+                SkillEffects.spawnRing(player.getWorld(), player.getLocation(), 2.6, 22, Particle.CLOUD, null);
+                SkillEffects.spawnFx(player.getWorld(), player.getLocation().add(0, 1.0, 0), Particle.DUST,
+                        new Particle.DustOptions(Color.fromRGB(255, 115, 135), 1.5f), 28, 0.7, 0.9, 0.7, 0.04);
+                player.getWorld().playSound(player.getLocation(), Sound.ENTITY_BLAZE_SHOOT, 1.0f, 1.35f);
+                if (announce) {
+                    if (plugin.getVisualAuraManager() != null) {
+                        plugin.getVisualAuraManager().announceTransformation(player, "★ GEAR 2: HƠI NƯỚC ★", "Bật vĩnh viễn • Không hao Stamina • Bộ chiêu Jet!", NamedTextColor.RED);
+                    }
+                    player.sendActionBar(Component.text("★ ĐÃ BẬT GEAR 2 (Vĩnh viễn • 0 Stamina) — Bộ chiêu Jet!", NamedTextColor.RED));
+                }
+            }
+            case 3 -> {
+                player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 60, 1, true, false));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 60, 1, true, false));
+                SkillEffects.spawnRing(player.getWorld(), player.getLocation(), 3.0, 24, Particle.EXPLOSION, null);
+                player.getWorld().playSound(player.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 0.85f, 0.95f);
+                if (announce) {
+                    if (plugin.getVisualAuraManager() != null) {
+                        plugin.getVisualAuraManager().announceTransformation(player, "★ GEAR 3: BÓNG XƯƠNG ★", "Bật vĩnh viễn • Không hao Stamina • Bộ chiêu Khổng Lồ!", NamedTextColor.GOLD);
+                    }
+                    player.sendActionBar(Component.text("★ ĐÃ BẬT GEAR 3 (Vĩnh viễn • 0 Stamina) — Bộ chiêu Khổng Lồ!", NamedTextColor.GOLD));
+                }
+            }
+            case 4 -> {
+                player.getWorld().playSound(player.getLocation(), Sound.ENTITY_WARDEN_SONIC_BOOM, 0.9f, snakeman ? 1.3f : 0.85f);
+                SkillEffects.spawnRing(player.getWorld(), player.getLocation(), 3.4, 28, Particle.CLOUD, null);
+                if (snakeman) {
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 60, 3, true, false));
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.HASTE, 60, 2, true, false));
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 60, 2, true, false));
+                } else {
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 60, 2, true, false));
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 60, 1, true, false));
+                    player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 60, 1, true, false));
+                }
+                if (announce) {
+                    if (plugin.getVisualAuraManager() != null) {
+                        plugin.getVisualAuraManager().announceTransformation(
+                                player,
+                                snakeman ? "★ GEAR 4: SNAKEMAN ★" : "★ GEAR 4: BOUNDMAN ★",
+                                snakeman ? "Bật vĩnh viễn • Bay tự do • Bộ chiêu Tốc Độ Tối Thượng!" : "Bật vĩnh viễn • Bay tự do • Bộ chiêu Kong Gun!",
+                                snakeman ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.RED
+                        );
+                    }
+                    player.sendActionBar(Component.text(
+                            snakeman ? "★ ĐÃ BẬT GEAR 4 SNAKEMAN (Vĩnh viễn • Bay tự do)!" : "★ ĐÃ BẬT GEAR 4 BOUNDMAN (Vĩnh viễn • Bay tự do)!",
+                            snakeman ? NamedTextColor.LIGHT_PURPLE : NamedTextColor.DARK_RED
+                    ));
+                }
+            }
+            case 5 -> {
+                player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 60, 3, true, false));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, 60, 3, true, false));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, 60, 2, true, false));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.JUMP_BOOST, 60, 3, true, false));
+                player.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 60, 1, true, false));
+                player.getWorld().strikeLightningEffect(player.getLocation());
+                player.getWorld().playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASEDRUM, 1.35f, 0.85f);
+                SkillEffects.spawnRing(player.getWorld(), player.getLocation(), 4.4, 32, Particle.CLOUD, null);
+                if (announce) {
+                    if (plugin.getVisualAuraManager() != null) {
+                        plugin.getVisualAuraManager().announceTransformation(
+                                player,
+                                "☀ GEAR 5: THẦN MẶT TRỜI NIKA ☀",
+                                "Bật vĩnh viễn • Bay mây tự do • Bộ chiêu Nika độc quyền!",
+                                NamedTextColor.WHITE
+                        );
+                    }
+                    player.sendActionBar(Component.text("☀ ĐÃ BẬT GEAR 5 NIKA (Vĩnh viễn • 0 Stamina • Bộ chiêu Nika)! ☀", NamedTextColor.WHITE));
+                }
+            }
+            default -> {
+            }
+        }
+
+        if (plugin.getVisualAuraManager() != null) {
+            plugin.getVisualAuraManager().forceRefresh(player, profile);
+        }
+        syncPlayerPluginItems(player, profile);
+        if (plugin.getScoreboardManager() != null) {
+            plugin.getScoreboardManager().updatePlayer(player, profile);
+        }
+        return true;
+    }
+
+    /**
+     * Xử lý bấm Ô #5 (Vật phẩm Điều Khiển Gear duy nhất cho Gomu Gomu):
+     * - Chuột phải thường: Bật/Tắt Gear (đang bật Gear 2..5 -> tắt về Gear 1; đang Gear 1 -> bật lại Gear đã chọn).
+     * - Shift + Chuột phải: Chuyển vòng giữa các Gear đã mở khóa (Gear 2 -> Gear 3 -> Gear 4 Boundman -> Gear 4 Snakeman -> Gear 5 Nika).
+     */
+    public void handleGomuGearControllerClick(Player player, boolean sneaking) {
+        PlayerProfile profile = profiles.get(player.getUniqueId());
+        if (profile == null || !"gomu_gomu".equalsIgnoreCase(profile.getFruitId())) {
+            return;
+        }
+        if (profile.isSubmergedInDeepWater() || profile.isFruitNullified()) {
+            player.sendActionBar(Component.text("Không thể bật/đổi Gear khi đang dưới nước sâu hoặc bị khóa năng lực!", NamedTextColor.RED));
+            return;
+        }
+        int maxUnlocked = ParameciaFruits.getMaxUnlockedGomuGear(player, profile);
+        if (maxUnlocked < 2) {
+            player.sendActionBar(Component.text("Cần Thông Thạo Gomu Lv.1 để mở khóa Gear 2!", NamedTextColor.RED));
+            return;
+        }
+
+        int currentGear = profile.getActiveGomuGear();
+        if (!sneaking) {
+            if (currentGear > 1) {
+                setGomuGear(player, profile, 1, profile.isGomuSnakeman(), true);
+            } else {
+                int target = Math.min(maxUnlocked, profile.getPreferredGomuGear());
+                if (target < 2) target = maxUnlocked;
+                setGomuGear(player, profile, target, profile.isPreferredGomuSnakeman(), true);
+            }
+            return;
+        }
+
+        // Shift + Chuột phải: Chuyển vòng giữa các chế độ Gear đã mở khóa
+        List<int[]> modes = new ArrayList<>();
+        modes.add(new int[]{2, 0});
+        if (maxUnlocked >= 3) modes.add(new int[]{3, 0});
+        if (maxUnlocked >= 4) {
+            modes.add(new int[]{4, 0}); // Boundman
+            modes.add(new int[]{4, 1}); // Snakeman
+        }
+        if (maxUnlocked >= 5) modes.add(new int[]{5, 0});
+
+        int curIdx = -1;
+        int curSnake = profile.isGomuSnakeman() ? 1 : 0;
+        for (int i = 0; i < modes.size(); i++) {
+            if (modes.get(i)[0] == currentGear && (currentGear != 4 || modes.get(i)[1] == curSnake)) {
+                curIdx = i;
+                break;
+            }
+        }
+        int nextIdx = (curIdx + 1) % modes.size();
+        int[] nextMode = modes.get(nextIdx);
+        setGomuGear(player, profile, nextMode[0], nextMode[1] == 1, true);
+    }
+
+    /**
+     * Xóa sạch Trái Ác Quỷ & Thông Thạo Trái, đồng thời GIẢI PHÓNG trái về kho chung toàn server.
+     * GIỮ NGUYÊN Cấp Nhân Vật, Thể Chất, Thể Lực, Cận Chiến, Bounty và Haki.
      */
     public boolean clearFruit(Player target, boolean notifySelf) {
         PlayerProfile profile = profiles.get(target.getUniqueId());
@@ -3253,7 +3770,11 @@ public final class FruitManager {
             profile = PlayerProfile.createNewStarter(target.getUniqueId(), target.getName(), NO_FRUIT_ID, baseMaxStamina, maxDodges);
             profiles.put(target.getUniqueId(), profile);
         }
-        boolean hadFruit = !NO_FRUIT_ID.equalsIgnoreCase(profile.getFruitId()) && getFruit(profile.getFruitId()) != null;
+        String oldFruitId = profile.getFruitId();
+        DevilFruit oldFruit = getFruit(oldFruitId);
+        boolean hadFruit = !NO_FRUIT_ID.equalsIgnoreCase(oldFruitId) && oldFruit != null;
+        releaseFruitForPlayer(target.getUniqueId(), oldFruitId);
+        disableFruitFlightSafely(target, profile);
         profile.resetFruitProgressionOnly();
         if (plugin.getVisualAuraManager() != null) {
             plugin.getVisualAuraManager().forceRefresh(target, profile);
@@ -3267,9 +3788,11 @@ public final class FruitManager {
         if (notifySelf) {
             if (hadFruit) {
                 target.sendMessage(plugin.prefix().append(
-                        Component.text("Đã xóa sạch Trái Ác Quỷ & Thông Thạo Trái! Toàn bộ Cấp độ, Thuộc tính Thể lực, Tiền Truy Nã và Haki của bạn vẫn được giữ nguyên.", NamedTextColor.AQUA)
+                        Component.text("Đã xóa sạch Trái Ác Quỷ ", NamedTextColor.AQUA)
+                                .append(Component.text(oldFruit.getJapaneseName(), oldFruit.getType().getColor()))
+                                .append(Component.text(" & giải phóng trái về thế giới! Toàn bộ Cấp độ, Thể lực, Bounty và Haki vẫn được giữ nguyên.", NamedTextColor.AQUA))
                 ));
-                target.sendActionBar(Component.text("Đã tẩy Trái Ác Quỷ! Bạn có thể ăn trái mới.", NamedTextColor.AQUA));
+                target.sendActionBar(Component.text("Đã tẩy Trái Ác Quỷ! Trái đã được giải phóng cho server.", NamedTextColor.AQUA));
             } else {
                 target.sendActionBar(Component.text("Bạn hiện không mang Trái Ác Quỷ nào.", NamedTextColor.GRAY));
             }
@@ -3288,13 +3811,32 @@ public final class FruitManager {
     }
 
     /**
-     * Đồng bộ Item Chiêu (hiển thị trạng thái mở khóa theo Cấp Thông Thạo), Item Haki (chỉ cấp loại đã mở khóa) và Sách Bách Khoa.
+     * Đồng bộ Item Chiêu (riêng Gomu Gomu luôn cố định tối đa 5 ô đồ: 4 chiêu theo Gear + 1 nút Điều Khiển Gear
+     * thay thế tại chỗ đúng vị trí slot cũ), Item Haki, Chủng Tộc và Sách Bách Khoa.
      */
     public void syncPlayerPluginItems(Player player, PlayerProfile profile) {
         PlayerInventory inv = player.getInventory();
+        List<Integer> previousSkillSlots = new ArrayList<>();
+        int previousGearToggleSlot = -1;
+        Map<String, Integer> previousNamedSlots = new LinkedHashMap<>();
+
         for (int slot = 0; slot < inv.getSize(); slot++) {
             ItemStack item = inv.getItem(slot);
             if (itemFactory.isPluginProtectedItem(item)) {
+                String role = itemFactory.getItemRole(item);
+                if ("SKILL".equals(role)) {
+                    previousSkillSlots.add(slot);
+                } else if ("GOMU_GEAR".equals(role)) {
+                    previousGearToggleSlot = slot;
+                } else if ("HAKI".equals(role)) {
+                    HakiType ht = itemFactory.getHakiType(item);
+                    if (ht != null) previousNamedSlots.put("HAKI_" + ht.getId(), slot);
+                } else if ("RACE_SKILL".equals(role)) {
+                    int rSlot = itemFactory.getRaceSkillSlot(item);
+                    if (rSlot >= 1) previousNamedSlots.put("RACE_" + rSlot, slot);
+                } else if (role != null) {
+                    previousNamedSlots.put(role, slot);
+                }
                 inv.setItem(slot, null);
             }
         }
@@ -3303,26 +3845,56 @@ public final class FruitManager {
                 ? null
                 : getFruit(profile.getFruitId());
         if (fruit != null) {
-            List<Skill> skills = fruit.getSkills();
-            for (int i = 0; i < skills.size(); i++) {
-                if (!profile.isSkillUnlocked(i)) {
-                    // Ẩn hoàn toàn chiêu chưa mở khóa để trống ô đồ; tự động xuất hiện khi đạt mốc Thông Thạo
-                    continue;
+            if ("gomu_gomu".equalsIgnoreCase(fruit.getId())) {
+                // CỐ ĐỊNH TỐI ĐA 5 VẬT PHẨM KÍCH HOẠT: 4 chiêu của Gear hiện tại + 1 vật phẩm Điều Khiển Gear
+                int activeGear = profile.getActiveGomuGear();
+                int maxUnlockedGear = ParameciaFruits.getMaxUnlockedGomuGear(player, profile);
+                if (activeGear > maxUnlockedGear) {
+                    activeGear = 1;
+                    profile.setGomuGearPermanent(1, profile.isGomuSnakeman());
                 }
-                int reqMastery = PlayerProfile.getRequiredMasteryForSkill(i);
-                giveOrDropSafe(player, itemFactory.createSkillItem(fruit, skills.get(i), i, true, reqMastery));
+                boolean bypassUnlock = player.getGameMode() == GameMode.CREATIVE || player.hasPermission("onepiece.admin");
+                List<String> gearSkillIds = ParameciaFruits.getGomuSkillIdsForGear(activeGear, profile.isGomuSnakeman());
+                int slotCursor = 0;
+                for (int i = 0; i < gearSkillIds.size(); i++) {
+                    if (activeGear == 1 && !bypassUnlock && !profile.isSkillUnlocked(i)) {
+                        continue;
+                    }
+                    Skill sk = fruit.getSkillById(gearSkillIds.get(i));
+                    if (sk == null) continue;
+                    int reqMastery = activeGear == 1 ? PlayerProfile.getRequiredMasteryForSkill(i) : ParameciaFruits.getRequiredMasteryForGomuGear(activeGear);
+                    ItemStack stack = itemFactory.createSkillItem(fruit, sk, i, true, reqMastery);
+                    int targetSlot = slotCursor < previousSkillSlots.size() ? previousSkillSlots.get(slotCursor++) : -1;
+                    placeAtSlotOrFallback(player, stack, targetSlot);
+                }
+                if (maxUnlockedGear >= 2) {
+                    ItemStack gearItem = itemFactory.createGomuGearControllerItem(profile, maxUnlockedGear);
+                    placeAtSlotOrFallback(player, gearItem, previousGearToggleSlot);
+                }
+            } else {
+                List<Skill> skills = fruit.getSkills();
+                int slotCursor = 0;
+                for (int i = 0; i < skills.size(); i++) {
+                    if (!profile.isSkillUnlocked(i)) {
+                        continue;
+                    }
+                    int reqMastery = PlayerProfile.getRequiredMasteryForSkill(i);
+                    ItemStack stack = itemFactory.createSkillItem(fruit, skills.get(i), i, true, reqMastery);
+                    int targetSlot = slotCursor < previousSkillSlots.size() ? previousSkillSlots.get(slotCursor++) : -1;
+                    placeAtSlotOrFallback(player, stack, targetSlot);
+                }
             }
         }
 
         if (plugin.getConfig().getBoolean("general.give-haki-toggle-items-on-join", true)) {
             if (profile.isArmamentUnlocked()) {
-                giveOrDropSafe(player, itemFactory.createHakiItem(HakiType.ARMAMENT));
+                placeAtSlotOrFallback(player, itemFactory.createHakiItem(HakiType.ARMAMENT), previousNamedSlots.getOrDefault("HAKI_armament", -1));
             }
             if (profile.isObservationUnlocked()) {
-                giveOrDropSafe(player, itemFactory.createHakiItem(HakiType.OBSERVATION));
+                placeAtSlotOrFallback(player, itemFactory.createHakiItem(HakiType.OBSERVATION), previousNamedSlots.getOrDefault("HAKI_observation", -1));
             }
             if (profile.isConquerorUnlocked()) {
-                giveOrDropSafe(player, itemFactory.createHakiItem(HakiType.CONQUEROR));
+                placeAtSlotOrFallback(player, itemFactory.createHakiItem(HakiType.CONQUEROR), previousNamedSlots.getOrDefault("HAKI_conqueror", -1));
             }
         }
 
@@ -3333,26 +3905,38 @@ public final class FruitManager {
                 RaceProgress rp = plugin.getRaceManager().getRaceProgress(player.getUniqueId(), race.getId());
                 for (int slot = 1; slot <= 4; slot++) {
                     if (rp.isSkillSlotUnlocked(slot)) {
-                        giveOrDropSafe(player, itemFactory.createRaceSkillItem(race, slot));
+                        placeAtSlotOrFallback(player, itemFactory.createRaceSkillItem(race, slot), previousNamedSlots.getOrDefault("RACE_" + slot, -1));
                     }
                 }
                 if (race == RaceType.LUNARIAN) {
-                    giveOrDropSafe(player, itemFactory.createFlameModeToggleItem());
+                    placeAtSlotOrFallback(player, itemFactory.createFlameModeToggleItem(), previousNamedSlots.getOrDefault("RACE_MODE", -1));
                 }
             }
         }
 
         if (plugin.getConfig().getBoolean("general.give-encyclopedia-book-on-join", true)) {
-            giveOrDropSafe(player, itemFactory.createEncyclopediaBookItem());
+            placeAtSlotOrFallback(player, itemFactory.createEncyclopediaBookItem(), previousNamedSlots.getOrDefault("BOOK", -1));
         }
 
         if (player.getGameMode() == GameMode.CREATIVE
                 && plugin.getConfig().getBoolean("general.give-creative-remover-in-creative", true)) {
-            giveOrDropSafe(player, itemFactory.createFruitRemoverItem());
+            placeAtSlotOrFallback(player, itemFactory.createFruitRemoverItem(), previousNamedSlots.getOrDefault("REMOVER", -1));
         }
 
         // Tự động nâng cấp material & gắn lại CustomModelData cho Trái Ác Quỷ / Vũ khí / Vật phẩm cũ trong túi đồ
         itemFactory.refreshExistingLootTextures(player, this);
+    }
+
+    private void placeAtSlotOrFallback(Player player, ItemStack stack, int preferredSlot) {
+        PlayerInventory inv = player.getInventory();
+        if (preferredSlot >= 0 && preferredSlot < inv.getSize()) {
+            ItemStack existing = inv.getItem(preferredSlot);
+            if (existing == null || existing.getType().isAir()) {
+                inv.setItem(preferredSlot, stack);
+                return;
+            }
+        }
+        giveOrDropSafe(player, stack);
     }
 
     private void giveOrDropSafe(Player player, ItemStack stack) {
@@ -3372,6 +3956,11 @@ public final class FruitManager {
     }
 
     public PlayerProfile resetPlayerProfile(Player target) {
+        PlayerProfile existing = profiles.get(target.getUniqueId());
+        if (existing != null) {
+            releaseFruitForPlayer(target.getUniqueId(), existing.getFruitId());
+            disableFruitFlightSafely(target, existing);
+        }
         double baseMaxStamina = plugin.getConfig().getDouble("stamina.max", 100.0);
         int maxDodges = plugin.getConfig().getInt("haki.observation.max-dodges", 3);
         PlayerProfile fresh = PlayerProfile.createNewStarter(
@@ -3410,5 +3999,6 @@ public final class FruitManager {
 }
 `,
     },
+    ...generateExtraFruitJavaFiles(),
   ];
 }

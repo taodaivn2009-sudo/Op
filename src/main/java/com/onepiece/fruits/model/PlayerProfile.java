@@ -81,10 +81,12 @@ public final class PlayerProfile {
     private volatile long conquerorAuraUntilMs;
     private volatile long stunImmunityUntilMs;
 
-    // Trạng thái Gear (Gomu 1/2/3/4/5) & Hình Thái / Bay / Nội tại đặc thù của 32 Trái Ác Quỷ
+    // Trạng thái Gear (Gomu 1/2/3/4/5 vĩnh viễn không hao Stamina) & Hình Thái / Bay / Nội tại đặc thù
     private volatile int gomuGear = 1;
     private volatile long gomuGearUntilMs;
     private volatile boolean gomuSnakeman;
+    private volatile int preferredGomuGear = 2;
+    private volatile boolean preferredGomuSnakeman;
     private volatile String activeFruitForm = "";
     private volatile long activeFruitFormUntilMs;
     private volatile long fruitFlightUntilMs;
@@ -525,7 +527,11 @@ public final class PlayerProfile {
     }
 
     public int getActiveGomuGear() {
-        if (gomuGear <= 1 || System.currentTimeMillis() >= gomuGearUntilMs) {
+        if (gomuGear <= 1) {
+            gomuGear = 1;
+            return 1;
+        }
+        if (gomuGearUntilMs != Long.MAX_VALUE && System.currentTimeMillis() >= gomuGearUntilMs) {
             gomuGear = 1;
             return 1;
         }
@@ -533,16 +539,54 @@ public final class PlayerProfile {
     }
 
     public void activateGomuGear(int gear, long durationMs) {
-        this.gomuGear = Math.max(1, Math.min(5, gear));
-        this.gomuGearUntilMs = (gear <= 1) ? 0L : (System.currentTimeMillis() + Math.max(1000L, durationMs));
+        int clamped = Math.max(1, Math.min(5, gear));
+        this.gomuGear = clamped;
+        if (clamped <= 1) {
+            this.gomuGearUntilMs = 0L;
+        } else if (durationMs <= 0L || durationMs == Long.MAX_VALUE) {
+            this.gomuGearUntilMs = Long.MAX_VALUE;
+            this.preferredGomuGear = clamped;
+        } else {
+            this.gomuGearUntilMs = System.currentTimeMillis() + Math.max(1000L, durationMs);
+            this.preferredGomuGear = clamped;
+        }
+    }
+
+    public void setGomuGearPermanent(int gear, boolean snakeman) {
+        int clamped = Math.max(1, Math.min(5, gear));
+        this.gomuGear = clamped;
+        if (clamped <= 1) {
+            this.gomuGearUntilMs = 0L;
+        } else {
+            this.gomuGearUntilMs = Long.MAX_VALUE;
+            this.preferredGomuGear = clamped;
+            if (clamped == 4) {
+                this.gomuSnakeman = snakeman;
+                this.preferredGomuSnakeman = snakeman;
+            }
+        }
+    }
+
+    public int getPreferredGomuGear() {
+        return Math.max(2, Math.min(5, preferredGomuGear));
+    }
+
+    public boolean isPreferredGomuSnakeman() {
+        return preferredGomuSnakeman;
     }
 
     public boolean isGomuSnakeman() {
         return gomuSnakeman;
     }
 
+    public void setGomuSnakeman(boolean snakeman) {
+        this.gomuSnakeman = snakeman;
+        this.preferredGomuSnakeman = snakeman;
+    }
+
     public boolean toggleGomuSnakeman() {
         this.gomuSnakeman = !this.gomuSnakeman;
+        this.preferredGomuSnakeman = this.gomuSnakeman;
         return this.gomuSnakeman;
     }
 
@@ -560,12 +604,21 @@ public final class PlayerProfile {
     }
 
     public void grantFruitFlight(long durationMs) {
-        this.fruitFlightUntilMs = System.currentTimeMillis() + Math.max(1000L, durationMs);
+        if (durationMs <= 0L || durationMs == Long.MAX_VALUE) {
+            this.fruitFlightUntilMs = Long.MAX_VALUE;
+        } else {
+            this.fruitFlightUntilMs = System.currentTimeMillis() + Math.max(1000L, durationMs);
+        }
+        this.fruitFlightGranted = true;
+    }
+
+    public void grantPermanentFruitFlight() {
+        this.fruitFlightUntilMs = Long.MAX_VALUE;
         this.fruitFlightGranted = true;
     }
 
     public boolean isFruitFlightActive() {
-        return System.currentTimeMillis() < fruitFlightUntilMs;
+        return fruitFlightUntilMs == Long.MAX_VALUE || System.currentTimeMillis() < fruitFlightUntilMs;
     }
 
     public boolean isFruitFlightGranted() {

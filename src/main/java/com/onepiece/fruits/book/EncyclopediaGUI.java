@@ -40,13 +40,13 @@ public final class EncyclopediaGUI implements Listener {
         String titleSuffix;
         if (onlyPlayable) {
             entries = EncyclopediaCatalog.onlyPlayable();
-            titleSuffix = "32 Trái Chơi Được";
+            titleSuffix = "141 Trái Chơi Được";
         } else if (filterType != null) {
             entries = EncyclopediaCatalog.byType(filterType);
             titleSuffix = filterType.getDisplayName();
         } else {
             entries = EncyclopediaCatalog.ALL_ENTRIES;
-            titleSuffix = "Tất Cả (126)";
+            titleSuffix = "Tất Cả (141)";
         }
 
         int totalPages = Math.max(1, (int) Math.ceil(entries.size() / (double) PAGE_SIZE));
@@ -61,15 +61,15 @@ public final class EncyclopediaGUI implements Listener {
         holder.setInventory(inv);
 
         // Hàng 0 (slots 0..8): Thanh lọc danh mục
-        inv.setItem(0, makeTab(Material.NETHER_STAR, "32 Trái Chơi Được", onlyPlayable));
-        inv.setItem(1, makeTab(Material.BOOK, "Tất Cả (126 Trái)", !onlyPlayable && filterType == null));
+        inv.setItem(0, makeTab(Material.NETHER_STAR, "141 Trái Chơi Được", onlyPlayable));
+        inv.setItem(1, makeTab(Material.BOOK, "Tất Cả (141 Trái)", !onlyPlayable && filterType == null));
         inv.setItem(2, makeTab(Material.BLAZE_POWDER, "Hệ Logia (13)", !onlyPlayable && filterType == FruitType.LOGIA));
         inv.setItem(3, makeTab(Material.LEATHER, "Zoan Thường (19)", !onlyPlayable && filterType == FruitType.ZOAN_NORMAL));
         inv.setItem(4, makeTab(Material.BONE_BLOCK, "Zoan Cổ Đại (9)", !onlyPlayable && filterType == FruitType.ZOAN_ANCIENT));
         inv.setItem(5, makeTab(Material.GOLD_BLOCK, "Zoan Thần Thoại (9)", !onlyPlayable && filterType == FruitType.ZOAN_MYTHICAL));
-        inv.setItem(6, makeTab(Material.HEART_OF_THE_SEA, "Hệ Paramecia (70)", !onlyPlayable && filterType == FruitType.PARAMECIA));
-        inv.setItem(7, makeTab(Material.APPLE, "Nhân Tạo & SMILE", !onlyPlayable && filterType == FruitType.ARTIFICIAL));
-        inv.setItem(8, makeTab(Material.MUSIC_DISC_13, "Ngoại Truyện (Movie)", !onlyPlayable && filterType == FruitType.MOVIE));
+        inv.setItem(6, makeTab(Material.HEART_OF_THE_SEA, "Hệ Paramecia (85)", !onlyPlayable && filterType == FruitType.PARAMECIA));
+        inv.setItem(7, makeTab(Material.APPLE, "Nhân Tạo & SMILE (2)", !onlyPlayable && filterType == FruitType.ARTIFICIAL));
+        inv.setItem(8, makeTab(Material.MUSIC_DISC_13, "Ngoại Truyện (4)", !onlyPlayable && filterType == FruitType.MOVIE));
 
         // Hàng 1..4 (slots 9..44): Danh sách Trái Ác Quỷ
         int start = safePage * PAGE_SIZE;
@@ -203,7 +203,7 @@ public final class EncyclopediaGUI implements Listener {
             meta = meta.title(Component.text("Cẩm Nang Đại Hải Trình"));
             meta = meta.author(Component.text("Grand Line Forge"));
             meta.addPages(
-                    Component.text("BÁCH KHOA TRÁI ÁC QUỶ\n\nTổng hợp 126 Trái Ác Quỷ One Piece theo 3 hệ: Logia, Zoan (Thường, Cổ Đại, Thần Thoại) và Paramecia.\n\nHiện có 32 trái chơi được trực tiếp trên máy chủ."),
+                    Component.text("BÁCH KHOA TRÁI ÁC QUỶ\n\nTổng hợp trọn bộ 141 Trái Ác Quỷ One Piece theo 3 hệ: Logia, Zoan (Thường, Cổ Đại, Thần Thoại), Paramecia, Nhân Tạo & Ngoại Truyện.\n\n100% (141 trái · 727 chiêu thức) đều đang kích hoạt trực tiếp trên máy chủ!"),
                     Component.text("QUY TẮC CHIẾN ĐẤU\n\n1. Chạm nước sâu > 1 block bị chậm, yếu, khóa chiêu và chìm nhẹ.\n2. Hệ Logia miễn sát thương vật lý nếu kẻ địch không bật Haki Vũ Trang.\n3. Dùng /haki hoặc Item Haki để bật Vũ Trang, Quan Sát và Bá Vương.")
             );
             book.setItemMeta(meta);

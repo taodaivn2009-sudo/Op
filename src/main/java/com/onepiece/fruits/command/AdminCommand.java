@@ -134,20 +134,32 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
 
     private void handleGiveFruit(CommandSender sender, String[] args) {
         if (args.length < 3) {
-            sender.sendMessage(plugin.prefix().append(Component.text("Cách dùng: /opadmin givefruit <player> <fruit_id>", NamedTextColor.YELLOW)));
+            sender.sendMessage(plugin.prefix().append(Component.text("Cách dùng: /opadmin givefruit <player> <fruit_id> [force]", NamedTextColor.YELLOW)));
             return;
         }
-        Player target = requireOnlinePlayer(sender, args, 1, "/opadmin givefruit <player> <fruit_id>");
+        Player target = requireOnlinePlayer(sender, args, 1, "/opadmin givefruit <player> <fruit_id> [force]");
         if (target == null) return;
         DevilFruit fruit = fruitManager.getFruit(args[2]);
         if (fruit == null) {
             sender.sendMessage(plugin.prefix().append(Component.text("Không tồn tại fruit_id: " + args[2], NamedTextColor.RED)));
             return;
         }
-        fruitManager.assignFruit(target, fruit, false);
-        sender.sendMessage(plugin.prefix().append(
-                Component.text("Đã gán trực tiếp trái " + fruit.getJapaneseName() + " cho " + target.getName() + ".", NamedTextColor.GREEN)
-        ));
+        boolean force = args.length >= 4 && args[3].equalsIgnoreCase("force");
+        if (!force && fruitManager.isFruitOwnedByOther(fruit.getId(), target.getUniqueId())) {
+            FruitManager.FruitOwner owner = fruitManager.getFruitOwner(fruit.getId());
+            String ownerName = owner != null ? owner.playerName() : "người chơi khác";
+            sender.sendMessage(plugin.prefix().append(
+                    Component.text("Trái " + fruit.getJapaneseName() + " đã thuộc về " + ownerName
+                            + "! Thêm 'force' (/opadmin givefruit " + target.getName() + " " + fruit.getId() + " force) để thu hồi và chuyển quyền.", NamedTextColor.RED)
+            ));
+            return;
+        }
+        boolean ok = fruitManager.assignFruit(target, fruit, false, force);
+        if (ok) {
+            sender.sendMessage(plugin.prefix().append(
+                    Component.text("Đã gán trực tiếp trái " + fruit.getJapaneseName() + " cho " + target.getName() + (force ? " (đã thu hồi từ chủ cũ)." : "."), NamedTextColor.GREEN)
+            ));
+        }
     }
 
     private void handleGiveFruitItem(CommandSender sender, String[] args) {
@@ -274,6 +286,12 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
         Player target = requireOnlinePlayer(sender, args, 1, "/opadmin randomfruit <player>");
         if (target == null) return;
         DevilFruit picked = fruitManager.getWeightedRandomFruit();
+        if (picked == null) {
+            sender.sendMessage(plugin.prefix().append(
+                    Component.text("Tất cả " + fruitManager.getRegisteredFruitCount() + " Trái Ác Quỷ trên server đều đã có người sở hữu!", NamedTextColor.RED)
+            ));
+            return;
+        }
         fruitManager.assignFruit(target, picked, false);
         sender.sendMessage(plugin.prefix().append(
                 Component.text("Đã random trái " + picked.getJapaneseName() + " [" + picked.getRarity().getDisplayName() + "] cho " + target.getName() + ".", NamedTextColor.GREEN)
@@ -491,7 +509,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
         }
         sender.sendMessage(Component.text("====== THỐNG KÊ ONEPIECEFRUITS ======", NamedTextColor.GOLD));
         sender.sendMessage(Component.text("• Tổng số trái kích hoạt: ", NamedTextColor.GRAY)
-                .append(Component.text(String.valueOf(fruitManager.getRegisteredFruitCount()), NamedTextColor.YELLOW)));
+                .append(Component.text(fruitManager.getRegisteredFruitCount() + " (Đã có chủ duy nhất: " + fruitManager.getOwnedFruitCount() + ")", NamedTextColor.YELLOW)));
         sender.sendMessage(Component.text("• Người chơi online: ", NamedTextColor.GRAY)
                 .append(Component.text(String.valueOf(online), NamedTextColor.WHITE)));
         sender.sendMessage(Component.text(
@@ -836,7 +854,7 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("====== HỆ THỐNG LỆNH ADMIN (/opadmin) ======", NamedTextColor.GOLD));
         sender.sendMessage(Component.text("  /opadmin inspect <player> - Soi hồ sơ RPG, Thông Thạo, Bounty & Haki", NamedTextColor.GRAY));
         sender.sendMessage(Component.text("  /opadmin race <set|reset|setevo|setmastery|giveticket|givemat|spawnboss> - Quản trị Chủng Tộc", NamedTextColor.LIGHT_PURPLE));
-        sender.sendMessage(Component.text("  /opadmin givefruit|givefruititem <player> <fruit_id> - Gán hoặc trao Trái vật lý", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text("  /opadmin givefruit <player> <fruit_id> [force] | givefruititem <player> <fruit_id> - Gán hoặc trao Trái vật lý", NamedTextColor.YELLOW));
         sender.sendMessage(Component.text("  /opadmin giveessence|givescroll <player> - Trao Tinh Chất Đá Biển / Cuộn Bá Vương", NamedTextColor.AQUA));
         sender.sendMessage(Component.text("  /opadmin giveweapon <player> <dagger|pistol|musket|bullet> [n] - Trao Vũ Khí & Đạn", NamedTextColor.RED));
         sender.sendMessage(Component.text("  /opadmin structure <spawn <id>|list|toggle> - Triệu hồi Nhà, Làng bỏ hoang, Tàu Hải Tặc/Hải Quân", NamedTextColor.GREEN));
@@ -942,6 +960,9 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
                 if ("spawnboss".equals(act)) {
                     return List.of("awakening").stream().filter(v -> v.startsWith(p)).toList();
                 }
+            }
+            if ("givefruit".equals(sub)) {
+                return List.of("force").stream().filter(v -> v.startsWith(p)).toList();
             }
             if ("giveweapon".equals(sub) && "bullet".equalsIgnoreCase(args[2])) {
                 return List.of("4", "8", "16", "32").stream().filter(v -> v.startsWith(p)).toList();

@@ -130,7 +130,7 @@ test('3D transformations (BlockDisplay, TextDisplay, synced glow) and Gear 5 Nik
   assert.equal(scoreboard.includes('clearPlayerGlow'), true);
 
   const paramecia = byPath.get('src/main/java/com/onepiece/fruits/fruit/ParameciaFruits.java')!;
-  for (const token of ['gomu_gear5', '45_000L', 'KAMINARI', 'GIGANT', 'BAJRANG GUN', 'forceRefresh']) {
+  for (const token of ['GOMU_GEAR5_MASTERY', 'getGomuSkillIdsForGear', 'gomu_dawn_pistol', 'gomu_kaminari', 'gomu_gigant', 'gomu_bajrang']) {
     assert.equal(paramecia.includes(token), true, `ParameciaFruits.java missing ${token}`);
   }
 
@@ -144,15 +144,15 @@ test('3D transformations (BlockDisplay, TextDisplay, synced glow) and Gear 5 Nik
 
   const cmd = byPath.get('src/main/java/com/onepiece/fruits/command/FruitCommand.java')!;
   assert.equal(cmd.includes('case "gear" -> handleGear'), true);
-  assert.equal(cmd.includes('GEAR 5: THẦN MẶT TRỜI NIKA'), true);
+  assert.equal(cmd.includes('fruitManager.setGomuGear'), true);
 });
 
-test('all 216 Java 26.3, Bedrock PE & Geyser textures use safe 2D flat base items with valid models, manifest, and synced Java code', async () => {
+test('all 892 Java 26.3, Bedrock PE & Geyser textures use safe 2D flat base items with valid models, manifest, and synced Java code', async () => {
   const { buildResourcePackBundle } = await import('./resourcePackFiles');
   const config = buildDefaultPluginConfig();
   const bundle = buildResourcePackBundle(config);
 
-  assert.equal(bundle.assets.length, 216, `Expected 216 texture assets, got ${bundle.assets.length}`);
+  assert.equal(bundle.assets.length, 892, `Expected 892 texture assets, got ${bundle.assets.length}`);
 
   const FORBIDDEN_MATERIALS = new Set([
     'ANVIL', 'BEACON', 'BELL', 'BLUE_ICE', 'BONE_BLOCK', 'CAMPFIRE', 'COBBLESTONE',
@@ -229,7 +229,7 @@ test('all 216 Java 26.3, Bedrock PE & Geyser textures use safe 2D flat base item
       assert.equal(e.icon, e.name);
     }
   }
-  assert.equal(mappedNames.size, 216);
+  assert.equal(mappedNames.size, 892);
 
   // Verify Java 26.3 pack.mcmeta uses clean modern min_format/max_format without deprecated supported_formats
   const packMcmetaRaw = bundle.javaPackFiles.find((f) => f.relativePath === 'pack.mcmeta')?.content;
@@ -248,14 +248,23 @@ test('all 216 Java 26.3, Bedrock PE & Geyser textures use safe 2D flat base item
     'src/main/java/com/onepiece/fruits/manager/ItemFactory.java',
     'src/main/java/com/onepiece/fruits/manager/ResourcePackManager.java',
     'src/main/java/com/onepiece/fruits/command/AdminCommand.java',
+    'src/main/java/com/onepiece/fruits/book/EncyclopediaCatalog.java',
     'src/main/java/com/onepiece/fruits/book/EncyclopediaGUI.java',
+    'src/main/java/com/onepiece/fruits/fruit/DevilFruit.java',
     'src/main/java/com/onepiece/fruits/fruit/LogiaFruits.java',
     'src/main/java/com/onepiece/fruits/fruit/ZoanFruits.java',
     'src/main/java/com/onepiece/fruits/fruit/ParameciaFruits.java',
+    'src/main/java/com/onepiece/fruits/fruit/ExtraLogiaFruits.java',
+    'src/main/java/com/onepiece/fruits/fruit/ExtraZoanFruits.java',
+    'src/main/java/com/onepiece/fruits/fruit/ExtraParameciaFruitsA.java',
+    'src/main/java/com/onepiece/fruits/fruit/ExtraParameciaFruitsB.java',
+    'src/main/java/com/onepiece/fruits/fruit/ExtraParameciaFruitsC.java',
+    'src/main/java/com/onepiece/fruits/fruit/SpecialMovieFruits.java',
     'src/main/java/com/onepiece/fruits/manager/FruitManager.java',
     'src/main/java/com/onepiece/fruits/listener/WorldLootListener.java',
     'src/main/java/com/onepiece/fruits/manager/StructureManager.java',
     'src/main/resources/plugin.yml',
+    'src/main/resources/config.yml',
   ]) {
     const diskContent = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8');
     assert.equal(byPath.get(relPath), diskContent, `Generated ${relPath} must match disk byte-for-byte`);
@@ -301,5 +310,227 @@ test('all 216 Java 26.3, Bedrock PE & Geyser textures use safe 2D flat base item
   assert.equal(diskWorkflow.includes('cdn.jsdelivr.net'), true, 'build-jar.yml must include jsDelivr CDN mirror');
   assert.equal(diskWorkflow.includes('java.pack.mirrors='), true, 'build-jar.yml must embed java.pack.mirrors into pack-meta.properties');
 });
+
+test('all 141 PDF Devil Fruits are 100% playable with >=5 unique canon skills each, valid Java classes, and PaperMC 26.3 safe constants', async () => {
+  const { ENCYCLOPEDIA_FRUITS, PLAYABLE_FRUITS } = await import('../data/pdfFruitsCatalog');
+
+  assert.equal(ENCYCLOPEDIA_FRUITS.length, 141, `Expected 141 encyclopedia fruits, got ${ENCYCLOPEDIA_FRUITS.length}`);
+  assert.equal(PLAYABLE_FRUITS.length, 141, `Expected 141 playable fruits (100% coverage), got ${PLAYABLE_FRUITS.length}`);
+
+  const fruitIds = new Set<string>();
+  const skillIds = new Set<string>();
+  let totalSkills = 0;
+
+  for (const entry of ENCYCLOPEDIA_FRUITS) {
+    assert.ok(entry.playable, `Fruit "${entry.japaneseName}" must be playable`);
+    const p = entry.playable;
+    assert.equal(fruitIds.has(p.fruitId), false, `Duplicate fruitId ${p.fruitId}`);
+    fruitIds.add(p.fruitId);
+    assert.ok(p.skills.length >= 5, `Fruit "${entry.japaneseName}" has only ${p.skills.length} skills (minimum 5 required)`);
+    for (const sk of p.skills) {
+      assert.equal(skillIds.has(sk.id), false, `Duplicate skillId ${sk.id}`);
+      skillIds.add(sk.id);
+      totalSkills++;
+    }
+  }
+
+  assert.equal(fruitIds.size, 141);
+  assert.equal(totalSkills, 727);
+
+  // Verify FruitManager registers all 9 fruit classes and ItemFactory has all 141 fruits & 727 skills
+  const fmDisk = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/main/java/com/onepiece/fruits/manager/FruitManager.java'),
+    'utf8'
+  );
+  for (const cls of [
+    'LogiaFruits.createAll()',
+    'ExtraLogiaFruits.createAll()',
+    'ZoanFruits.createAll()',
+    'ExtraZoanFruits.createAll()',
+    'ParameciaFruits.createAll()',
+    'ExtraParameciaFruitsA.createAll()',
+    'ExtraParameciaFruitsB.createAll()',
+    'ExtraParameciaFruitsC.createAll()',
+    'SpecialMovieFruits.createAll()',
+  ]) {
+    assert.equal(fmDisk.includes(cls), true, `FruitManager.java missing registration ${cls}`);
+  }
+
+  const itemFactoryDisk = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/main/java/com/onepiece/fruits/manager/ItemFactory.java'),
+    'utf8'
+  );
+  for (const fid of fruitIds) {
+    assert.equal(itemFactoryDisk.includes(`Map.entry("${fid}",`), true, `ItemFactory missing fruit CMD entry for ${fid}`);
+  }
+  for (const sid of skillIds) {
+    assert.equal(itemFactoryDisk.includes(`Map.entry("${sid}",`), true, `ItemFactory missing skill CMD entry for ${sid}`);
+  }
+
+  // Static brace-balance & forbidden enum check across all 6 new Java fruit classes on disk
+  for (const relPath of [
+    'src/main/java/com/onepiece/fruits/fruit/ExtraLogiaFruits.java',
+    'src/main/java/com/onepiece/fruits/fruit/ExtraZoanFruits.java',
+    'src/main/java/com/onepiece/fruits/fruit/ExtraParameciaFruitsA.java',
+    'src/main/java/com/onepiece/fruits/fruit/ExtraParameciaFruitsB.java',
+    'src/main/java/com/onepiece/fruits/fruit/ExtraParameciaFruitsC.java',
+    'src/main/java/com/onepiece/fruits/fruit/SpecialMovieFruits.java',
+  ]) {
+    const src = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8');
+    let depth = 0;
+    let inString = false;
+    for (let i = 0; i < src.length; i++) {
+      const ch = src[i];
+      if (ch === '"' && src[i - 1] !== '\\') {
+        inString = !inString;
+      } else if (!inString) {
+        if (ch === '{') depth++;
+        else if (ch === '}') depth--;
+      }
+      assert.ok(depth >= 0, `Unmatched closing brace in ${relPath}`);
+    }
+    assert.equal(depth, 0, `Unbalanced braces in ${relPath} (final depth=${depth})`);
+    assert.equal(src.includes('PotionEffectType.LUCK'), false, `${relPath} must not use PotionEffectType.LUCK`);
+    assert.equal(src.includes('Sound.ENTITY_WOLF_HOWL'), false, `${relPath} must not use Sound.ENTITY_WOLF_HOWL`);
+  }
+
+  // Verify CombatListener supports Bara Bara slash immunity
+  const combatDisk = fs.readFileSync(
+    path.resolve(process.cwd(), 'src/main/java/com/onepiece/fruits/listener/CombatListener.java'),
+    'utf8'
+  );
+  assert.equal(combatDisk.includes('isImmuneToSlashing()'), true, 'CombatListener must check isImmuneToSlashing() for Bara Bara');
+});
+
+test('Gomu Gomu 5-slot permanent Gear toggle, unique server-wide Devil Fruits, and no-drop block destruction stay synced and brace-balanced', () => {
+  const config = buildDefaultPluginConfig();
+  const generatedFiles = buildFullProject(config);
+  const byPath = new Map(generatedFiles.map((f) => [f.path, f.content]));
+
+  // 1. Verify Gomu Gomu strictly 5-slot permanent Gear toggle architecture
+  const profileJava = byPath.get('src/main/java/com/onepiece/fruits/model/PlayerProfile.java')!;
+  for (const token of ['setGomuGearPermanent', 'Long.MAX_VALUE', 'preferredGomuGear', 'grantPermanentFruitFlight']) {
+    assert.equal(profileJava.includes(token), true, `PlayerProfile.java missing ${token}`);
+  }
+
+  const itemFactory = byPath.get('src/main/java/com/onepiece/fruits/manager/ItemFactory.java')!;
+  for (const token of ['createGomuGearControllerItem', 'DEFAULT_GOMU_GEAR_CMDS', '"GOMU_GEAR"', 'gomu_gear_off', 'gomu_gear4_snake', 'gomu_gear5']) {
+    assert.equal(itemFactory.includes(token), true, `ItemFactory.java missing ${token}`);
+  }
+
+  const skillListener = byPath.get('src/main/java/com/onepiece/fruits/listener/SkillInteractListener.java')!;
+  for (const token of ['case "GOMU_GEAR"', 'handleGomuGearControllerClick', 'getRequiredGearForGomuSkill', 'getGomuSkillSlotIndex']) {
+    assert.equal(skillListener.includes(token), true, `SkillInteractListener.java missing ${token}`);
+  }
+
+  const fruitManager = byPath.get('src/main/java/com/onepiece/fruits/manager/FruitManager.java')!;
+  for (const token of [
+    'setGomuGear',
+    'handleGomuGearControllerClick',
+    'placeAtSlotOrFallback',
+    'createGomuGearControllerItem',
+    'isUniqueFruitsEnabled',
+    'isFruitOwnedByOther',
+    'revokeFruitFromCurrentOwner',
+    'loadInitialFruitOwners',
+  ]) {
+    assert.equal(fruitManager.includes(token), true, `FruitManager.java missing ${token}`);
+  }
+
+  // 2. Verify SQLite unique fruit ownership & force transfer commands
+  const storageJava = byPath.get('src/main/java/com/onepiece/fruits/storage/SQLiteStorage.java')!;
+  for (const token of ['FruitOwnershipRecord', 'loadAllOwnedFruitsSync', 'clearOfflinePlayerFruitSync', 'clearOfflinePlayerFruitAsync']) {
+    assert.equal(storageJava.includes(token), true, `SQLiteStorage.java missing ${token}`);
+  }
+
+  const adminCmd = byPath.get('src/main/java/com/onepiece/fruits/command/AdminCommand.java')!;
+  assert.equal(adminCmd.includes('isFruitOwnedByOther'), true);
+  assert.equal(adminCmd.includes('assignFruit(target, fruit, false, force)'), true);
+
+  const fruitCmd = byPath.get('src/main/java/com/onepiece/fruits/command/FruitCommand.java')!;
+  assert.equal(fruitCmd.includes('isFruitOwnedByOther'), true);
+  assert.equal(fruitCmd.includes('assignFruit(target, fruit, false, force)'), true);
+
+  // 3. Verify no-drop block destruction for heavy skills and all sword slashes
+  const skillEffects = byPath.get('src/main/java/com/onepiece/fruits/fruit/SkillEffects.java')!;
+  for (const token of ['PROTECTED_BLOCKS', 'isProtectedFromSkillDestruction', 'destroyBlocksNoDrop', 'setType(Material.AIR, false)', 'combat.block-destruction.enabled']) {
+    assert.equal(skillEffects.includes(token), true, `SkillEffects.java missing ${token}`);
+  }
+  assert.equal(skillEffects.includes('breakNaturally'), false, 'SkillEffects.java must never call breakNaturally (no item drops!)');
+
+  const configYml = byPath.get('src/main/resources/config.yml')!;
+  for (const token of ['unique-fruits-per-server: true', 'block-destruction:', 'heavy-skills: true', 'sword-slashes: true', 'drop-items: false', 'gomu-gears:']) {
+    assert.equal(configYml.includes(token), true, `config.yml missing ${token}`);
+  }
+
+  // 4. Verify disk byte-for-byte sync & brace balance for all modified Java files
+  const modifiedJavaPaths = [
+    'src/main/java/com/onepiece/fruits/model/PlayerProfile.java',
+    'src/main/java/com/onepiece/fruits/storage/SQLiteStorage.java',
+    'src/main/java/com/onepiece/fruits/fruit/SkillEffects.java',
+    'src/main/java/com/onepiece/fruits/fruit/ParameciaFruits.java',
+    'src/main/java/com/onepiece/fruits/manager/FruitManager.java',
+    'src/main/java/com/onepiece/fruits/manager/ItemFactory.java',
+    'src/main/java/com/onepiece/fruits/listener/SkillInteractListener.java',
+    'src/main/java/com/onepiece/fruits/task/PassiveTickTask.java',
+    'src/main/java/com/onepiece/fruits/command/FruitCommand.java',
+    'src/main/java/com/onepiece/fruits/command/PlayerCommand.java',
+    'src/main/java/com/onepiece/fruits/command/AdminCommand.java',
+    'src/main/java/com/onepiece/fruits/manager/SupplyDropManager.java',
+    'src/main/java/com/onepiece/fruits/listener/WorldLootListener.java',
+    'src/main/java/com/onepiece/fruits/manager/ScoreboardManager.java',
+    'src/main/java/com/onepiece/fruits/manager/ResourcePackManager.java',
+    'src/main/java/com/onepiece/fruits/manager/StructureManager.java',
+  ];
+
+  for (const relPath of modifiedJavaPaths) {
+    const diskContent = fs.readFileSync(path.resolve(process.cwd(), relPath), 'utf8');
+    assert.equal(byPath.get(relPath), diskContent, `Generated ${relPath} must match disk byte-for-byte`);
+
+    let depth = 0;
+    let inString = false;
+    let inChar = false;
+    let inLineComment = false;
+    let inBlockComment = false;
+    for (let i = 0; i < diskContent.length; i++) {
+      const ch = diskContent[i];
+      const next = i + 1 < diskContent.length ? diskContent[i + 1] : '';
+      const prev = i > 0 ? diskContent[i - 1] : '';
+      if (inLineComment) {
+        if (ch === '\n') inLineComment = false;
+        continue;
+      }
+      if (inBlockComment) {
+        if (ch === '*' && next === '/') {
+          inBlockComment = false;
+          i++;
+        }
+        continue;
+      }
+      if (!inString && !inChar && ch === '/' && next === '/') {
+        inLineComment = true;
+        i++;
+        continue;
+      }
+      if (!inString && !inChar && ch === '/' && next === '*') {
+        inBlockComment = true;
+        i++;
+        continue;
+      }
+      if (!inChar && ch === '"' && prev !== '\\') {
+        inString = !inString;
+      } else if (!inString && ch === '\'' && prev !== '\\') {
+        inChar = !inChar;
+      } else if (!inString && !inChar) {
+        if (ch === '{') depth++;
+        else if (ch === '}') depth--;
+      }
+      assert.ok(depth >= 0, `Unmatched closing brace in ${relPath}`);
+    }
+    assert.equal(depth, 0, `Unbalanced braces in ${relPath} (final depth=${depth})`);
+  }
+});
+
+
 
 

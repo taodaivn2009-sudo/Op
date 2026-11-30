@@ -1,0 +1,2616 @@
+{
+  "resource_pack_name": "onepiece_fruits_pack",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "haki_armament": {
+      "textures": "textures/items/haki_armament"
+    },
+    "haki_observation": {
+      "textures": "textures/items/haki_observation"
+    },
+    "haki_conqueror": {
+      "textures": "textures/items/haki_conqueror"
+    },
+    "encyclopedia_book": {
+      "textures": "textures/items/encyclopedia_book"
+    },
+    "fruit_remover": {
+      "textures": "textures/items/fruit_remover"
+    },
+    "seaprism_essence": {
+      "textures": "textures/items/seaprism_essence"
+    },
+    "conqueror_scroll": {
+      "textures": "textures/items/conqueror_scroll"
+    },
+    "pirate_dagger": {
+      "textures": "textures/items/pirate_dagger"
+    },
+    "flintlock_pistol": {
+      "textures": "textures/items/flintlock_pistol"
+    },
+    "marine_musket": {
+      "textures": "textures/items/marine_musket"
+    },
+    "lead_bullet": {
+      "textures": "textures/items/lead_bullet"
+    },
+    "race_skill_1": {
+      "textures": "textures/items/race_skill_1"
+    },
+    "race_skill_2": {
+      "textures": "textures/items/race_skill_2"
+    },
+    "race_skill_3": {
+      "textures": "textures/items/race_skill_3"
+    },
+    "race_awakening": {
+      "textures": "textures/items/race_awakening"
+    },
+    "race_reroll_ticket": {
+      "textures": "textures/items/race_reroll_ticket"
+    },
+    "race_material": {
+      "textures": "textures/items/race_material"
+    },
+    "race_flame_toggle": {
+      "textures": "textures/items/race_flame_toggle"
+    },
+    "fruit_moku_moku": {
+      "textures": "textures/items/fruit_moku_moku"
+    },
+    "skill_moku_whiteblow": {
+      "textures": "textures/items/skill_moku_whiteblow"
+    },
+    "skill_moku_whitelauncher": {
+      "textures": "textures/items/skill_moku_whitelauncher"
+    },
+    "skill_moku_whitevine": {
+      "textures": "textures/items/skill_moku_whitevine"
+    },
+    "skill_moku_smokejet": {
+      "textures": "textures/items/skill_moku_smokejet"
+    },
+    "skill_moku_whiteout": {
+      "textures": "textures/items/skill_moku_whiteout"
+    },
+    "fruit_suna_suna": {
+      "textures": "textures/items/fruit_suna_suna"
+    },
+    "skill_suna_spada": {
+      "textures": "textures/items/skill_suna_spada"
+    },
+    "skill_suna_barjan": {
+      "textures": "textures/items/skill_suna_barjan"
+    },
+    "skill_suna_sables": {
+      "textures": "textures/items/skill_suna_sables"
+    },
+    "skill_suna_desertlapis": {
+      "textures": "textures/items/skill_suna_desertlapis"
+    },
+    "skill_suna_grounddeath": {
+      "textures": "textures/items/skill_suna_grounddeath"
+    },
+    "fruit_mera_mera": {
+      "textures": "textures/items/fruit_mera_mera"
+    },
+    "skill_mera_hiken": {
+      "textures": "textures/items/skill_mera_hiken"
+    },
+    "skill_mera_hotarubi": {
+      "textures": "textures/items/skill_mera_hotarubi"
+    },
+    "skill_mera_kagero": {
+      "textures": "textures/items/skill_mera_kagero"
+    },
+    "skill_mera_pillar": {
+      "textures": "textures/items/skill_mera_pillar"
+    },
+    "skill_mera_entei": {
+      "textures": "textures/items/skill_mera_entei"
+    },
+    "fruit_goro_goro": {
+      "textures": "textures/items/fruit_goro_goro"
+    },
+    "skill_goro_vari": {
+      "textures": "textures/items/skill_goro_vari"
+    },
+    "skill_goro_sango": {
+      "textures": "textures/items/skill_goro_sango"
+    },
+    "skill_goro_elthor": {
+      "textures": "textures/items/skill_goro_elthor"
+    },
+    "skill_goro_flash": {
+      "textures": "textures/items/skill_goro_flash"
+    },
+    "skill_goro_raigo": {
+      "textures": "textures/items/skill_goro_raigo"
+    },
+    "skill_goro_amaru": {
+      "textures": "textures/items/skill_goro_amaru"
+    },
+    "fruit_hie_hie": {
+      "textures": "textures/items/fruit_hie_hie"
+    },
+    "skill_hie_partisan": {
+      "textures": "textures/items/skill_hie_partisan"
+    },
+    "skill_hie_iceball": {
+      "textures": "textures/items/skill_hie_iceball"
+    },
+    "skill_hie_iceblock": {
+      "textures": "textures/items/skill_hie_iceblock"
+    },
+    "skill_hie_pheasant": {
+      "textures": "textures/items/skill_hie_pheasant"
+    },
+    "skill_hie_iceage": {
+      "textures": "textures/items/skill_hie_iceage"
+    },
+    "fruit_yami_yami": {
+      "textures": "textures/items/fruit_yami_yami"
+    },
+    "skill_yami_kurouzu": {
+      "textures": "textures/items/skill_yami_kurouzu"
+    },
+    "skill_yami_blackhole": {
+      "textures": "textures/items/skill_yami_blackhole"
+    },
+    "skill_yami_liberation": {
+      "textures": "textures/items/skill_yami_liberation"
+    },
+    "skill_yami_darkvortex": {
+      "textures": "textures/items/skill_yami_darkvortex"
+    },
+    "skill_yami_darkmatter": {
+      "textures": "textures/items/skill_yami_darkmatter"
+    },
+    "fruit_pika_pika": {
+      "textures": "textures/items/fruit_pika_pika"
+    },
+    "skill_pika_sword": {
+      "textures": "textures/items/skill_pika_sword"
+    },
+    "skill_pika_yasakani": {
+      "textures": "textures/items/skill_pika_yasakani"
+    },
+    "skill_pika_mirror": {
+      "textures": "textures/items/skill_pika_mirror"
+    },
+    "skill_pika_lightform": {
+      "textures": "textures/items/skill_pika_lightform"
+    },
+    "skill_pika_laser": {
+      "textures": "textures/items/skill_pika_laser"
+    },
+    "fruit_magu_magu": {
+      "textures": "textures/items/fruit_magu_magu"
+    },
+    "skill_magu_daifunka": {
+      "textures": "textures/items/skill_magu_daifunka"
+    },
+    "skill_magu_meigo": {
+      "textures": "textures/items/skill_magu_meigo"
+    },
+    "skill_magu_inugami": {
+      "textures": "textures/items/skill_magu_inugami"
+    },
+    "skill_magu_ryusei": {
+      "textures": "textures/items/skill_magu_ryusei"
+    },
+    "skill_magu_volcano": {
+      "textures": "textures/items/skill_magu_volcano"
+    },
+    "fruit_numa_numa": {
+      "textures": "textures/items/fruit_numa_numa"
+    },
+    "skill_numa_mudshot": {
+      "textures": "textures/items/skill_numa_mudshot"
+    },
+    "skill_numa_gatling": {
+      "textures": "textures/items/skill_numa_gatling"
+    },
+    "skill_numa_sink": {
+      "textures": "textures/items/skill_numa_sink"
+    },
+    "skill_numa_mire": {
+      "textures": "textures/items/skill_numa_mire"
+    },
+    "skill_numa_abyss": {
+      "textures": "textures/items/skill_numa_abyss"
+    },
+    "fruit_gasu_gasu": {
+      "textures": "textures/items/fruit_gasu_gasu"
+    },
+    "skill_gasu_gastille": {
+      "textures": "textures/items/skill_gasu_gastille"
+    },
+    "skill_gasu_bluesword": {
+      "textures": "textures/items/skill_gasu_bluesword"
+    },
+    "skill_gasu_shinokuni": {
+      "textures": "textures/items/skill_gasu_shinokuni"
+    },
+    "skill_gasu_gasflight": {
+      "textures": "textures/items/skill_gasu_gasflight"
+    },
+    "skill_gasu_karakuni": {
+      "textures": "textures/items/skill_gasu_karakuni"
+    },
+    "fruit_yuki_yuki": {
+      "textures": "textures/items/fruit_yuki_yuki"
+    },
+    "skill_yuki_rabi": {
+      "textures": "textures/items/skill_yuki_rabi"
+    },
+    "skill_yuki_tabira": {
+      "textures": "textures/items/skill_yuki_tabira"
+    },
+    "skill_yuki_kamakura": {
+      "textures": "textures/items/skill_yuki_kamakura"
+    },
+    "skill_yuki_mannen_monster": {
+      "textures": "textures/items/skill_yuki_mannen_monster"
+    },
+    "skill_yuki_mannenyuki": {
+      "textures": "textures/items/skill_yuki_mannenyuki"
+    },
+    "fruit_mori_mori": {
+      "textures": "textures/items/fruit_mori_mori"
+    },
+    "skill_mori_roots": {
+      "textures": "textures/items/skill_mori_roots"
+    },
+    "skill_mori_thorns": {
+      "textures": "textures/items/skill_mori_thorns"
+    },
+    "skill_mori_flower_flight": {
+      "textures": "textures/items/skill_mori_flower_flight"
+    },
+    "skill_mori_drain": {
+      "textures": "textures/items/skill_mori_drain"
+    },
+    "skill_mori_kinniku": {
+      "textures": "textures/items/skill_mori_kinniku"
+    },
+    "fruit_susu_susu": {
+      "textures": "textures/items/fruit_susu_susu"
+    },
+    "skill_susu_crow_shot": {
+      "textures": "textures/items/skill_susu_crow_shot"
+    },
+    "skill_susu_murder": {
+      "textures": "textures/items/skill_susu_murder"
+    },
+    "skill_susu_flight": {
+      "textures": "textures/items/skill_susu_flight"
+    },
+    "skill_susu_slash": {
+      "textures": "textures/items/skill_susu_slash"
+    },
+    "skill_susu_obelisk": {
+      "textures": "textures/items/skill_susu_obelisk"
+    },
+    "fruit_ushi_bison": {
+      "textures": "textures/items/fruit_ushi_bison"
+    },
+    "skill_bison_hybrid": {
+      "textures": "textures/items/skill_bison_hybrid"
+    },
+    "skill_bison_fiddle": {
+      "textures": "textures/items/skill_bison_fiddle"
+    },
+    "skill_bison_cleave": {
+      "textures": "textures/items/skill_bison_cleave"
+    },
+    "skill_bison_stomp": {
+      "textures": "textures/items/skill_bison_stomp"
+    },
+    "skill_bison_stampede": {
+      "textures": "textures/items/skill_bison_stampede"
+    },
+    "fruit_hito_hito": {
+      "textures": "textures/items/fruit_hito_hito"
+    },
+    "skill_hito_kungfu": {
+      "textures": "textures/items/skill_hito_kungfu"
+    },
+    "skill_hito_kokutei": {
+      "textures": "textures/items/skill_hito_kokutei"
+    },
+    "skill_hito_guard": {
+      "textures": "textures/items/skill_hito_guard"
+    },
+    "skill_hito_horn": {
+      "textures": "textures/items/skill_hito_horn"
+    },
+    "skill_hito_monster": {
+      "textures": "textures/items/skill_hito_monster"
+    },
+    "fruit_tori_falcon": {
+      "textures": "textures/items/fruit_tori_falcon"
+    },
+    "skill_falcon_hybrid": {
+      "textures": "textures/items/skill_falcon_hybrid"
+    },
+    "skill_falcon_dive": {
+      "textures": "textures/items/skill_falcon_dive"
+    },
+    "skill_falcon_talon": {
+      "textures": "textures/items/skill_falcon_talon"
+    },
+    "skill_falcon_gale": {
+      "textures": "textures/items/skill_falcon_gale"
+    },
+    "skill_falcon_flight": {
+      "textures": "textures/items/skill_falcon_flight"
+    },
+    "fruit_mogu_mogu": {
+      "textures": "textures/items/fruit_mogu_mogu"
+    },
+    "skill_mogu_hybrid": {
+      "textures": "textures/items/skill_mogu_hybrid"
+    },
+    "skill_mogu_claw": {
+      "textures": "textures/items/skill_mogu_claw"
+    },
+    "skill_mogu_highway": {
+      "textures": "textures/items/skill_mogu_highway"
+    },
+    "skill_mogu_trap": {
+      "textures": "textures/items/skill_mogu_trap"
+    },
+    "skill_mogu_banana": {
+      "textures": "textures/items/skill_mogu_banana"
+    },
+    "fruit_inu_dachshund": {
+      "textures": "textures/items/fruit_inu_dachshund"
+    },
+    "skill_dachshund_hybrid": {
+      "textures": "textures/items/skill_dachshund_hybrid"
+    },
+    "skill_dachshund_sneeze": {
+      "textures": "textures/items/skill_dachshund_sneeze"
+    },
+    "skill_dachshund_barrage": {
+      "textures": "textures/items/skill_dachshund_barrage"
+    },
+    "skill_dachshund_dash": {
+      "textures": "textures/items/skill_dachshund_dash"
+    },
+    "skill_dachshund_salvo": {
+      "textures": "textures/items/skill_dachshund_salvo"
+    },
+    "fruit_inu_jackal": {
+      "textures": "textures/items/fruit_inu_jackal"
+    },
+    "skill_jackal_hybrid": {
+      "textures": "textures/items/skill_jackal_hybrid"
+    },
+    "skill_jackal_fang": {
+      "textures": "textures/items/skill_jackal_fang"
+    },
+    "skill_jackal_lunge": {
+      "textures": "textures/items/skill_jackal_lunge"
+    },
+    "skill_jackal_roar": {
+      "textures": "textures/items/skill_jackal_roar"
+    },
+    "skill_jackal_execution": {
+      "textures": "textures/items/skill_jackal_execution"
+    },
+    "fruit_uma_uma": {
+      "textures": "textures/items/fruit_uma_uma"
+    },
+    "skill_uma_hybrid": {
+      "textures": "textures/items/skill_uma_hybrid"
+    },
+    "skill_uma_gallop": {
+      "textures": "textures/items/skill_uma_gallop"
+    },
+    "skill_uma_kick": {
+      "textures": "textures/items/skill_uma_kick"
+    },
+    "skill_uma_soar": {
+      "textures": "textures/items/skill_uma_soar"
+    },
+    "skill_uma_charge": {
+      "textures": "textures/items/skill_uma_charge"
+    },
+    "fruit_neko_leopard": {
+      "textures": "textures/items/fruit_neko_leopard"
+    },
+    "skill_neko_hybrid": {
+      "textures": "textures/items/skill_neko_hybrid"
+    },
+    "skill_neko_pounce": {
+      "textures": "textures/items/skill_neko_pounce"
+    },
+    "skill_neko_rankyaku": {
+      "textures": "textures/items/skill_neko_rankyaku"
+    },
+    "skill_neko_rokuogan": {
+      "textures": "textures/items/skill_neko_rokuogan"
+    },
+    "skill_neko_awakening": {
+      "textures": "textures/items/skill_neko_awakening"
+    },
+    "fruit_zou_zou": {
+      "textures": "textures/items/fruit_zou_zou"
+    },
+    "skill_zou_hybrid": {
+      "textures": "textures/items/skill_zou_hybrid"
+    },
+    "skill_zou_ivory_dart": {
+      "textures": "textures/items/skill_zou_ivory_dart"
+    },
+    "skill_zou_trunk_sweep": {
+      "textures": "textures/items/skill_zou_trunk_sweep"
+    },
+    "skill_zou_stomp": {
+      "textures": "textures/items/skill_zou_stomp"
+    },
+    "skill_zou_charge": {
+      "textures": "textures/items/skill_zou_charge"
+    },
+    "fruit_inu_wolf": {
+      "textures": "textures/items/fruit_inu_wolf"
+    },
+    "skill_wolf_hybrid": {
+      "textures": "textures/items/skill_wolf_hybrid"
+    },
+    "skill_wolf_claw": {
+      "textures": "textures/items/skill_wolf_claw"
+    },
+    "skill_wolf_fang": {
+      "textures": "textures/items/skill_wolf_fang"
+    },
+    "skill_wolf_howl": {
+      "textures": "textures/items/skill_wolf_howl"
+    },
+    "skill_wolf_moonrush": {
+      "textures": "textures/items/skill_wolf_moonrush"
+    },
+    "fruit_ushi_giraffe": {
+      "textures": "textures/items/fruit_ushi_giraffe"
+    },
+    "skill_giraffe_hybrid": {
+      "textures": "textures/items/skill_giraffe_hybrid"
+    },
+    "skill_giraffe_bigan": {
+      "textures": "textures/items/skill_giraffe_bigan"
+    },
+    "skill_giraffe_rankyaku_rain": {
+      "textures": "textures/items/skill_giraffe_rankyaku_rain"
+    },
+    "skill_giraffe_amanedachi": {
+      "textures": "textures/items/skill_giraffe_amanedachi"
+    },
+    "skill_giraffe_awakening": {
+      "textures": "textures/items/skill_giraffe_awakening"
+    },
+    "fruit_hebi_cobra": {
+      "textures": "textures/items/fruit_hebi_cobra"
+    },
+    "skill_cobra_hybrid": {
+      "textures": "textures/items/skill_cobra_hybrid"
+    },
+    "skill_cobra_venom_spit": {
+      "textures": "textures/items/skill_cobra_venom_spit"
+    },
+    "skill_cobra_salamander": {
+      "textures": "textures/items/skill_cobra_salamander"
+    },
+    "skill_cobra_coil": {
+      "textures": "textures/items/skill_cobra_coil"
+    },
+    "skill_cobra_domain": {
+      "textures": "textures/items/skill_cobra_domain"
+    },
+    "fruit_hebi_anaconda": {
+      "textures": "textures/items/fruit_hebi_anaconda"
+    },
+    "skill_anaconda_hybrid": {
+      "textures": "textures/items/skill_anaconda_hybrid"
+    },
+    "skill_anaconda_crush": {
+      "textures": "textures/items/skill_anaconda_crush"
+    },
+    "skill_anaconda_slam": {
+      "textures": "textures/items/skill_anaconda_slam"
+    },
+    "skill_anaconda_yamata": {
+      "textures": "textures/items/skill_anaconda_yamata"
+    },
+    "skill_anaconda_colossus": {
+      "textures": "textures/items/skill_anaconda_colossus"
+    },
+    "fruit_sara_axolotl": {
+      "textures": "textures/items/fruit_sara_axolotl"
+    },
+    "skill_axolotl_hybrid": {
+      "textures": "textures/items/skill_axolotl_hybrid"
+    },
+    "skill_axolotl_slime": {
+      "textures": "textures/items/skill_axolotl_slime"
+    },
+    "skill_axolotl_regen": {
+      "textures": "textures/items/skill_axolotl_regen"
+    },
+    "skill_axolotl_ignite": {
+      "textures": "textures/items/skill_axolotl_ignite"
+    },
+    "skill_axolotl_shinokuni": {
+      "textures": "textures/items/skill_axolotl_shinokuni"
+    },
+    "fruit_mushi_kabuto": {
+      "textures": "textures/items/fruit_mushi_kabuto"
+    },
+    "skill_kabuto_hybrid": {
+      "textures": "textures/items/skill_kabuto_hybrid"
+    },
+    "skill_kabuto_uppercut": {
+      "textures": "textures/items/skill_kabuto_uppercut"
+    },
+    "skill_kabuto_shell": {
+      "textures": "textures/items/skill_kabuto_shell"
+    },
+    "skill_kabuto_flight": {
+      "textures": "textures/items/skill_kabuto_flight"
+    },
+    "skill_kabuto_cannon": {
+      "textures": "textures/items/skill_kabuto_cannon"
+    },
+    "fruit_mushi_suzumebachi": {
+      "textures": "textures/items/fruit_mushi_suzumebachi"
+    },
+    "skill_hornet_hybrid": {
+      "textures": "textures/items/skill_hornet_hybrid"
+    },
+    "skill_hornet_sting": {
+      "textures": "textures/items/skill_hornet_sting"
+    },
+    "skill_hornet_needles": {
+      "textures": "textures/items/skill_hornet_needles"
+    },
+    "skill_hornet_flight": {
+      "textures": "textures/items/skill_hornet_flight"
+    },
+    "skill_hornet_swarm": {
+      "textures": "textures/items/skill_hornet_swarm"
+    },
+    "fruit_kame_kame": {
+      "textures": "textures/items/fruit_kame_kame"
+    },
+    "skill_kame_hybrid": {
+      "textures": "textures/items/skill_kame_hybrid"
+    },
+    "skill_kame_fortress": {
+      "textures": "textures/items/skill_kame_fortress"
+    },
+    "skill_kame_spin": {
+      "textures": "textures/items/skill_kame_spin"
+    },
+    "skill_kame_punch": {
+      "textures": "textures/items/skill_kame_punch"
+    },
+    "skill_kame_quake": {
+      "textures": "textures/items/skill_kame_quake"
+    },
+    "fruit_inu_tanuki": {
+      "textures": "textures/items/fruit_inu_tanuki"
+    },
+    "skill_tanuki_hybrid": {
+      "textures": "textures/items/skill_tanuki_hybrid"
+    },
+    "skill_tanuki_steam": {
+      "textures": "textures/items/skill_tanuki_steam"
+    },
+    "skill_tanuki_leaf_trick": {
+      "textures": "textures/items/skill_tanuki_leaf_trick"
+    },
+    "skill_tanuki_belly_drum": {
+      "textures": "textures/items/skill_tanuki_belly_drum"
+    },
+    "skill_tanuki_boil": {
+      "textures": "textures/items/skill_tanuki_boil"
+    },
+    "fruit_tama_tama": {
+      "textures": "textures/items/fruit_tama_tama"
+    },
+    "skill_tama_hybrid": {
+      "textures": "textures/items/skill_tama_hybrid"
+    },
+    "skill_tama_leg_bene": {
+      "textures": "textures/items/skill_tama_leg_bene"
+    },
+    "skill_tama_hiyoko": {
+      "textures": "textures/items/skill_tama_hiyoko"
+    },
+    "skill_tama_yolk_shield": {
+      "textures": "textures/items/skill_tama_yolk_shield"
+    },
+    "skill_tama_niwatori": {
+      "textures": "textures/items/skill_tama_niwatori"
+    },
+    "fruit_ryu_allosaurus": {
+      "textures": "textures/items/fruit_ryu_allosaurus"
+    },
+    "skill_allo_hybrid": {
+      "textures": "textures/items/skill_allo_hybrid"
+    },
+    "skill_allo_bite": {
+      "textures": "textures/items/skill_allo_bite"
+    },
+    "skill_allo_xcaliber": {
+      "textures": "textures/items/skill_allo_xcaliber"
+    },
+    "skill_allo_tail": {
+      "textures": "textures/items/skill_allo_tail"
+    },
+    "skill_allo_predator": {
+      "textures": "textures/items/skill_allo_predator"
+    },
+    "fruit_zou_mammoth": {
+      "textures": "textures/items/fruit_zou_mammoth"
+    },
+    "skill_mammoth_hybrid": {
+      "textures": "textures/items/skill_mammoth_hybrid"
+    },
+    "skill_mammoth_stampede": {
+      "textures": "textures/items/skill_mammoth_stampede"
+    },
+    "skill_mammoth_trunk": {
+      "textures": "textures/items/skill_mammoth_trunk"
+    },
+    "skill_mammoth_roar": {
+      "textures": "textures/items/skill_mammoth_roar"
+    },
+    "skill_mammoth_meteor_stomp": {
+      "textures": "textures/items/skill_mammoth_meteor_stomp"
+    },
+    "fruit_ryu_spinosaurus": {
+      "textures": "textures/items/fruit_ryu_spinosaurus"
+    },
+    "skill_spino_hybrid": {
+      "textures": "textures/items/skill_spino_hybrid"
+    },
+    "skill_spino_claw": {
+      "textures": "textures/items/skill_spino_claw"
+    },
+    "skill_spino_pounce": {
+      "textures": "textures/items/skill_spino_pounce"
+    },
+    "skill_spino_tail": {
+      "textures": "textures/items/skill_spino_tail"
+    },
+    "skill_spino_frenzy": {
+      "textures": "textures/items/skill_spino_frenzy"
+    },
+    "fruit_ryu_pteranodon": {
+      "textures": "textures/items/fruit_ryu_pteranodon"
+    },
+    "skill_ptera_hybrid": {
+      "textures": "textures/items/skill_ptera_hybrid"
+    },
+    "skill_ptera_tempura": {
+      "textures": "textures/items/skill_ptera_tempura"
+    },
+    "skill_ptera_barizodon": {
+      "textures": "textures/items/skill_ptera_barizodon"
+    },
+    "skill_ptera_skyflight": {
+      "textures": "textures/items/skill_ptera_skyflight"
+    },
+    "skill_ptera_karyudon": {
+      "textures": "textures/items/skill_ptera_karyudon"
+    },
+    "fruit_ryu_brachiosaurus": {
+      "textures": "textures/items/fruit_ryu_brachiosaurus"
+    },
+    "skill_brachio_hybrid": {
+      "textures": "textures/items/skill_brachio_hybrid"
+    },
+    "skill_brachio_laser": {
+      "textures": "textures/items/skill_brachio_laser"
+    },
+    "skill_brachio_bomber": {
+      "textures": "textures/items/skill_brachio_bomber"
+    },
+    "skill_brachio_snake": {
+      "textures": "textures/items/skill_brachio_snake"
+    },
+    "skill_brachio_barrage": {
+      "textures": "textures/items/skill_brachio_barrage"
+    },
+    "fruit_ryu_pachy": {
+      "textures": "textures/items/fruit_ryu_pachy"
+    },
+    "skill_pachy_hybrid": {
+      "textures": "textures/items/skill_pachy_hybrid"
+    },
+    "skill_pachy_ulti_mortar": {
+      "textures": "textures/items/skill_pachy_ulti_mortar"
+    },
+    "skill_pachy_meteor": {
+      "textures": "textures/items/skill_pachy_meteor"
+    },
+    "skill_pachy_skull_guard": {
+      "textures": "textures/items/skill_pachy_skull_guard"
+    },
+    "skill_pachy_gun": {
+      "textures": "textures/items/skill_pachy_gun"
+    },
+    "fruit_neko_sabertiger": {
+      "textures": "textures/items/fruit_neko_sabertiger"
+    },
+    "skill_saber_hybrid": {
+      "textures": "textures/items/skill_saber_hybrid"
+    },
+    "skill_saber_gagan": {
+      "textures": "textures/items/skill_saber_gagan"
+    },
+    "skill_saber_shigan": {
+      "textures": "textures/items/skill_saber_shigan"
+    },
+    "skill_saber_rankyaku": {
+      "textures": "textures/items/skill_saber_rankyaku"
+    },
+    "skill_saber_hunt": {
+      "textures": "textures/items/skill_saber_hunt"
+    },
+    "fruit_kumo_rosamygale": {
+      "textures": "textures/items/fruit_kumo_rosamygale"
+    },
+    "skill_kumo_hybrid": {
+      "textures": "textures/items/skill_kumo_hybrid"
+    },
+    "skill_kumo_web_trap": {
+      "textures": "textures/items/skill_kumo_web_trap"
+    },
+    "skill_kumo_ocho": {
+      "textures": "textures/items/skill_kumo_ocho"
+    },
+    "skill_kumo_knuckle": {
+      "textures": "textures/items/skill_kumo_knuckle"
+    },
+    "skill_kumo_wanyudo": {
+      "textures": "textures/items/skill_kumo_wanyudo"
+    },
+    "fruit_ryu_triceratops": {
+      "textures": "textures/items/fruit_ryu_triceratops"
+    },
+    "skill_tricera_hybrid": {
+      "textures": "textures/items/skill_tricera_hybrid"
+    },
+    "skill_tricera_heli": {
+      "textures": "textures/items/skill_tricera_heli"
+    },
+    "skill_tricera_tamakera": {
+      "textures": "textures/items/skill_tricera_tamakera"
+    },
+    "skill_tricera_shield": {
+      "textures": "textures/items/skill_tricera_shield"
+    },
+    "skill_tricera_magnum": {
+      "textures": "textures/items/skill_tricera_magnum"
+    },
+    "fruit_gomu_gomu": {
+      "textures": "textures/items/fruit_gomu_gomu"
+    },
+    "skill_gomu_pistol": {
+      "textures": "textures/items/skill_gomu_pistol"
+    },
+    "skill_gomu_gatling": {
+      "textures": "textures/items/skill_gomu_gatling"
+    },
+    "skill_gomu_gear2": {
+      "textures": "textures/items/skill_gomu_gear2"
+    },
+    "skill_gomu_redhawk": {
+      "textures": "textures/items/skill_gomu_redhawk"
+    },
+    "skill_gomu_gear3": {
+      "textures": "textures/items/skill_gomu_gear3"
+    },
+    "skill_gomu_gear4": {
+      "textures": "textures/items/skill_gomu_gear4"
+    },
+    "skill_gomu_gear5": {
+      "textures": "textures/items/skill_gomu_gear5"
+    },
+    "skill_gomu_bajrang": {
+      "textures": "textures/items/skill_gomu_bajrang"
+    },
+    "fruit_tori_phoenix": {
+      "textures": "textures/items/fruit_tori_phoenix"
+    },
+    "skill_phoenix_hybrid": {
+      "textures": "textures/items/skill_phoenix_hybrid"
+    },
+    "skill_phoenix_bluebird": {
+      "textures": "textures/items/skill_phoenix_bluebird"
+    },
+    "skill_phoenix_heal": {
+      "textures": "textures/items/skill_phoenix_heal"
+    },
+    "skill_phoenix_brand": {
+      "textures": "textures/items/skill_phoenix_brand"
+    },
+    "skill_phoenix_flight": {
+      "textures": "textures/items/skill_phoenix_flight"
+    },
+    "fruit_hito_daibutsu": {
+      "textures": "textures/items/fruit_hito_daibutsu"
+    },
+    "skill_daibutsu_hybrid": {
+      "textures": "textures/items/skill_daibutsu_hybrid"
+    },
+    "skill_daibutsu_palm": {
+      "textures": "textures/items/skill_daibutsu_palm"
+    },
+    "skill_daibutsu_shockwave": {
+      "textures": "textures/items/skill_daibutsu_shockwave"
+    },
+    "skill_daibutsu_sanctuary": {
+      "textures": "textures/items/skill_daibutsu_sanctuary"
+    },
+    "skill_daibutsu_buddha_wrath": {
+      "textures": "textures/items/skill_daibutsu_buddha_wrath"
+    },
+    "fruit_inu_kyubi": {
+      "textures": "textures/items/fruit_inu_kyubi"
+    },
+    "skill_kyubi_hybrid": {
+      "textures": "textures/items/skill_kyubi_hybrid"
+    },
+    "skill_kyubi_fox_fire": {
+      "textures": "textures/items/skill_kyubi_fox_fire"
+    },
+    "skill_kyubi_mimic": {
+      "textures": "textures/items/skill_kyubi_mimic"
+    },
+    "skill_kyubi_tail_slash": {
+      "textures": "textures/items/skill_kyubi_tail_slash"
+    },
+    "skill_kyubi_domain": {
+      "textures": "textures/items/skill_kyubi_domain"
+    },
+    "fruit_hebi_orochi": {
+      "textures": "textures/items/fruit_hebi_orochi"
+    },
+    "skill_orochi_hybrid": {
+      "textures": "textures/items/skill_orochi_hybrid"
+    },
+    "skill_orochi_eight_fangs": {
+      "textures": "textures/items/skill_orochi_eight_fangs"
+    },
+    "skill_orochi_breath": {
+      "textures": "textures/items/skill_orochi_breath"
+    },
+    "skill_orochi_rebirth": {
+      "textures": "textures/items/skill_orochi_rebirth"
+    },
+    "skill_orochi_cataclysm": {
+      "textures": "textures/items/skill_orochi_cataclysm"
+    },
+    "fruit_uo_seiryu": {
+      "textures": "textures/items/fruit_uo_seiryu"
+    },
+    "skill_seiryu_hybrid": {
+      "textures": "textures/items/skill_seiryu_hybrid"
+    },
+    "skill_seiryu_kaifu": {
+      "textures": "textures/items/skill_seiryu_kaifu"
+    },
+    "skill_seiryu_bolo": {
+      "textures": "textures/items/skill_seiryu_bolo"
+    },
+    "skill_seiryu_raimei": {
+      "textures": "textures/items/skill_seiryu_raimei"
+    },
+    "skill_seiryu_tatsumaki": {
+      "textures": "textures/items/skill_seiryu_tatsumaki"
+    },
+    "skill_seiryu_flameclouds": {
+      "textures": "textures/items/skill_seiryu_flameclouds"
+    },
+    "fruit_hito_onyudo": {
+      "textures": "textures/items/fruit_hito_onyudo"
+    },
+    "skill_onyudo_hybrid": {
+      "textures": "textures/items/skill_onyudo_hybrid"
+    },
+    "skill_onyudo_naginata": {
+      "textures": "textures/items/skill_onyudo_naginata"
+    },
+    "skill_onyudo_ward": {
+      "textures": "textures/items/skill_onyudo_ward"
+    },
+    "skill_onyudo_stomp": {
+      "textures": "textures/items/skill_onyudo_stomp"
+    },
+    "skill_onyudo_colossus": {
+      "textures": "textures/items/skill_onyudo_colossus"
+    },
+    "fruit_inu_okuchi": {
+      "textures": "textures/items/fruit_inu_okuchi"
+    },
+    "skill_okuchi_hybrid": {
+      "textures": "textures/items/skill_okuchi_hybrid"
+    },
+    "skill_okuchi_glacier": {
+      "textures": "textures/items/skill_okuchi_glacier"
+    },
+    "skill_okuchi_raimei": {
+      "textures": "textures/items/skill_okuchi_raimei"
+    },
+    "skill_okuchi_mirror": {
+      "textures": "textures/items/skill_okuchi_mirror"
+    },
+    "skill_okuchi_frost_wolf": {
+      "textures": "textures/items/skill_okuchi_frost_wolf"
+    },
+    "fruit_uma_pegasus": {
+      "textures": "textures/items/fruit_uma_pegasus"
+    },
+    "skill_pegasus_hybrid": {
+      "textures": "textures/items/skill_pegasus_hybrid"
+    },
+    "skill_pegasus_flight": {
+      "textures": "textures/items/skill_pegasus_flight"
+    },
+    "skill_pegasus_dive": {
+      "textures": "textures/items/skill_pegasus_dive"
+    },
+    "skill_pegasus_gale": {
+      "textures": "textures/items/skill_pegasus_gale"
+    },
+    "skill_pegasus_meteor": {
+      "textures": "textures/items/skill_pegasus_meteor"
+    },
+    "fruit_ato_ato": {
+      "textures": "textures/items/fruit_ato_ato"
+    },
+    "skill_ato_broken_fuja": {
+      "textures": "textures/items/skill_ato_broken_fuja"
+    },
+    "skill_ato_modern_art": {
+      "textures": "textures/items/skill_ato_modern_art"
+    },
+    "skill_ato_abstract_canvas": {
+      "textures": "textures/items/skill_ato_abstract_canvas"
+    },
+    "skill_ato_dying_art": {
+      "textures": "textures/items/skill_ato_dying_art"
+    },
+    "skill_ato_heavens_doormat": {
+      "textures": "textures/items/skill_ato_heavens_doormat"
+    },
+    "fruit_awa_awa": {
+      "textures": "textures/items/fruit_awa_awa"
+    },
+    "skill_awa_bubble_master": {
+      "textures": "textures/items/skill_awa_bubble_master"
+    },
+    "skill_awa_golden_hour": {
+      "textures": "textures/items/skill_awa_golden_hour"
+    },
+    "skill_awa_sheep_cloud": {
+      "textures": "textures/items/skill_awa_sheep_cloud"
+    },
+    "skill_awa_relax_foam": {
+      "textures": "textures/items/skill_awa_relax_foam"
+    },
+    "skill_awa_tidal_foam": {
+      "textures": "textures/items/skill_awa_tidal_foam"
+    },
+    "fruit_bane_bane": {
+      "textures": "textures/items/fruit_bane_bane"
+    },
+    "skill_bane_spring_snipe": {
+      "textures": "textures/items/skill_bane_spring_snipe"
+    },
+    "skill_bane_spring_deathknock": {
+      "textures": "textures/items/skill_bane_spring_deathknock"
+    },
+    "skill_bane_spring_rebound": {
+      "textures": "textures/items/skill_bane_spring_rebound"
+    },
+    "skill_bane_spring_leap": {
+      "textures": "textures/items/skill_bane_spring_leap"
+    },
+    "skill_bane_spring_hopper": {
+      "textures": "textures/items/skill_bane_spring_hopper"
+    },
+    "fruit_bara_bara": {
+      "textures": "textures/items/fruit_bara_bara"
+    },
+    "skill_bara_cannon": {
+      "textures": "textures/items/skill_bara_cannon"
+    },
+    "skill_bara_senbei": {
+      "textures": "textures/items/skill_bara_senbei"
+    },
+    "skill_bara_car_flight": {
+      "textures": "textures/items/skill_bara_car_flight"
+    },
+    "skill_bara_festival": {
+      "textures": "textures/items/skill_bara_festival"
+    },
+    "skill_bara_muggy_ball": {
+      "textures": "textures/items/skill_bara_muggy_ball"
+    },
+    "fruit_bari_bari": {
+      "textures": "textures/items/fruit_bari_bari"
+    },
+    "skill_bari_pistol": {
+      "textures": "textures/items/skill_bari_pistol"
+    },
+    "skill_bari_crash": {
+      "textures": "textures/items/skill_bari_crash"
+    },
+    "skill_bari_stairs": {
+      "textures": "textures/items/skill_bari_stairs"
+    },
+    "skill_bari_shield": {
+      "textures": "textures/items/skill_bari_shield"
+    },
+    "skill_bari_dome": {
+      "textures": "textures/items/skill_bari_dome"
+    },
+    "fruit_bata_bata": {
+      "textures": "textures/items/fruit_bata_bata"
+    },
+    "skill_bata_butter_bind": {
+      "textures": "textures/items/skill_bata_butter_bind"
+    },
+    "skill_bata_melted_barrage": {
+      "textures": "textures/items/skill_bata_melted_barrage"
+    },
+    "skill_bata_butter_wall": {
+      "textures": "textures/items/skill_bata_butter_wall"
+    },
+    "skill_bata_churn_vortex": {
+      "textures": "textures/items/skill_bata_churn_vortex"
+    },
+    "skill_bata_butter_prison": {
+      "textures": "textures/items/skill_bata_butter_prison"
+    },
+    "fruit_beri_beri": {
+      "textures": "textures/items/fruit_beri_beri"
+    },
+    "skill_beri_orb_barrage": {
+      "textures": "textures/items/skill_beri_orb_barrage"
+    },
+    "skill_beri_scatter_dodge": {
+      "textures": "textures/items/skill_beri_scatter_dodge"
+    },
+    "skill_beri_blunt_immunity": {
+      "textures": "textures/items/skill_beri_blunt_immunity"
+    },
+    "skill_beri_orb_storm": {
+      "textures": "textures/items/skill_beri_orb_storm"
+    },
+    "skill_beri_meteor_cluster": {
+      "textures": "textures/items/skill_beri_meteor_cluster"
+    },
+    "fruit_beta_beta": {
+      "textures": "textures/items/fruit_beta_beta"
+    },
+    "skill_beta_beto_launcher": {
+      "textures": "textures/items/skill_beta_beto_launcher"
+    },
+    "skill_beta_chain": {
+      "textures": "textures/items/skill_beta_chain"
+    },
+    "skill_beta_sticky_coat": {
+      "textures": "textures/items/skill_beta_sticky_coat"
+    },
+    "skill_beta_hana_sniper": {
+      "textures": "textures/items/skill_beta_hana_sniper"
+    },
+    "skill_beta_sticky_meteor": {
+      "textures": "textures/items/skill_beta_sticky_meteor"
+    },
+    "fruit_bisu_bisu": {
+      "textures": "textures/items/fruit_bisu_bisu"
+    },
+    "skill_bisu_roll_pretzel": {
+      "textures": "textures/items/skill_bisu_roll_pretzel"
+    },
+    "skill_bisu_honey_pretzel": {
+      "textures": "textures/items/skill_bisu_honey_pretzel"
+    },
+    "skill_bisu_biscuit_wall": {
+      "textures": "textures/items/skill_bisu_biscuit_wall"
+    },
+    "skill_bisu_soldier_army": {
+      "textures": "textures/items/skill_bisu_soldier_army"
+    },
+    "skill_bisu_soldier_armor": {
+      "textures": "textures/items/skill_bisu_soldier_armor"
+    },
+    "fruit_bomu_bomu": {
+      "textures": "textures/items/fruit_bomu_bomu"
+    },
+    "skill_bomu_breath": {
+      "textures": "textures/items/skill_bomu_breath"
+    },
+    "skill_bomu_nosecannon": {
+      "textures": "textures/items/skill_bomu_nosecannon"
+    },
+    "skill_bomu_jetblast": {
+      "textures": "textures/items/skill_bomu_jetblast"
+    },
+    "skill_bomu_kick": {
+      "textures": "textures/items/skill_bomu_kick"
+    },
+    "skill_bomu_breeze": {
+      "textures": "textures/items/skill_bomu_breeze"
+    },
+    "fruit_buki_buki": {
+      "textures": "textures/items/fruit_buki_buki"
+    },
+    "skill_buki_revolver_girl": {
+      "textures": "textures/items/skill_buki_revolver_girl"
+    },
+    "skill_buki_sickle_girl": {
+      "textures": "textures/items/skill_buki_sickle_girl"
+    },
+    "skill_buki_espada_girl": {
+      "textures": "textures/items/skill_buki_espada_girl"
+    },
+    "skill_buki_flamethrower": {
+      "textures": "textures/items/skill_buki_flamethrower"
+    },
+    "skill_buki_missile_girl": {
+      "textures": "textures/items/skill_buki_missile_girl"
+    },
+    "fruit_buku_buku": {
+      "textures": "textures/items/fruit_buku_buku"
+    },
+    "skill_buku_paper_barrage": {
+      "textures": "textures/items/skill_buku_paper_barrage"
+    },
+    "skill_buku_book_flight": {
+      "textures": "textures/items/skill_buku_book_flight"
+    },
+    "skill_buku_illusion_beam": {
+      "textures": "textures/items/skill_buku_illusion_beam"
+    },
+    "skill_buku_bookmark_swap": {
+      "textures": "textures/items/skill_buku_bookmark_swap"
+    },
+    "skill_buku_book_world": {
+      "textures": "textures/items/skill_buku_book_world"
+    },
+    "fruit_chiyu_chiyu": {
+      "textures": "textures/items/fruit_chiyu_chiyu"
+    },
+    "skill_chiyu_healing_tear": {
+      "textures": "textures/items/skill_chiyu_healing_tear"
+    },
+    "skill_chiyu_chiyupopo": {
+      "textures": "textures/items/skill_chiyu_chiyupopo"
+    },
+    "skill_chiyu_restoration_ray": {
+      "textures": "textures/items/skill_chiyu_restoration_ray"
+    },
+    "skill_chiyu_sanctuary_shield": {
+      "textures": "textures/items/skill_chiyu_sanctuary_shield"
+    },
+    "skill_chiyu_miracle_restore": {
+      "textures": "textures/items/skill_chiyu_miracle_restore"
+    },
+    "fruit_choki_choki": {
+      "textures": "textures/items/fruit_choki_choki"
+    },
+    "skill_choki_giant_snip": {
+      "textures": "textures/items/skill_choki_giant_snip"
+    },
+    "skill_choki_paper_stone": {
+      "textures": "textures/items/skill_choki_paper_stone"
+    },
+    "skill_choki_scissor_dash": {
+      "textures": "textures/items/skill_choki_scissor_dash"
+    },
+    "skill_choki_folded_wall": {
+      "textures": "textures/items/skill_choki_folded_wall"
+    },
+    "skill_choki_earth_ribbon": {
+      "textures": "textures/items/skill_choki_earth_ribbon"
+    },
+    "fruit_deka_deka": {
+      "textures": "textures/items/fruit_deka_deka"
+    },
+    "skill_deka_titan_stomp": {
+      "textures": "textures/items/skill_deka_titan_stomp"
+    },
+    "skill_deka_giant_punch": {
+      "textures": "textures/items/skill_deka_giant_punch"
+    },
+    "skill_deka_sweeping_arm": {
+      "textures": "textures/items/skill_deka_sweeping_arm"
+    },
+    "skill_deka_sea_splash": {
+      "textures": "textures/items/skill_deka_sea_splash"
+    },
+    "skill_deka_colossus": {
+      "textures": "textures/items/skill_deka_colossus"
+    },
+    "fruit_doa_doa": {
+      "textures": "textures/items/fruit_doa_doa"
+    },
+    "skill_doa_air_door": {
+      "textures": "textures/items/skill_doa_air_door"
+    },
+    "skill_doa_kaiten_door": {
+      "textures": "textures/items/skill_doa_kaiten_door"
+    },
+    "skill_doa_tekkai_rin": {
+      "textures": "textures/items/skill_doa_tekkai_rin"
+    },
+    "skill_doa_door_swap": {
+      "textures": "textures/items/skill_doa_door_swap"
+    },
+    "skill_doa_dimension_ambush": {
+      "textures": "textures/items/skill_doa_dimension_ambush"
+    },
+    "fruit_doku_doku": {
+      "textures": "textures/items/fruit_doku_doku"
+    },
+    "skill_doku_hydra": {
+      "textures": "textures/items/skill_doku_hydra"
+    },
+    "skill_doku_chloroball": {
+      "textures": "textures/items/skill_doku_chloroball"
+    },
+    "skill_doku_venom": {
+      "textures": "textures/items/skill_doku_venom"
+    },
+    "skill_doku_swamp": {
+      "textures": "textures/items/skill_doku_swamp"
+    },
+    "skill_doku_demonform": {
+      "textures": "textures/items/skill_doku_demonform"
+    },
+    "fruit_doru_doru": {
+      "textures": "textures/items/fruit_doru_doru"
+    },
+    "skill_doru_candle_lock": {
+      "textures": "textures/items/skill_doru_candle_lock"
+    },
+    "skill_doru_candle_wall": {
+      "textures": "textures/items/skill_doru_candle_wall"
+    },
+    "skill_doru_wax_harpoon": {
+      "textures": "textures/items/skill_doru_wax_harpoon"
+    },
+    "skill_doru_candle_service": {
+      "textures": "textures/items/skill_doru_candle_service"
+    },
+    "skill_doru_champion": {
+      "textures": "textures/items/skill_doru_champion"
+    },
+    "fruit_fude_fude": {
+      "textures": "textures/items/fruit_fude_fude"
+    },
+    "skill_fude_ukiyo_arrows": {
+      "textures": "textures/items/skill_fude_ukiyo_arrows"
+    },
+    "skill_fude_ink_crane": {
+      "textures": "textures/items/skill_fude_ink_crane"
+    },
+    "skill_fude_ink_serpent": {
+      "textures": "textures/items/skill_fude_ink_serpent"
+    },
+    "skill_fude_ink_clone": {
+      "textures": "textures/items/skill_fude_ink_clone"
+    },
+    "skill_fude_kazenbo": {
+      "textures": "textures/items/skill_fude_kazenbo"
+    },
+    "fruit_fuku_fuku": {
+      "textures": "textures/items/fruit_fuku_fuku"
+    },
+    "skill_fuku_foxfire_slash": {
+      "textures": "textures/items/skill_fuku_foxfire_slash"
+    },
+    "skill_fuku_samurai_armor": {
+      "textures": "textures/items/skill_fuku_samurai_armor"
+    },
+    "skill_fuku_ninja_disguise": {
+      "textures": "textures/items/skill_fuku_ninja_disguise"
+    },
+    "skill_fuku_karyu_issen": {
+      "textures": "textures/items/skill_fuku_karyu_issen"
+    },
+    "skill_fuku_akazaya_oath": {
+      "textures": "textures/items/skill_fuku_akazaya_oath"
+    },
+    "fruit_fuwa_fuwa": {
+      "textures": "textures/items/fruit_fuwa_fuwa"
+    },
+    "skill_fuwa_zamba": {
+      "textures": "textures/items/skill_fuwa_zamba"
+    },
+    "skill_fuwa_sky_float": {
+      "textures": "textures/items/skill_fuwa_sky_float"
+    },
+    "skill_fuwa_shishi_odoshi": {
+      "textures": "textures/items/skill_fuwa_shishi_odoshi"
+    },
+    "skill_fuwa_shishi_senjindani": {
+      "textures": "textures/items/skill_fuwa_shishi_senjindani"
+    },
+    "skill_fuwa_earth_lions": {
+      "textures": "textures/items/skill_fuwa_earth_lions"
+    },
+    "fruit_gabu_gabu": {
+      "textures": "textures/items/fruit_gabu_gabu"
+    },
+    "skill_gabu_heavy_flame": {
+      "textures": "textures/items/skill_gabu_heavy_flame"
+    },
+    "skill_gabu_molotov_barrage": {
+      "textures": "textures/items/skill_gabu_molotov_barrage"
+    },
+    "skill_gabu_drunken_sip": {
+      "textures": "textures/items/skill_gabu_drunken_sip"
+    },
+    "skill_gabu_alcohol_vortex": {
+      "textures": "textures/items/skill_gabu_alcohol_vortex"
+    },
+    "skill_gabu_inferno_tavern": {
+      "textures": "textures/items/skill_gabu_inferno_tavern"
+    },
+    "fruit_giro_giro": {
+      "textures": "textures/items/fruit_giro_giro"
+    },
+    "skill_giro_clairvoyance": {
+      "textures": "textures/items/skill_giro_clairvoyance"
+    },
+    "skill_giro_peeping_mind": {
+      "textures": "textures/items/skill_giro_peeping_mind"
+    },
+    "skill_giro_mekujira": {
+      "textures": "textures/items/skill_giro_mekujira"
+    },
+    "skill_giro_tear_barrage": {
+      "textures": "textures/items/skill_giro_tear_barrage"
+    },
+    "skill_giro_all_seeing_domain": {
+      "textures": "textures/items/skill_giro_all_seeing_domain"
+    },
+    "fruit_gocha_gocha": {
+      "textures": "textures/items/fruit_gocha_gocha"
+    },
+    "skill_gocha_scythe_arc": {
+      "textures": "textures/items/skill_gocha_scythe_arc"
+    },
+    "skill_gocha_tenfold_barrage": {
+      "textures": "textures/items/skill_gocha_tenfold_barrage"
+    },
+    "skill_gocha_split_dash": {
+      "textures": "textures/items/skill_gocha_split_dash"
+    },
+    "skill_gocha_united_wall": {
+      "textures": "textures/items/skill_gocha_united_wall"
+    },
+    "skill_gocha_decuplet_colossus": {
+      "textures": "textures/items/skill_gocha_decuplet_colossus"
+    },
+    "fruit_gura_gura": {
+      "textures": "textures/items/fruit_gura_gura"
+    },
+    "skill_gura_punch": {
+      "textures": "textures/items/skill_gura_punch"
+    },
+    "skill_gura_helm": {
+      "textures": "textures/items/skill_gura_helm"
+    },
+    "skill_gura_tsunami": {
+      "textures": "textures/items/skill_gura_tsunami"
+    },
+    "skill_gura_seaquake": {
+      "textures": "textures/items/skill_gura_seaquake"
+    },
+    "skill_gura_aircrack": {
+      "textures": "textures/items/skill_gura_aircrack"
+    },
+    "fruit_guru_guru": {
+      "textures": "textures/items/fruit_guru_guru"
+    },
+    "skill_guru_toppu_matasaburo": {
+      "textures": "textures/items/skill_guru_toppu_matasaburo"
+    },
+    "skill_guru_propeller_flight": {
+      "textures": "textures/items/skill_guru_propeller_flight"
+    },
+    "skill_guru_rotor_charge": {
+      "textures": "textures/items/skill_guru_rotor_charge"
+    },
+    "skill_guru_typhoon_spiral": {
+      "textures": "textures/items/skill_guru_typhoon_spiral"
+    },
+    "skill_guru_hurricane_burst": {
+      "textures": "textures/items/skill_guru_hurricane_burst"
+    },
+    "fruit_hana_hana": {
+      "textures": "textures/items/fruit_hana_hana"
+    },
+    "skill_hana_clutch": {
+      "textures": "textures/items/skill_hana_clutch"
+    },
+    "skill_hana_cien_fleur_wing": {
+      "textures": "textures/items/skill_hana_cien_fleur_wing"
+    },
+    "skill_hana_mil_fleur_stomp": {
+      "textures": "textures/items/skill_hana_mil_fleur_stomp"
+    },
+    "skill_hana_fishman_karate": {
+      "textures": "textures/items/skill_hana_fishman_karate"
+    },
+    "skill_hana_demonio_fleur": {
+      "textures": "textures/items/skill_hana_demonio_fleur"
+    },
+    "fruit_hira_hira": {
+      "textures": "textures/items/fruit_hira_hira"
+    },
+    "skill_hira_corrida_glaive": {
+      "textures": "textures/items/skill_hira_corrida_glaive"
+    },
+    "skill_hira_steel_cape": {
+      "textures": "textures/items/skill_hira_steel_cape"
+    },
+    "skill_hira_half_moon": {
+      "textures": "textures/items/skill_hira_half_moon"
+    },
+    "skill_hira_army_bandera": {
+      "textures": "textures/items/skill_hira_army_bandera"
+    },
+    "skill_hira_death_enjambre": {
+      "textures": "textures/items/skill_hira_death_enjambre"
+    },
+    "fruit_hobi_hobi": {
+      "textures": "textures/items/fruit_hobi_hobi"
+    },
+    "skill_hobi_toy_touch": {
+      "textures": "textures/items/skill_hobi_toy_touch"
+    },
+    "skill_hobi_contract_curse": {
+      "textures": "textures/items/skill_hobi_contract_curse"
+    },
+    "skill_hobi_headcracker": {
+      "textures": "textures/items/skill_hobi_headcracker"
+    },
+    "skill_hobi_memory_erase": {
+      "textures": "textures/items/skill_hobi_memory_erase"
+    },
+    "skill_hobi_toy_factory": {
+      "textures": "textures/items/skill_hobi_toy_factory"
+    },
+    "fruit_horo_horo": {
+      "textures": "textures/items/fruit_horo_horo"
+    },
+    "skill_horo_negative_hollow": {
+      "textures": "textures/items/skill_horo_negative_hollow"
+    },
+    "skill_horo_mini_hollow": {
+      "textures": "textures/items/skill_horo_mini_hollow"
+    },
+    "skill_horo_astral_flight": {
+      "textures": "textures/items/skill_horo_astral_flight"
+    },
+    "skill_horo_ghost_shield": {
+      "textures": "textures/items/skill_horo_ghost_shield"
+    },
+    "skill_horo_toku_hollow": {
+      "textures": "textures/items/skill_horo_toku_hollow"
+    },
+    "fruit_horu_horu": {
+      "textures": "textures/items/fruit_horu_horu"
+    },
+    "skill_horu_death_wink": {
+      "textures": "textures/items/skill_horu_death_wink"
+    },
+    "skill_horu_healing_hormone": {
+      "textures": "textures/items/skill_horu_healing_hormone"
+    },
+    "skill_horu_tension_hormone": {
+      "textures": "textures/items/skill_horu_tension_hormone"
+    },
+    "skill_horu_rolling_esthe": {
+      "textures": "textures/items/skill_horu_rolling_esthe"
+    },
+    "skill_horu_hell_wink": {
+      "textures": "textures/items/skill_horu_hell_wink"
+    },
+    "fruit_hoya_hoya": {
+      "textures": "textures/items/fruit_hoya_hoya"
+    },
+    "skill_hoya_genie_slash": {
+      "textures": "textures/items/skill_hoya_genie_slash"
+    },
+    "skill_hoya_majin_thrust": {
+      "textures": "textures/items/skill_hoya_majin_thrust"
+    },
+    "skill_hoya_majin_barrage": {
+      "textures": "textures/items/skill_hoya_majin_barrage"
+    },
+    "skill_hoya_smoke_guard": {
+      "textures": "textures/items/skill_hoya_smoke_guard"
+    },
+    "skill_hoya_majin_colossus": {
+      "textures": "textures/items/skill_hoya_majin_colossus"
+    },
+    "fruit_ishi_ishi": {
+      "textures": "textures/items/fruit_ishi_ishi"
+    },
+    "skill_ishi_charlestone": {
+      "textures": "textures/items/skill_ishi_charlestone"
+    },
+    "skill_ishi_stone_merge": {
+      "textures": "textures/items/skill_ishi_stone_merge"
+    },
+    "skill_ishi_bitestone": {
+      "textures": "textures/items/skill_ishi_bitestone"
+    },
+    "skill_ishi_pulpostone": {
+      "textures": "textures/items/skill_ishi_pulpostone"
+    },
+    "skill_ishi_golem_colossus": {
+      "textures": "textures/items/skill_ishi_golem_colossus"
+    },
+    "fruit_ito_ito": {
+      "textures": "textures/items/fruit_ito_ito"
+    },
+    "skill_ito_fivecolor": {
+      "textures": "textures/items/skill_ito_fivecolor"
+    },
+    "skill_ito_skywalk": {
+      "textures": "textures/items/skill_ito_skywalk"
+    },
+    "skill_ito_overheat": {
+      "textures": "textures/items/skill_ito_overheat"
+    },
+    "skill_ito_birdcage": {
+      "textures": "textures/items/skill_ito_birdcage"
+    },
+    "skill_ito_awakening": {
+      "textures": "textures/items/skill_ito_awakening"
+    },
+    "fruit_jake_jake": {
+      "textures": "textures/items/fruit_jake_jake"
+    },
+    "skill_jake_boxer_barrage": {
+      "textures": "textures/items/skill_jake_boxer_barrage"
+    },
+    "skill_jake_iron_body": {
+      "textures": "textures/items/skill_jake_iron_body"
+    },
+    "skill_jake_zip_rush": {
+      "textures": "textures/items/skill_jake_zip_rush"
+    },
+    "skill_jake_knockout_hook": {
+      "textures": "textures/items/skill_jake_knockout_hook"
+    },
+    "skill_jake_bobby_fusion": {
+      "textures": "textures/items/skill_jake_bobby_fusion"
+    },
+    "fruit_jiki_jiki": {
+      "textures": "textures/items/fruit_jiki_jiki"
+    },
+    "skill_jiki_punk_gibson": {
+      "textures": "textures/items/skill_jiki_punk_gibson"
+    },
+    "skill_jiki_repel_vortex": {
+      "textures": "textures/items/skill_jiki_repel_vortex"
+    },
+    "skill_jiki_corna_dio": {
+      "textures": "textures/items/skill_jiki_corna_dio"
+    },
+    "skill_jiki_assign": {
+      "textures": "textures/items/skill_jiki_assign"
+    },
+    "skill_jiki_damned_punk": {
+      "textures": "textures/items/skill_jiki_damned_punk"
+    },
+    "fruit_juku_juku": {
+      "textures": "textures/items/fruit_juku_juku"
+    },
+    "skill_juku_mature_decay": {
+      "textures": "textures/items/skill_juku_mature_decay"
+    },
+    "skill_juku_kunoichi_kunai": {
+      "textures": "textures/items/skill_juku_kunoichi_kunai"
+    },
+    "skill_juku_smoke_vanish": {
+      "textures": "textures/items/skill_juku_smoke_vanish"
+    },
+    "skill_juku_ground_collapse": {
+      "textures": "textures/items/skill_juku_ground_collapse"
+    },
+    "skill_juku_prime_bloom": {
+      "textures": "textures/items/skill_juku_prime_bloom"
+    },
+    "fruit_kage_kage": {
+      "textures": "textures/items/fruit_kage_kage"
+    },
+    "skill_kage_brick_bat": {
+      "textures": "textures/items/skill_kage_brick_bat"
+    },
+    "skill_kage_doppelman_swap": {
+      "textures": "textures/items/skill_kage_doppelman_swap"
+    },
+    "skill_kage_tsuno_tokage": {
+      "textures": "textures/items/skill_kage_tsuno_tokage"
+    },
+    "skill_kage_black_box": {
+      "textures": "textures/items/skill_kage_black_box"
+    },
+    "skill_kage_shadows_asgard": {
+      "textures": "textures/items/skill_kage_shadows_asgard"
+    },
+    "fruit_kibi_kibi": {
+      "textures": "textures/items/fruit_kibi_kibi"
+    },
+    "skill_kibi_dango_toss": {
+      "textures": "textures/items/skill_kibi_dango_toss"
+    },
+    "skill_kibi_dango_heal": {
+      "textures": "textures/items/skill_kibi_dango_heal"
+    },
+    "skill_kibi_komachiyo_rush": {
+      "textures": "textures/items/skill_kibi_komachiyo_rush"
+    },
+    "skill_kibi_gifters_volley": {
+      "textures": "textures/items/skill_kibi_gifters_volley"
+    },
+    "skill_kibi_onigashima_command": {
+      "textures": "textures/items/skill_kibi_onigashima_command"
+    },
+    "fruit_kilo_kilo": {
+      "textures": "textures/items/fruit_kilo_kilo"
+    },
+    "skill_kilo_1kg_float": {
+      "textures": "textures/items/skill_kilo_1kg_float"
+    },
+    "skill_kilo_1000kg_press": {
+      "textures": "textures/items/skill_kilo_1000kg_press"
+    },
+    "skill_kilo_5000kg_drop": {
+      "textures": "textures/items/skill_kilo_5000kg_drop"
+    },
+    "skill_kilo_heavy_anchor": {
+      "textures": "textures/items/skill_kilo_heavy_anchor"
+    },
+    "skill_kilo_10000kg_guillotine": {
+      "textures": "textures/items/skill_kilo_10000kg_guillotine"
+    },
+    "fruit_kobu_kobu": {
+      "textures": "textures/items/fruit_kobu_kobu"
+    },
+    "skill_kobu_flag_rally": {
+      "textures": "textures/items/skill_kobu_flag_rally"
+    },
+    "skill_kobu_flag_spear": {
+      "textures": "textures/items/skill_kobu_flag_spear"
+    },
+    "skill_kobu_battle_cry": {
+      "textures": "textures/items/skill_kobu_battle_cry"
+    },
+    "skill_kobu_iron_morale": {
+      "textures": "textures/items/skill_kobu_iron_morale"
+    },
+    "skill_kobu_awaken_spirit": {
+      "textures": "textures/items/skill_kobu_awaken_spirit"
+    },
+    "fruit_kuku_kuku": {
+      "textures": "textures/items/fruit_kuku_kuku"
+    },
+    "skill_kuku_chef_cleaver": {
+      "textures": "textures/items/skill_kuku_chef_cleaver"
+    },
+    "skill_kuku_gourmet_feast": {
+      "textures": "textures/items/skill_kuku_gourmet_feast"
+    },
+    "skill_kuku_sponge_cushion": {
+      "textures": "textures/items/skill_kuku_sponge_cushion"
+    },
+    "skill_kuku_meat_cleave": {
+      "textures": "textures/items/skill_kuku_meat_cleave"
+    },
+    "skill_kuku_whole_cake_slice": {
+      "textures": "textures/items/skill_kuku_whole_cake_slice"
+    },
+    "fruit_kuri_kuri": {
+      "textures": "textures/items/fruit_kuri_kuri"
+    },
+    "skill_kuri_monster": {
+      "textures": "textures/items/skill_kuri_monster"
+    },
+    "skill_kuri_whip": {
+      "textures": "textures/items/skill_kuri_whip"
+    },
+    "skill_kuri_coat": {
+      "textures": "textures/items/skill_kuri_coat"
+    },
+    "skill_kuri_surge": {
+      "textures": "textures/items/skill_kuri_surge"
+    },
+    "skill_kuri_swamp": {
+      "textures": "textures/items/skill_kuri_swamp"
+    },
+    "fruit_maki_maki": {
+      "textures": "textures/items/fruit_maki_maki"
+    },
+    "skill_maki_absorb": {
+      "textures": "textures/items/skill_maki_absorb"
+    },
+    "skill_maki_bolo_return": {
+      "textures": "textures/items/skill_maki_bolo_return"
+    },
+    "skill_maki_shuriken": {
+      "textures": "textures/items/skill_maki_shuriken"
+    },
+    "skill_maki_bunshin": {
+      "textures": "textures/items/skill_maki_bunshin"
+    },
+    "skill_maki_zou_flood": {
+      "textures": "textures/items/skill_maki_zou_flood"
+    },
+    "fruit_mane_mane": {
+      "textures": "textures/items/fruit_mane_mane"
+    },
+    "skill_mane_swan_kick": {
+      "textures": "textures/items/skill_mane_swan_kick"
+    },
+    "skill_mane_montage": {
+      "textures": "textures/items/skill_mane_montage"
+    },
+    "skill_mane_barrage": {
+      "textures": "textures/items/skill_mane_barrage"
+    },
+    "skill_mane_copy_swap": {
+      "textures": "textures/items/skill_mane_copy_swap"
+    },
+    "skill_mane_bombardier": {
+      "textures": "textures/items/skill_mane_bombardier"
+    },
+    "fruit_mato_mato": {
+      "textures": "textures/items/fruit_mato_mato"
+    },
+    "skill_mato_mark": {
+      "textures": "textures/items/skill_mato_mark"
+    },
+    "skill_mato_axes": {
+      "textures": "textures/items/skill_mato_axes"
+    },
+    "skill_mato_daggers": {
+      "textures": "textures/items/skill_mato_daggers"
+    },
+    "skill_mato_coral": {
+      "textures": "textures/items/skill_mato_coral"
+    },
+    "skill_mato_noah": {
+      "textures": "textures/items/skill_mato_noah"
+    },
+    "fruit_memo_memo": {
+      "textures": "textures/items/fruit_memo_memo"
+    },
+    "skill_memo_flashback": {
+      "textures": "textures/items/skill_memo_flashback"
+    },
+    "skill_memo_snip": {
+      "textures": "textures/items/skill_memo_snip"
+    },
+    "skill_memo_edit": {
+      "textures": "textures/items/skill_memo_edit"
+    },
+    "skill_memo_film_shield": {
+      "textures": "textures/items/skill_memo_film_shield"
+    },
+    "skill_memo_erase": {
+      "textures": "textures/items/skill_memo_erase"
+    },
+    "fruit_mero_mero": {
+      "textures": "textures/items/fruit_mero_mero"
+    },
+    "skill_mero_arrow": {
+      "textures": "textures/items/skill_mero_arrow"
+    },
+    "skill_mero_perfume": {
+      "textures": "textures/items/skill_mero_perfume"
+    },
+    "skill_mero_pistol_kiss": {
+      "textures": "textures/items/skill_mero_pistol_kiss"
+    },
+    "skill_mero_mellow": {
+      "textures": "textures/items/skill_mero_mellow"
+    },
+    "skill_mero_domain": {
+      "textures": "textures/items/skill_mero_domain"
+    },
+    "fruit_mira_mira": {
+      "textures": "textures/items/fruit_mira_mira"
+    },
+    "skill_mira_reflection": {
+      "textures": "textures/items/skill_mira_reflection"
+    },
+    "skill_mira_beam": {
+      "textures": "textures/items/skill_mira_beam"
+    },
+    "skill_mira_warp": {
+      "textures": "textures/items/skill_mira_warp"
+    },
+    "skill_mira_shards": {
+      "textures": "textures/items/skill_mira_shards"
+    },
+    "skill_mira_world": {
+      "textures": "textures/items/skill_mira_world"
+    },
+    "fruit_mochi_mochi": {
+      "textures": "textures/items/fruit_mochi_mochi"
+    },
+    "skill_mochi_dodge": {
+      "textures": "textures/items/skill_mochi_dodge"
+    },
+    "skill_mochi_barrage": {
+      "textures": "textures/items/skill_mochi_barrage"
+    },
+    "skill_mochi_trap": {
+      "textures": "textures/items/skill_mochi_trap"
+    },
+    "skill_mochi_buzzcut": {
+      "textures": "textures/items/skill_mochi_buzzcut"
+    },
+    "skill_mochi_awakening": {
+      "textures": "textures/items/skill_mochi_awakening"
+    },
+    "fruit_muchi_muchi": {
+      "textures": "textures/items/fruit_muchi_muchi"
+    },
+    "skill_muchi_crack": {
+      "textures": "textures/items/skill_muchi_crack"
+    },
+    "skill_muchi_lash_barrage": {
+      "textures": "textures/items/skill_muchi_lash_barrage"
+    },
+    "skill_muchi_command_earth": {
+      "textures": "textures/items/skill_muchi_command_earth"
+    },
+    "skill_muchi_bind": {
+      "textures": "textures/items/skill_muchi_bind"
+    },
+    "skill_muchi_building_crush": {
+      "textures": "textures/items/skill_muchi_building_crush"
+    },
+    "fruit_nagi_nagi": {
+      "textures": "textures/items/fruit_nagi_nagi"
+    },
+    "skill_nagi_silent_step": {
+      "textures": "textures/items/skill_nagi_silent_step"
+    },
+    "skill_nagi_calm_dome": {
+      "textures": "textures/items/skill_nagi_calm_dome"
+    },
+    "skill_nagi_mute_shot": {
+      "textures": "textures/items/skill_nagi_mute_shot"
+    },
+    "skill_nagi_hush": {
+      "textures": "textures/items/skill_nagi_hush"
+    },
+    "skill_nagi_sanctuary": {
+      "textures": "textures/items/skill_nagi_sanctuary"
+    },
+    "fruit_netsu_netsu": {
+      "textures": "textures/items/fruit_netsu_netsu"
+    },
+    "skill_netsu_gaze": {
+      "textures": "textures/items/skill_netsu_gaze"
+    },
+    "skill_netsu_denpun": {
+      "textures": "textures/items/skill_netsu_denpun"
+    },
+    "skill_netsu_punch": {
+      "textures": "textures/items/skill_netsu_punch"
+    },
+    "skill_netsu_radiance": {
+      "textures": "textures/items/skill_netsu_radiance"
+    },
+    "skill_netsu_kaiko": {
+      "textures": "textures/items/skill_netsu_kaiko"
+    },
+    "fruit_nikyu_nikyu": {
+      "textures": "textures/items/fruit_nikyu_nikyu"
+    },
+    "skill_nikyu_padcannon": {
+      "textures": "textures/items/skill_nikyu_padcannon"
+    },
+    "skill_nikyu_repel": {
+      "textures": "textures/items/skill_nikyu_repel"
+    },
+    "skill_nikyu_tsuppari": {
+      "textures": "textures/items/skill_nikyu_tsuppari"
+    },
+    "skill_nikyu_painbubble": {
+      "textures": "textures/items/skill_nikyu_painbubble"
+    },
+    "skill_nikyu_ursus": {
+      "textures": "textures/items/skill_nikyu_ursus"
+    },
+    "fruit_nomi_nomi": {
+      "textures": "textures/items/fruit_nomi_nomi"
+    },
+    "skill_nomi_laser": {
+      "textures": "textures/items/skill_nomi_laser"
+    },
+    "skill_nomi_frontier_dome": {
+      "textures": "textures/items/skill_nomi_frontier_dome"
+    },
+    "skill_nomi_antigrav": {
+      "textures": "textures/items/skill_nomi_antigrav"
+    },
+    "skill_nomi_seraphim_barrage": {
+      "textures": "textures/items/skill_nomi_seraphim_barrage"
+    },
+    "skill_nomi_mother_flame": {
+      "textures": "textures/items/skill_nomi_mother_flame"
+    },
+    "fruit_nori_nori": {
+      "textures": "textures/items/fruit_nori_nori"
+    },
+    "skill_nori_mount_charge": {
+      "textures": "textures/items/skill_nori_mount_charge"
+    },
+    "skill_nori_pacifista_beam": {
+      "textures": "textures/items/skill_nori_pacifista_beam"
+    },
+    "skill_nori_salvo": {
+      "textures": "textures/items/skill_nori_salvo"
+    },
+    "skill_nori_hijack": {
+      "textures": "textures/items/skill_nori_hijack"
+    },
+    "skill_nori_titan_mount": {
+      "textures": "textures/items/skill_nori_titan_mount"
+    },
+    "fruit_noro_noro": {
+      "textures": "textures/items/fruit_noro_noro"
+    },
+    "skill_noro_beam": {
+      "textures": "textures/items/skill_noro_beam"
+    },
+    "skill_noro_megaton": {
+      "textures": "textures/items/skill_noro_megaton"
+    },
+    "skill_noro_sword": {
+      "textures": "textures/items/skill_noro_sword"
+    },
+    "skill_noro_mirror_field": {
+      "textures": "textures/items/skill_noro_mirror_field"
+    },
+    "skill_noro_kyubi_dome": {
+      "textures": "textures/items/skill_noro_kyubi_dome"
+    },
+    "fruit_nui_nui": {
+      "textures": "textures/items/fruit_nui_nui"
+    },
+    "skill_nui_stitch": {
+      "textures": "textures/items/skill_nui_stitch"
+    },
+    "skill_nui_tontatta_dash": {
+      "textures": "textures/items/skill_nui_tontatta_dash"
+    },
+    "skill_nui_needles": {
+      "textures": "textures/items/skill_nui_needles"
+    },
+    "skill_nui_patchwork": {
+      "textures": "textures/items/skill_nui_patchwork"
+    },
+    "skill_nui_grand_seam": {
+      "textures": "textures/items/skill_nui_grand_seam"
+    },
+    "fruit_ope_ope": {
+      "textures": "textures/items/fruit_ope_ope"
+    },
+    "skill_ope_shambles": {
+      "textures": "textures/items/skill_ope_shambles"
+    },
+    "skill_ope_injection": {
+      "textures": "textures/items/skill_ope_injection"
+    },
+    "skill_ope_room": {
+      "textures": "textures/items/skill_ope_room"
+    },
+    "skill_ope_takt": {
+      "textures": "textures/items/skill_ope_takt"
+    },
+    "skill_ope_gamma": {
+      "textures": "textures/items/skill_ope_gamma"
+    },
+    "skill_ope_puncture": {
+      "textures": "textures/items/skill_ope_puncture"
+    },
+    "fruit_ori_ori": {
+      "textures": "textures/items/fruit_ori_ori"
+    },
+    "skill_ori_awase": {
+      "textures": "textures/items/skill_ori_awase"
+    },
+    "skill_ori_shackles": {
+      "textures": "textures/items/skill_ori_shackles"
+    },
+    "skill_ori_cage_guard": {
+      "textures": "textures/items/skill_ori_cage_guard"
+    },
+    "skill_ori_bind_dash": {
+      "textures": "textures/items/skill_ori_bind_dash"
+    },
+    "skill_ori_prison": {
+      "textures": "textures/items/skill_ori_prison"
+    },
+    "fruit_oshi_oshi": {
+      "textures": "textures/items/fruit_oshi_oshi"
+    },
+    "skill_oshi_tunnel": {
+      "textures": "textures/items/skill_oshi_tunnel"
+    },
+    "skill_oshi_harpoon": {
+      "textures": "textures/items/skill_oshi_harpoon"
+    },
+    "skill_oshi_earth_wall": {
+      "textures": "textures/items/skill_oshi_earth_wall"
+    },
+    "skill_oshi_pillars": {
+      "textures": "textures/items/skill_oshi_pillars"
+    },
+    "skill_oshi_tectonic": {
+      "textures": "textures/items/skill_oshi_tectonic"
+    },
+    "fruit_pamu_pamu": {
+      "textures": "textures/items/fruit_pamu_pamu"
+    },
+    "skill_pamu_met_punc": {
+      "textures": "textures/items/skill_pamu_met_punc"
+    },
+    "skill_pamu_catapult": {
+      "textures": "textures/items/skill_pamu_catapult"
+    },
+    "skill_pamu_hair_needles": {
+      "textures": "textures/items/skill_pamu_hair_needles"
+    },
+    "skill_pamu_landmines": {
+      "textures": "textures/items/skill_pamu_landmines"
+    },
+    "skill_pamu_rock_fest": {
+      "textures": "textures/items/skill_pamu_rock_fest"
+    },
+    "fruit_pero_pero": {
+      "textures": "textures/items/fruit_pero_pero"
+    },
+    "skill_pero_arrows": {
+      "textures": "textures/items/skill_pero_arrows"
+    },
+    "skill_pero_wall": {
+      "textures": "textures/items/skill_pero_wall"
+    },
+    "skill_pero_wave": {
+      "textures": "textures/items/skill_pero_wave"
+    },
+    "skill_pero_slug": {
+      "textures": "textures/items/skill_pero_slug"
+    },
+    "skill_pero_maiden": {
+      "textures": "textures/items/skill_pero_maiden"
+    },
+    "fruit_poke_poke": {
+      "textures": "textures/items/fruit_poke_poke"
+    },
+    "skill_poke_mallet": {
+      "textures": "textures/items/skill_poke_mallet"
+    },
+    "skill_poke_arsenal": {
+      "textures": "textures/items/skill_poke_arsenal"
+    },
+    "skill_poke_stash_heal": {
+      "textures": "textures/items/skill_poke_stash_heal"
+    },
+    "skill_poke_hammer_sweep": {
+      "textures": "textures/items/skill_poke_hammer_sweep"
+    },
+    "skill_poke_grand_hammer": {
+      "textures": "textures/items/skill_poke_grand_hammer"
+    },
+    "fruit_riki_riki": {
+      "textures": "textures/items/fruit_riki_riki"
+    },
+    "skill_riki_hado_elbow": {
+      "textures": "textures/items/skill_riki_hado_elbow"
+    },
+    "skill_riki_galleon_lariat": {
+      "textures": "textures/items/skill_riki_galleon_lariat"
+    },
+    "skill_riki_mountain_throw": {
+      "textures": "textures/items/skill_riki_mountain_throw"
+    },
+    "skill_riki_muscle_guard": {
+      "textures": "textures/items/skill_riki_muscle_guard"
+    },
+    "skill_riki_champion_quake": {
+      "textures": "textures/items/skill_riki_champion_quake"
+    },
+    "fruit_sabi_sabi": {
+      "textures": "textures/items/fruit_sabi_sabi"
+    },
+    "skill_sabi_rust_touch": {
+      "textures": "textures/items/skill_sabi_rust_touch"
+    },
+    "skill_sabi_blade_crumble": {
+      "textures": "textures/items/skill_sabi_blade_crumble"
+    },
+    "skill_sabi_corrosion_cloud": {
+      "textures": "textures/items/skill_sabi_corrosion_cloud"
+    },
+    "skill_sabi_iron_decay": {
+      "textures": "textures/items/skill_sabi_iron_decay"
+    },
+    "skill_sabi_scrap_domain": {
+      "textures": "textures/items/skill_sabi_scrap_domain"
+    },
+    "fruit_shari_shari": {
+      "textures": "textures/items/fruit_shari_shari"
+    },
+    "skill_shari_wheel_dash": {
+      "textures": "textures/items/skill_shari_wheel_dash"
+    },
+    "skill_shari_spin_punch": {
+      "textures": "textures/items/skill_shari_spin_punch"
+    },
+    "skill_shari_drift_cyclone": {
+      "textures": "textures/items/skill_shari_drift_cyclone"
+    },
+    "skill_shari_tire_grind": {
+      "textures": "textures/items/skill_shari_tire_grind"
+    },
+    "skill_shari_turbo_overdrive": {
+      "textures": "textures/items/skill_shari_turbo_overdrive"
+    },
+    "fruit_shibo_shibo": {
+      "textures": "textures/items/fruit_shibo_shibo"
+    },
+    "skill_shibo_wring_drain": {
+      "textures": "textures/items/skill_shibo_wring_drain"
+    },
+    "skill_shibo_juice_slash": {
+      "textures": "textures/items/skill_shibo_juice_slash"
+    },
+    "skill_shibo_detox_wring": {
+      "textures": "textures/items/skill_shibo_detox_wring"
+    },
+    "skill_shibo_hydro_torrent": {
+      "textures": "textures/items/skill_shibo_hydro_torrent"
+    },
+    "skill_shibo_giant_absorb": {
+      "textures": "textures/items/skill_shibo_giant_absorb"
+    },
+    "fruit_shiku_shiku": {
+      "textures": "textures/items/fruit_shiku_shiku"
+    },
+    "skill_shiku_feminization": {
+      "textures": "textures/items/skill_shiku_feminization"
+    },
+    "skill_shiku_sick_apples": {
+      "textures": "textures/items/skill_shiku_sick_apples"
+    },
+    "skill_shiku_reaper_scythe": {
+      "textures": "textures/items/skill_shiku_reaper_scythe"
+    },
+    "skill_shiku_plague_wind": {
+      "textures": "textures/items/skill_shiku_plague_wind"
+    },
+    "skill_shiku_pandemic_dome": {
+      "textures": "textures/items/skill_shiku_pandemic_dome"
+    },
+    "fruit_shima_shima": {
+      "textures": "textures/items/fruit_shima_shima"
+    },
+    "skill_shima_island_hand": {
+      "textures": "textures/items/skill_shima_island_hand"
+    },
+    "skill_shima_rock_barrage": {
+      "textures": "textures/items/skill_shima_rock_barrage"
+    },
+    "skill_shima_tectonic_lift": {
+      "textures": "textures/items/skill_shima_tectonic_lift"
+    },
+    "skill_shima_island_quake": {
+      "textures": "textures/items/skill_shima_island_quake"
+    },
+    "skill_shima_island_giant": {
+      "textures": "textures/items/skill_shima_island_giant"
+    },
+    "fruit_shiro_shiro": {
+      "textures": "textures/items/fruit_shiro_shiro"
+    },
+    "skill_shiro_castle_cannon": {
+      "textures": "textures/items/skill_shiro_castle_cannon"
+    },
+    "skill_shiro_castle_tank": {
+      "textures": "textures/items/skill_shiro_castle_tank"
+    },
+    "skill_shiro_fortress_wall": {
+      "textures": "textures/items/skill_shiro_fortress_wall"
+    },
+    "skill_shiro_artillery_rain": {
+      "textures": "textures/items/skill_shiro_artillery_rain"
+    },
+    "skill_shiro_big_father": {
+      "textures": "textures/items/skill_shiro_big_father"
+    },
+    "fruit_soru_soru": {
+      "textures": "textures/items/fruit_soru_soru"
+    },
+    "skill_soru_soul_pocus": {
+      "textures": "textures/items/skill_soru_soul_pocus"
+    },
+    "skill_soru_ikoku": {
+      "textures": "textures/items/skill_soru_ikoku"
+    },
+    "skill_soru_heavenly_fire": {
+      "textures": "textures/items/skill_soru_heavenly_fire"
+    },
+    "skill_soru_fulgora": {
+      "textures": "textures/items/skill_soru_fulgora"
+    },
+    "skill_soru_misery_homies": {
+      "textures": "textures/items/skill_soru_misery_homies"
+    },
+    "fruit_sube_sube": {
+      "textures": "textures/items/fruit_sube_sube"
+    },
+    "skill_sube_spur": {
+      "textures": "textures/items/skill_sube_spur"
+    },
+    "skill_sube_deflect_skin": {
+      "textures": "textures/items/skill_sube_deflect_skin"
+    },
+    "skill_sube_mace_swing": {
+      "textures": "textures/items/skill_sube_mace_swing"
+    },
+    "skill_sube_slip_field": {
+      "textures": "textures/items/skill_sube_slip_field"
+    },
+    "skill_sube_charm_whirl": {
+      "textures": "textures/items/skill_sube_charm_whirl"
+    },
+    "fruit_sui_sui": {
+      "textures": "textures/items/fruit_sui_sui"
+    },
+    "skill_sui_ground_swim": {
+      "textures": "textures/items/skill_sui_ground_swim"
+    },
+    "skill_sui_diaper_bomb": {
+      "textures": "textures/items/skill_sui_diaper_bomb"
+    },
+    "skill_sui_shark_torpedo": {
+      "textures": "textures/items/skill_sui_shark_torpedo"
+    },
+    "skill_sui_wall_dive": {
+      "textures": "textures/items/skill_sui_wall_dive"
+    },
+    "skill_sui_nyan_suplex": {
+      "textures": "textures/items/skill_sui_nyan_suplex"
+    },
+    "fruit_suke_suke": {
+      "textures": "textures/items/fruit_suke_suke"
+    },
+    "skill_suke_vanish": {
+      "textures": "textures/items/skill_suke_vanish"
+    },
+    "skill_suke_phantom_stab": {
+      "textures": "textures/items/skill_suke_phantom_stab"
+    },
+    "skill_suke_hidden_bazooka": {
+      "textures": "textures/items/skill_suke_hidden_bazooka"
+    },
+    "skill_suke_invisible_slash": {
+      "textures": "textures/items/skill_suke_invisible_slash"
+    },
+    "skill_suke_ghost_mist": {
+      "textures": "textures/items/skill_suke_ghost_mist"
+    },
+    "fruit_supa_supa": {
+      "textures": "textures/items/fruit_supa_supa"
+    },
+    "skill_supa_sparkling_daisy": {
+      "textures": "textures/items/skill_supa_sparkling_daisy"
+    },
+    "skill_supa_spider_guard": {
+      "textures": "textures/items/skill_supa_spider_guard"
+    },
+    "skill_supa_spiral_hollow": {
+      "textures": "textures/items/skill_supa_spiral_hollow"
+    },
+    "skill_supa_atomic_spurt": {
+      "textures": "textures/items/skill_supa_atomic_spurt"
+    },
+    "skill_supa_atomic_spar": {
+      "textures": "textures/items/skill_supa_atomic_spar"
+    },
+    "fruit_toge_toge": {
+      "textures": "textures/items/fruit_toge_toge"
+    },
+    "skill_toge_stinger_finger": {
+      "textures": "textures/items/skill_toge_stinger_finger"
+    },
+    "skill_toge_hedgehog": {
+      "textures": "textures/items/skill_toge_hedgehog"
+    },
+    "skill_toge_sea_urchin": {
+      "textures": "textures/items/skill_toge_sea_urchin"
+    },
+    "skill_toge_flail": {
+      "textures": "textures/items/skill_toge_flail"
+    },
+    "skill_toge_doping": {
+      "textures": "textures/items/skill_toge_doping"
+    },
+    "fruit_toki_toki": {
+      "textures": "textures/items/fruit_toki_toki"
+    },
+    "skill_toki_time_leap": {
+      "textures": "textures/items/skill_toki_time_leap"
+    },
+    "skill_toki_chrono_swap": {
+      "textures": "textures/items/skill_toki_chrono_swap"
+    },
+    "skill_toki_future_ray": {
+      "textures": "textures/items/skill_toki_future_ray"
+    },
+    "skill_toki_time_stasis": {
+      "textures": "textures/items/skill_toki_time_stasis"
+    },
+    "skill_toki_chrono_vortex": {
+      "textures": "textures/items/skill_toki_chrono_vortex"
+    },
+    "fruit_ton_ton": {
+      "textures": "textures/items/fruit_ton_ton"
+    },
+    "skill_ton_10_ton_vise": {
+      "textures": "textures/items/skill_ton_10_ton_vise"
+    },
+    "skill_ton_100_ton_press": {
+      "textures": "textures/items/skill_ton_100_ton_press"
+    },
+    "skill_ton_shield_weight": {
+      "textures": "textures/items/skill_ton_shield_weight"
+    },
+    "skill_ton_1000_ton_meteor": {
+      "textures": "textures/items/skill_ton_1000_ton_meteor"
+    },
+    "skill_ton_10000_ton_vise": {
+      "textures": "textures/items/skill_ton_10000_ton_vise"
+    },
+    "fruit_toshi_toshi": {
+      "textures": "textures/items/fruit_toshi_toshi"
+    },
+    "skill_toshi_age_ray": {
+      "textures": "textures/items/skill_toshi_age_ray"
+    },
+    "skill_toshi_nde": {
+      "textures": "textures/items/skill_toshi_nde"
+    },
+    "skill_toshi_youth_heal": {
+      "textures": "textures/items/skill_toshi_youth_heal"
+    },
+    "skill_toshi_distorted_giant": {
+      "textures": "textures/items/skill_toshi_distorted_giant"
+    },
+    "skill_toshi_nika_future": {
+      "textures": "textures/items/skill_toshi_nika_future"
+    },
+    "fruit_wapu_wapu": {
+      "textures": "textures/items/fruit_wapu_wapu"
+    },
+    "skill_wapu_blink": {
+      "textures": "textures/items/skill_wapu_blink"
+    },
+    "skill_wapu_senriku_snipe": {
+      "textures": "textures/items/skill_wapu_senriku_snipe"
+    },
+    "skill_wapu_warp_swap": {
+      "textures": "textures/items/skill_wapu_warp_swap"
+    },
+    "skill_wapu_warp_barrage": {
+      "textures": "textures/items/skill_wapu_warp_barrage"
+    },
+    "skill_wapu_void_ambush": {
+      "textures": "textures/items/skill_wapu_void_ambush"
+    },
+    "fruit_wara_wara": {
+      "textures": "textures/items/fruit_wara_wara"
+    },
+    "skill_wara_straw_doll": {
+      "textures": "textures/items/skill_wara_straw_doll"
+    },
+    "skill_wara_straw_sword": {
+      "textures": "textures/items/skill_wara_straw_sword"
+    },
+    "skill_wara_nail_barrage": {
+      "textures": "textures/items/skill_wara_nail_barrage"
+    },
+    "skill_wara_tarot_curse": {
+      "textures": "textures/items/skill_wara_tarot_curse"
+    },
+    "skill_wara_straw_man": {
+      "textures": "textures/items/skill_wara_straw_man"
+    },
+    "fruit_woshu_woshu": {
+      "textures": "textures/items/fruit_woshu_woshu"
+    },
+    "skill_woshu_wash_wave": {
+      "textures": "textures/items/skill_woshu_wash_wave"
+    },
+    "skill_woshu_hang_dry": {
+      "textures": "textures/items/skill_woshu_hang_dry"
+    },
+    "skill_woshu_pure_cleanse": {
+      "textures": "textures/items/skill_woshu_pure_cleanse"
+    },
+    "skill_woshu_spin_cycle": {
+      "textures": "textures/items/skill_woshu_spin_cycle"
+    },
+    "skill_woshu_justice_laundry": {
+      "textures": "textures/items/skill_woshu_justice_laundry"
+    },
+    "fruit_yomi_yomi": {
+      "textures": "textures/items/fruit_yomi_yomi"
+    },
+    "skill_yomi_soulsolid": {
+      "textures": "textures/items/skill_yomi_soulsolid"
+    },
+    "skill_yomi_hanauta": {
+      "textures": "textures/items/skill_yomi_hanauta"
+    },
+    "skill_yomi_astral": {
+      "textures": "textures/items/skill_yomi_astral"
+    },
+    "skill_yomi_lullaby": {
+      "textures": "textures/items/skill_yomi_lullaby"
+    },
+    "skill_yomi_soulking": {
+      "textures": "textures/items/skill_yomi_soulking"
+    },
+    "fruit_zushi_zushi": {
+      "textures": "textures/items/fruit_zushi_zushi"
+    },
+    "skill_zushi_press": {
+      "textures": "textures/items/skill_zushi_press"
+    },
+    "skill_zushi_ragingtiger": {
+      "textures": "textures/items/skill_zushi_ragingtiger"
+    },
+    "skill_zushi_float": {
+      "textures": "textures/items/skill_zushi_float"
+    },
+    "skill_zushi_gravwell": {
+      "textures": "textures/items/skill_zushi_gravwell"
+    },
+    "skill_zushi_meteor": {
+      "textures": "textures/items/skill_zushi_meteor"
+    },
+    "fruit_vegapunk_seiryu": {
+      "textures": "textures/items/fruit_vegapunk_seiryu"
+    },
+    "skill_pink_seiryu_form": {
+      "textures": "textures/items/skill_pink_seiryu_form"
+    },
+    "skill_pink_seiryu_bolo": {
+      "textures": "textures/items/skill_pink_seiryu_bolo"
+    },
+    "skill_pink_seiryu_clouds": {
+      "textures": "textures/items/skill_pink_seiryu_clouds"
+    },
+    "skill_pink_seiryu_bite": {
+      "textures": "textures/items/skill_pink_seiryu_bite"
+    },
+    "skill_pink_seiryu_wind": {
+      "textures": "textures/items/skill_pink_seiryu_wind"
+    },
+    "fruit_smile_fruit": {
+      "textures": "textures/items/fruit_smile_fruit"
+    },
+    "skill_smile_lion_roar": {
+      "textures": "textures/items/skill_smile_lion_roar"
+    },
+    "skill_smile_gazelle": {
+      "textures": "textures/items/skill_smile_gazelle"
+    },
+    "skill_smile_batman": {
+      "textures": "textures/items/skill_smile_batman"
+    },
+    "skill_smile_laugh": {
+      "textures": "textures/items/skill_smile_laugh"
+    },
+    "skill_smile_chimera": {
+      "textures": "textures/items/skill_smile_chimera"
+    },
+    "fruit_uta_uta": {
+      "textures": "textures/items/fruit_uta_uta"
+    },
+    "skill_uta_aria": {
+      "textures": "textures/items/skill_uta_aria"
+    },
+    "skill_uta_knight": {
+      "textures": "textures/items/skill_uta_knight"
+    },
+    "skill_uta_lullaby": {
+      "textures": "textures/items/skill_uta_lullaby"
+    },
+    "skill_uta_tot_musica": {
+      "textures": "textures/items/skill_uta_tot_musica"
+    },
+    "skill_uta_world": {
+      "textures": "textures/items/skill_uta_world"
+    },
+    "fruit_goru_goru": {
+      "textures": "textures/items/fruit_goru_goru"
+    },
+    "skill_goru_splash": {
+      "textures": "textures/items/skill_goru_splash"
+    },
+    "skill_goru_rain": {
+      "textures": "textures/items/skill_goru_rain"
+    },
+    "skill_goru_shield": {
+      "textures": "textures/items/skill_goru_shield"
+    },
+    "skill_goru_inferno": {
+      "textures": "textures/items/skill_goru_inferno"
+    },
+    "skill_goru_tesoro": {
+      "textures": "textures/items/skill_goru_tesoro"
+    },
+    "fruit_gasha_gasha": {
+      "textures": "textures/items/fruit_gasha_gasha"
+    },
+    "skill_gasha_punch": {
+      "textures": "textures/items/skill_gasha_punch"
+    },
+    "skill_gasha_cannons": {
+      "textures": "textures/items/skill_gasha_cannons"
+    },
+    "skill_gasha_magnet": {
+      "textures": "textures/items/skill_gasha_magnet"
+    },
+    "skill_gasha_meteor": {
+      "textures": "textures/items/skill_gasha_meteor"
+    },
+    "skill_gasha_colossus": {
+      "textures": "textures/items/skill_gasha_colossus"
+    },
+    "fruit_moa_moa": {
+      "textures": "textures/items/fruit_moa_moa"
+    },
+    "skill_moa_speed100": {
+      "textures": "textures/items/skill_moa_speed100"
+    },
+    "skill_moa_rock100": {
+      "textures": "textures/items/skill_moa_rock100"
+    },
+    "skill_moa_cannon100": {
+      "textures": "textures/items/skill_moa_cannon100"
+    },
+    "skill_moa_punch100": {
+      "textures": "textures/items/skill_moa_punch100"
+    },
+    "skill_moa_overdrive": {
+      "textures": "textures/items/skill_moa_overdrive"
+    }
+  }
+}

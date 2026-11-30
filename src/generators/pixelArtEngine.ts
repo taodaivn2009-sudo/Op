@@ -1,4 +1,5 @@
 import { PLAYABLE_FRUITS } from '../data/pdfFruitsCatalog';
+import { EXTRA_FRUIT_VISUALS, EXTRA_SKILL_ARCHETYPES } from '../data/extraFruitsCatalog';
 import { PluginConfig } from '../data/pluginConfig';
 
 export interface TextureAssetItem {
@@ -251,6 +252,7 @@ const FRUIT_VISUALS: Record<string, FruitVisualSpec> = {
   bomu_bomu: { primary: [74, 78, 88], secondary: [246, 128, 42], stem: [238, 188, 56], shape: 'flame' },
   mero_mero: { primary: [242, 94, 156], secondary: [255, 196, 224], stem: [104, 166, 72], shape: 'heart' },
   yomi_yomi: { primary: [72, 198, 186], secondary: [216, 246, 242], stem: [68, 92, 106], shape: 'vortex' },
+  ...EXTRA_FRUIT_VISUALS,
 };
 
 const FRUIT_MASKS: Record<FruitVisualSpec['shape'], string[]> = {
@@ -701,6 +703,8 @@ const SKILL_MASKS: Record<SkillArchetype, string[]> = {
 };
 
 function inferSkillArchetype(skillId: string): SkillArchetype {
+  const explicit = EXTRA_SKILL_ARCHETYPES[skillId];
+  if (explicit) return explicit;
   const id = skillId.toLowerCase();
   if (id.includes('hybrid') || id.includes('gear4') || id.includes('gear5') || id.includes('awakening') || id.includes('amaru') || id.includes('demonform') || id.includes('monster') || id.includes('flameclouds')) return 'zoan';
   if (id.includes('gear3') || id.includes('bajrang')) return 'fist';
@@ -709,14 +713,15 @@ function inferSkillArchetype(skillId: string): SkillArchetype {
   if (id.includes('elthor') || id.includes('vari') || id.includes('raimei') || id.includes('sango') || id.includes('raigo')) return 'lightning';
   if (id.includes('ice') || id.includes('partisan') || id.includes('glacier') || id.includes('yuki') || id.includes('frost')) return 'ice';
   if (id.includes('shield') || id.includes('bari') || id.includes('mirror') || id.includes('brand') || id.includes('sanctuary')) return 'shield';
-  if (id.includes('gatling') || id.includes('barrage') || id.includes('yasakani') || id.includes('kaifu') || id.includes('rabi') || id.includes('claw') || id.includes('arrow') || id.includes('talon') || id.includes('rain') || id.includes('nosecannon') || id.includes('wrath') || id.includes('desertlapis') || id.includes('tsuppari') || id.includes('hotarubi')) return 'barrage';
-  if (id.includes('sword') || id.includes('spada') || id.includes('amanedachi') || id.includes('gamma') || id.includes('soulsolid') || id.includes('fivecolor') || id.includes('tabira') || id.includes('hanauta') || id.includes('rankyaku') || id.includes('meigo') || id.includes('barjan')) return 'blade';
-  if (id.includes('flash') || id.includes('dive') || id.includes('skywalk') || id.includes('dodge') || id.includes('repel') || id.includes('shambles') || id.includes('bluebird') || id.includes('pounce') || id.includes('flight') || id.includes('float') || id.includes('smokejet') || id.includes('astral') || id.includes('jetblast') || id.includes('stairs') || id.includes('kagero') || id.includes('fang')) return 'dash';
+  if (id.includes('gatling') || id.includes('barrage') || id.includes('yasakani') || id.includes('kaifu') || id.includes('rabi') || id.includes('claw') || id.includes('arrow') || id.includes('talon') || id.includes('rain') || id.includes('nosecannon') || id.includes('wrath') || id.includes('desertlapis') || id.includes('tsuppari') || id.includes('hotarubi') || id.includes('organ') || id.includes('mamba') || id.includes('python')) return 'barrage';
+  if (id.includes('sword') || id.includes('spada') || id.includes('amanedachi') || id.includes('gamma') || id.includes('soulsolid') || id.includes('fivecolor') || id.includes('tabira') || id.includes('hanauta') || id.includes('rankyaku') || id.includes('meigo') || id.includes('barjan') || id.includes('whip')) return 'blade';
+  if (id.includes('flash') || id.includes('dive') || id.includes('skywalk') || id.includes('dodge') || id.includes('repel') || id.includes('shambles') || id.includes('bluebird') || id.includes('pounce') || id.includes('flight') || id.includes('float') || id.includes('smokejet') || id.includes('astral') || id.includes('jetblast') || id.includes('stairs') || id.includes('kagero') || id.includes('fang') || id.includes('rhino')) return 'dash';
   if (id.includes('doku') || id.includes('venom') || id.includes('hydra') || id.includes('gasu') || id.includes('karakuni')) return 'poison';
   if (id.includes('mero') || id.includes('heal') || id.includes('painbubble') || id.includes('kiss')) return 'heart';
   if (id.includes('blackhole') || id.includes('room') || id.includes('press') || id.includes('whiteout') || id.includes('birdcage') || id.includes('trap') || id.includes('lullaby') || id.includes('vortex') || id.includes('dome') || id.includes('domain') || id.includes('whitevine') || id.includes('takt')) return 'vortex';
-  if (id.includes('pillar') || id.includes('sables') || id.includes('seaquake') || id.includes('ursus') || id.includes('shockwave') || id.includes('stampede') || id.includes('kick') || id.includes('grounddeath') || id.includes('roar') || id.includes('aircrack') || id.includes('moonrush') || id.includes('tatsumaki')) return 'wave';
-  if (id.includes('hiken') || id.includes('pistol') || id.includes('punch') || id.includes('daifunka') || id.includes('whiteblow') || id.includes('rokuogan') || id.includes('redhawk') || id.includes('palm')) return 'fist';
+  if (id.includes('pillar') || id.includes('sables') || id.includes('seaquake') || id.includes('ursus') || id.includes('shockwave') || id.includes('stampede') || id.includes('kick') || id.includes('grounddeath') || id.includes('roar') || id.includes('aircrack') || id.includes('moonrush') || id.includes('tatsumaki') || id.includes('bazooka') || id.includes('gigant') || id.includes('grizzly') || id.includes('elephant_gun')) return 'wave';
+  if (id.includes('hiken') || id.includes('pistol') || id.includes('punch') || id.includes('daifunka') || id.includes('whiteblow') || id.includes('rokuogan') || id.includes('redhawk') || id.includes('palm') || id.includes('kong_gun') || id.includes('culverin') || id.includes('cobra')) return 'fist';
+  if (id.includes('kaminari')) return 'beam';
   return 'beam';
 }
 
@@ -726,18 +731,24 @@ function renderSkillPNG(skillId: string, fruitSpec: FruitVisualSpec): Uint8Array
   const mask = SKILL_MASKS[archetype];
   let primary = fruitSpec.primary;
   let secondary = fruitSpec.secondary;
-  if (skillId === 'gomu_gear2') {
+  if (skillId === 'gomu_gear2' || skillId.startsWith('gomu_jet_') || skillId === 'gomu_redhawk') {
     primary = [232, 72, 92];
     secondary = [255, 218, 224];
-  } else if (skillId === 'gomu_gear3') {
+  } else if (skillId === 'gomu_gear3' || skillId === 'gomu_gigant_pistol' || skillId.startsWith('gomu_elephant_') || skillId === 'gomu_grizzly_magnum') {
     primary = [62, 34, 46];
     secondary = [225, 168, 72];
-  } else if (skillId === 'gomu_gear4') {
+  } else if (skillId === 'gomu_gear4' || skillId === 'gomu_kong_gun' || skillId === 'gomu_rhino_schneider' || skillId === 'gomu_kong_organ' || skillId === 'gomu_king_kong_gun') {
     primary = [34, 24, 38];
     secondary = [224, 36, 56];
-  } else if (skillId === 'gomu_gear5' || skillId === 'gomu_bajrang') {
+  } else if (skillId === 'gomu_gear4_snake' || skillId === 'gomu_jet_culverin' || skillId === 'gomu_python' || skillId === 'gomu_black_mamba' || skillId === 'gomu_king_cobra') {
+    primary = [118, 32, 168];
+    secondary = [238, 68, 128];
+  } else if (skillId === 'gomu_gear5' || skillId === 'gomu_dawn_pistol' || skillId === 'gomu_kaminari' || skillId === 'gomu_gigant' || skillId === 'gomu_bajrang') {
     primary = [242, 246, 255];
     secondary = [255, 220, 72];
+  } else if (skillId === 'gomu_gear_off') {
+    primary = [142, 74, 206];
+    secondary = [248, 212, 92];
   }
   const palette: Record<string, RGBA> = {
     O: shade(primary, 0.22),
@@ -1334,7 +1345,7 @@ export function generateAllTextureAssets(config: PluginConfig): TextureAssetItem
     {
       key: 'encyclopedia_book',
       label: 'Sách Bách Khoa Trái Ác Quỷ',
-      subtitle: 'Tra cứu 126 Trái Ác Quỷ One Piece',
+      subtitle: 'Tra cứu toàn bộ 141 Trái Ác Quỷ One Piece (100% chơi được)',
       group: 'utility',
       material: 'BOOK',
       customModelData: config.hakiCmds.book,
@@ -1495,6 +1506,72 @@ export function generateAllTextureAssets(config: PluginConfig): TextureAssetItem
       javaModelPath: 'onepiece:item/race_flame_toggle',
       bedrockIdentifier: 'onepiece:race_flame_toggle',
       pngBytes: renderFlameModeTogglePNG(),
+    },
+    {
+      key: 'gomu_gear_off',
+      label: 'Gomu: Điều Khiển Gear (Gear 1)',
+      subtitle: 'Ô #5 Gomu — Chuột phải để Bật Gear, Shift+Click để chuyển Gear',
+      group: 'utility',
+      material: 'SLIME_BALL',
+      customModelData: config.gomuGearCmds?.gearOff ?? 3421,
+      javaModelPath: 'onepiece:item/gomu_gear_off',
+      bedrockIdentifier: 'onepiece:gomu_gear_off',
+      pngBytes: renderSkillPNG('gomu_gear_off', FRUIT_VISUALS.gomu_gomu),
+    },
+    {
+      key: 'gomu_gear2',
+      label: 'Gomu: Gear 2 (Hơi Nước)',
+      subtitle: 'Ô #5 Gomu — Đang bật Gear 2 vĩnh viễn (0 Stamina)',
+      group: 'utility',
+      material: 'REDSTONE',
+      customModelData: config.gomuGearCmds?.gear2 ?? 2053,
+      javaModelPath: 'onepiece:item/gomu_gear2',
+      bedrockIdentifier: 'onepiece:gomu_gear2',
+      pngBytes: renderSkillPNG('gomu_gear2', FRUIT_VISUALS.gomu_gomu),
+    },
+    {
+      key: 'gomu_gear3',
+      label: 'Gomu: Gear 3 (Khổng Lồ)',
+      subtitle: 'Ô #5 Gomu — Đang bật Gear 3 vĩnh viễn (0 Stamina)',
+      group: 'utility',
+      material: 'IRON_INGOT',
+      customModelData: config.gomuGearCmds?.gear3 ?? 2151,
+      javaModelPath: 'onepiece:item/gomu_gear3',
+      bedrockIdentifier: 'onepiece:gomu_gear3',
+      pngBytes: renderSkillPNG('gomu_gear3', FRUIT_VISUALS.gomu_gomu),
+    },
+    {
+      key: 'gomu_gear4',
+      label: 'Gomu: Gear 4 Boundman',
+      subtitle: 'Ô #5 Gomu — Đang bật Gear 4 Boundman vĩnh viễn (0 Stamina)',
+      group: 'utility',
+      material: 'NETHERITE_INGOT',
+      customModelData: config.gomuGearCmds?.gear4Boundman ?? 2152,
+      javaModelPath: 'onepiece:item/gomu_gear4',
+      bedrockIdentifier: 'onepiece:gomu_gear4',
+      pngBytes: renderSkillPNG('gomu_gear4', FRUIT_VISUALS.gomu_gomu),
+    },
+    {
+      key: 'gomu_gear4_snake',
+      label: 'Gomu: Gear 4 Snakeman',
+      subtitle: 'Ô #5 Gomu — Đang bật Gear 4 Snakeman vĩnh viễn (0 Stamina)',
+      group: 'utility',
+      material: 'AMETHYST_SHARD',
+      customModelData: config.gomuGearCmds?.gear4Snakeman ?? 3422,
+      javaModelPath: 'onepiece:item/gomu_gear4_snake',
+      bedrockIdentifier: 'onepiece:gomu_gear4_snake',
+      pngBytes: renderSkillPNG('gomu_gear4_snake', FRUIT_VISUALS.gomu_gomu),
+    },
+    {
+      key: 'gomu_gear5',
+      label: 'Gomu: Gear 5 Thần Mặt Trời Nika',
+      subtitle: 'Ô #5 Gomu — Đang bật Gear 5 Nika vĩnh viễn (0 Stamina)',
+      group: 'utility',
+      material: 'BLAZE_ROD',
+      customModelData: config.gomuGearCmds?.gear5Nika ?? 2153,
+      javaModelPath: 'onepiece:item/gomu_gear5',
+      bedrockIdentifier: 'onepiece:gomu_gear5',
+      pngBytes: renderSkillPNG('gomu_gear5', FRUIT_VISUALS.gomu_gomu),
     }
   );
 

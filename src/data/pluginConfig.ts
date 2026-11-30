@@ -21,6 +21,11 @@ export interface PluginConfig {
   giveHakiToggleItemsOnJoin: boolean;
   giveCreativeRemoverInCreative: boolean;
   useItemModelComponent: boolean;
+  uniqueFruitsPerServer: boolean;
+  blockDestructionEnabled: boolean;
+  blockDestructionHeavySkills: boolean;
+  blockDestructionSwordSlashes: boolean;
+  blockDestructionMaxPerCast: number;
   hakiCmds: {
     armament: number;
     observation: number;
@@ -44,6 +49,14 @@ export interface PluginConfig {
     raceRerollTicket: number;
     raceMaterial: number;
     raceFlameToggle: number;
+  };
+  gomuGearCmds: {
+    gearOff: number;
+    gear2: number;
+    gear3: number;
+    gear4Boundman: number;
+    gear4Snakeman: number;
+    gear5Nika: number;
   };
   fruitCmds: Record<string, number>;
   skillCmds: Record<string, number>;
@@ -82,6 +95,11 @@ export function buildDefaultPluginConfig(): PluginConfig {
     giveHakiToggleItemsOnJoin: true,
     giveCreativeRemoverInCreative: true,
     useItemModelComponent: false,
+    uniqueFruitsPerServer: true,
+    blockDestructionEnabled: true,
+    blockDestructionHeavySkills: true,
+    blockDestructionSwordSlashes: true,
+    blockDestructionMaxPerCast: 180,
     hakiCmds: {
       armament: 3001,
       observation: 3002,
@@ -105,6 +123,14 @@ export function buildDefaultPluginConfig(): PluginConfig {
       raceRerollTicket: 3305,
       raceMaterial: 3306,
       raceFlameToggle: 3307,
+    },
+    gomuGearCmds: {
+      gearOff: 3421,
+      gear2: 2053,
+      gear3: 2151,
+      gear4Boundman: 2152,
+      gear4Snakeman: 3422,
+      gear5Nika: 2153,
     },
     fruitCmds,
     skillCmds,

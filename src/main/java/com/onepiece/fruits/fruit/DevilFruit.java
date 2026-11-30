@@ -15,11 +15,17 @@ import java.util.Set;
 public abstract class DevilFruit {
 
     private static final Set<String> LEGENDARY_IDS = Set.of(
-            "gura_gura", "ope_ope", "yami_yami", "pika_pika", "magu_magu", "gomu_gomu"
+            "gura_gura", "ope_ope", "yami_yami", "pika_pika", "magu_magu", "gomu_gomu",
+            "mori_mori", "fuwa_fuwa", "jiki_jiki", "soru_soru", "uta_uta", "goru_goru",
+            "gasha_gasha", "vegapunk_seiryu"
     );
 
     private static final Set<String> RARE_PARAMECIA_IDS = Set.of(
-            "zushi_zushi", "mochi_mochi", "ito_ito", "nikyu_nikyu", "yomi_yomi"
+            "zushi_zushi", "mochi_mochi", "ito_ito", "nikyu_nikyu", "yomi_yomi",
+            "kage_kage", "hana_hana", "bisu_bisu", "pero_pero", "ishi_ishi",
+            "riki_riki", "toshi_toshi", "wapu_wapu", "toki_toki", "moa_moa",
+            "chiyu_chiyu", "nomi_nomi", "horu_horu", "shibo_shibo", "shiro_shiro",
+            "shima_shima", "deka_deka", "suke_suke", "mira_mira", "wara_wara", "bara_bara"
     );
 
     private final String id;
@@ -146,11 +152,12 @@ public abstract class DevilFruit {
     }
 
     public boolean isImmuneToPoison() {
-        return "doku_doku".equals(id) || "gasu_gasu".equals(id);
+        return "doku_doku".equals(id) || "gasu_gasu".equals(id)
+                || "hebi_cobra".equals(id) || "sara_axolotl".equals(id) || "kumo_rosamygale".equals(id);
     }
 
     public boolean isImmuneToExplosion() {
-        return "bomu_bomu".equals(id);
+        return "bomu_bomu".equals(id) || "pamu_pamu".equals(id);
     }
 
     public boolean isImmuneToLightning() {
@@ -158,11 +165,20 @@ public abstract class DevilFruit {
     }
 
     public boolean isImmuneToFire() {
-        return "mera_mera".equals(id) || "magu_magu".equals(id) || "tori_phoenix".equals(id);
+        return "mera_mera".equals(id) || "magu_magu".equals(id) || "tori_phoenix".equals(id)
+                || "netsu_netsu".equals(id) || "vegapunk_seiryu".equals(id);
     }
 
     public boolean isImmuneToFall() {
-        return "moku_moku".equals(id) || "ito_ito".equals(id);
+        return "moku_moku".equals(id) || "ito_ito".equals(id)
+                || "fuwa_fuwa".equals(id) || "guru_guru".equals(id) || "bane_bane".equals(id)
+                || "kilo_kilo".equals(id) || "uma_pegasus".equals(id) || "mushi_kabuto".equals(id)
+                || "mushi_suzumebachi".equals(id) || "bara_bara".equals(id) || "tori_falcon".equals(id)
+                || "ryu_pteranodon".equals(id) || "tori_phoenix".equals(id);
+    }
+
+    public boolean isImmuneToSlashing() {
+        return "bara_bara".equals(id);
     }
 
     /**

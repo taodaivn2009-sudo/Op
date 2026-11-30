@@ -1,3 +1,5 @@
+import { EXTRA_PLAYABLE_FRUITS_MAP } from './extraFruitsCatalog';
+
 export type FruitCategory =
   | 'LOGIA'
   | 'ZOAN_NORMAL'
@@ -379,22 +381,44 @@ export const PLAYABLE_FRUITS_MAP: Record<string, PlayableFruitSpec> = {
     ],
   },
 
-  // === 12 PARAMECIA (5-8 chiêu mỗi trái, ĐỦ BỘ GEAR 1-2-3-4-5 CHO GOMU!) ===
+  // === 12 PARAMECIA (ĐỦ BỘ GEAR 1-2-3-4B-4S-5 ĐỘC QUYỀN CHO GOMU — GÓI GỌN ĐÚNG 5 Ô ĐỒ!) ===
   'Hito Hito no Mi, Model: Nika (tên giả: Gomu Gomu no Mi)': {
     fruitId: 'gomu_gomu',
     javaClassFile: 'src/main/java/com/onepiece/fruits/fruit/ParameciaFruits.java',
     fruitMaterial: 'SLIME_BALL',
     defaultFruitCmd: 1021,
-    passiveSummary: 'Đủ bộ Gear 1 → 2 → 3 → 4 (Boundman/Snakeman) → 5 (Thần Mặt Trời Nika): Miễn nhiễm sét đánh, giảm 75% sát thương rơi & tự cường hóa Pistol/Gatling theo Gear đang bật!',
+    passiveSummary: 'Bật/Tắt vĩnh viễn Gear 2 → 3 → 4 (Boundman/Snakeman) → 5 (Nika) không hao Stamina chỉ với 1 nút chuyển Gear (tối đa đúng 5 ô đồ: 4 chiêu độc quyền theo Gear + 1 nút Gear)! Miễn sét & giảm 75% sát thương rơi.',
     skills: [
-      { id: 'gomu_pistol', name: 'Gear 1: Gomu Gomu no Pistol', description: 'Vươn tay cao su đấm xa 16 block; tự biến hóa theo Gear đang bật (Jet Pistol → Gigant Pistol → Kong Gun → Dawn Pistol)!', damage: 8.5, cooldownSec: 4, staminaCost: 16, material: 'SLIME_BALL', defaultCmd: 2051 },
-      { id: 'gomu_gatling', name: 'Gear 1: Gomu Gomu no Gatling', description: 'Tung 7 cú đấm cao su liên hoàn; tự nâng cấp theo Gear (Jet Gatling → Elephant Gatling → Kong Organ/Mamba → Dawn Gatling)!', damage: 3.0, cooldownSec: 8, staminaCost: 26, material: 'MAGMA_CREAM', defaultCmd: 2052 },
-      { id: 'gomu_gear2', name: 'Gear 2: Tăng Tốc Hơi Nước', description: 'Kích hoạt Gear 2 trong 20 giây: hơi nước hồng 3D bốc quanh người, Speed III + Strength II + giảm 20% hồi chiêu Gomu!', damage: 0, cooldownSec: 14, staminaCost: 24, material: 'REDSTONE', defaultCmd: 2053 },
-      { id: 'gomu_redhawk', name: 'Gear 2: Red Hawk / Gear 5: Kaminari', description: 'Lao vọt 12 block tung cú đấm Hỏa Ưng bốc cháy; khi đang bật Gear 5 biến hóa thành GOMU GOMU NO KAMINARI phóng thương sét Thần Mặt Trời 26 block!', damage: 16.5, cooldownSec: 11, staminaCost: 32, material: 'RED_DYE', defaultCmd: 2106 },
-      { id: 'gomu_gear3', name: 'Gear 3: Bóng Xương / Gear 5: Gigant', description: 'Kích hoạt Gear 3 (18s): phồng cơ thể 1.34x + nắm đấm Haki 3D khổng lồ & giáng Elephant Gun; khi đang bật Gear 5 biến hóa thành GOMU GOMU NO GIGANT đập nát 9.5 block!', damage: 17.0, cooldownSec: 16, staminaCost: 36, material: 'IRON_INGOT', defaultCmd: 2151 },
-      { id: 'gomu_gear4', name: 'Gear 4: Boundman / Snakeman', description: 'Kích hoạt Gear 4 (25s — Ngồi+Dùng đổi Boundman ↔ Snakeman): phồng 1.45x + vai Haki 3D + khăn hơi nước + bay 8s + phóng King Kong Gun / Python!', damage: 14.5, cooldownSec: 20, staminaCost: 44, material: 'NETHERITE_INGOT', defaultCmd: 2152 },
-      { id: 'gomu_gear5', name: 'Gear 5: Thức Tỉnh Thần Mặt Trời Nika', description: 'Biến hình GEAR 5 THẦN MẶT TRỜI NIKA (45s — Ngồi+Dùng để trở về người thường): tóc xoăn trắng + dải mây Hagoromo 3D + hào quang trắng toàn thân, bay mây tự do 45s, Nhịp Trống Giải Phóng, Toon Force phản đòn cao su & tiến hóa toàn bộ chiêu Gomu!', damage: 15.5, cooldownSec: 18, staminaCost: 42, material: 'BLAZE_ROD', defaultCmd: 2153 },
-      { id: 'gomu_bajrang', name: 'Gear 5: Bajrang Gun (Nika)', description: 'Tuyệt kỹ tối thượng giáng nắm đấm khổng lồ Thần Mặt Trời Nika từ bầu trời nghiền nát 9.5 block (+35% uy lực khi đang bật Gear 5)!', damage: 23.0, cooldownSec: 24, staminaCost: 52, material: 'YELLOW_DYE', defaultCmd: 2107 },
+      // Gear 1 (4 chiêu cơ bản)
+      { id: 'gomu_pistol', name: 'Gomu Gomu no Pistol', description: '[Gear 1] Vươn tay cao su đấm thẳng 16 block gây sát thương nhanh và đẩy lùi mục tiêu.', damage: 8.5, cooldownSec: 4, staminaCost: 14, material: 'SLIME_BALL', defaultCmd: 2051 },
+      { id: 'gomu_gatling', name: 'Gomu Gomu no Gatling', description: '[Gear 1] Tung liên hoàn 7 cú đấm cao su liên tiếp về phía trước.', damage: 3.0, cooldownSec: 7, staminaCost: 22, material: 'MAGMA_CREAM', defaultCmd: 2052 },
+      { id: 'gomu_bazooka', name: 'Gomu Gomu no Bazooka', description: '[Gear 1] Giật lùi hai tay rồi tung song chưởng cao su hất văng kẻ địch cực xa.', damage: 10.0, cooldownSec: 8, staminaCost: 24, material: 'WIND_CHARGE', defaultCmd: 3401 },
+      { id: 'gomu_whip', name: 'Gomu Gomu no Whip', description: '[Gear 1] Vươn chân cao su quét vòng cung rộng 130° hất tung hàng loạt mục tiêu.', damage: 9.5, cooldownSec: 9, staminaCost: 24, material: 'LEAD', defaultCmd: 3402 },
+      // Gear 2 (4 chiêu hơi nước siêu tốc)
+      { id: 'gomu_jet_pistol', name: 'Gear 2: Jet Pistol', description: '[Gear 2] Cú đấm hơi nước siêu thanh xuyên 20 block cực nhanh (giảm thêm 20% hồi chiêu Gear 2).', damage: 10.5, cooldownSec: 4.5, staminaCost: 16, material: 'REDSTONE', defaultCmd: 3403 },
+      { id: 'gomu_jet_gatling', name: 'Gear 2: Jet Gatling', description: '[Gear 2] Xả 10 cú đấm hơi nước siêu tốc dồn sát thương liên hoàn.', damage: 3.5, cooldownSec: 7.5, staminaCost: 24, material: 'RED_DYE', defaultCmd: 3404 },
+      { id: 'gomu_redhawk', name: 'Gear 2: Red Hawk', description: '[Gear 2] Lao vọt 13 block tung cú đấm Hỏa Ưng bốc cháy phát nổ dữ dội.', damage: 13.0, cooldownSec: 9.5, staminaCost: 28, material: 'RED_DYE', defaultCmd: 2106 },
+      { id: 'gomu_jet_bazooka', name: 'Gear 2: Jet Bazooka', description: '[Gear 2] Song chưởng siêu thanh bùng nổ hơi nước đẩy bay mọi kẻ địch phía trước.', damage: 12.0, cooldownSec: 9, staminaCost: 26, material: 'FIRE_CHARGE', defaultCmd: 3405 },
+      // Gear 3 (4 chiêu khổng lồ phá địa hình)
+      { id: 'gomu_gigant_pistol', name: 'Gear 3: Gigant Pistol', description: '[Gear 3] Phồng nắm đấm khổng lồ đấm xuyên 20 block và đập vỡ địa hình (không rơi vật phẩm).', damage: 13.5, cooldownSec: 6.5, staminaCost: 24, material: 'IRON_INGOT', defaultCmd: 3406 },
+      { id: 'gomu_elephant_gun', name: 'Gear 3: Elephant Gun', description: '[Gear 3] Nắm đấm Haki Vũ Trang khổng lồ giáng xuống đập nát vùng 7.5 block (phá block không rơi đồ).', damage: 14.5, cooldownSec: 11, staminaCost: 32, material: 'CHARCOAL', defaultCmd: 3407 },
+      { id: 'gomu_elephant_gatling', name: 'Gear 3: Elephant Gatling', description: '[Gear 3] Mưa 8 nắm đấm Haki khổng lồ oanh tạc liên tiếp gây choáng.', damage: 4.5, cooldownSec: 11, staminaCost: 34, material: 'GUNPOWDER', defaultCmd: 3408 },
+      { id: 'gomu_grizzly_magnum', name: 'Gear 3: Grizzly Magnum', description: '[Gear 3] Song chưởng Haki khổng lồ đẩy bay & phá nát địa hình trong phạm vi lớn (0 drop).', damage: 15.5, cooldownSec: 13, staminaCost: 36, material: 'FLINT', defaultCmd: 3409 },
+      // Gear 4: Boundman (4 chiêu sức mạnh & bay tự do)
+      { id: 'gomu_kong_gun', name: 'Gear 4: Kong Gun', description: '[Gear 4 Boundman] Nén nắm đấm vào cánh tay rồi bắn nổ 22 block phá vỡ địa hình (không rơi đồ).', damage: 14.5, cooldownSec: 6, staminaCost: 26, material: 'NETHERITE_INGOT', defaultCmd: 3410 },
+      { id: 'gomu_rhino_schneider', name: 'Gear 4: Rhino Schneider', description: '[Gear 4 Boundman] Lao vọt 14 block tung song cước nén khí thổi bay kẻ địch.', damage: 13.5, cooldownSec: 9, staminaCost: 28, material: 'FEATHER', defaultCmd: 3411 },
+      { id: 'gomu_kong_organ', name: 'Gear 4: Kong Organ', description: '[Gear 4 Boundman] Xả 10 cú đấm áp suất Kong Gun liên hoàn cực mạnh.', damage: 4.8, cooldownSec: 10, staminaCost: 34, material: 'NETHERITE_SCRAP', defaultCmd: 3412 },
+      { id: 'gomu_king_kong_gun', name: 'Gear 4: King Kong Gun', description: '[Gear 4 Boundman] Đại chiêu nắm đấm tối thượng giáng sập mặt đất phá hủy địa hình 8.5 block (0 drop)!', damage: 18.5, cooldownSec: 16, staminaCost: 44, material: 'FIRE_CHARGE', defaultCmd: 3413 },
+      // Gear 4: Snakeman (4 chiêu tốc độ cực đại)
+      { id: 'gomu_jet_culverin', name: 'Gear 4 Snakeman: Jet Culverin', description: '[Gear 4 Snakeman] Tung cú đấm rắn bẻ góc tốc độ siêu thanh tầm xa 25 block.', damage: 13.0, cooldownSec: 5, staminaCost: 22, material: 'AMETHYST_SHARD', defaultCmd: 3414 },
+      { id: 'gomu_python', name: 'Gear 4 Snakeman: Python', description: '[Gear 4 Snakeman] Chuỗi 8 đòn rắn truy đuổi tốc độ cao kèm sát thương xuyên giáp.', damage: 4.4, cooldownSec: 8, staminaCost: 28, material: 'MAGENTA_DYE', defaultCmd: 3415 },
+      { id: 'gomu_black_mamba', name: 'Gear 4 Snakeman: Black Mamba', description: '[Gear 4 Snakeman] Liên kích 12 cú đấm tốc độ cực đại bao phủ toàn bộ phía trước.', damage: 4.0, cooldownSec: 9.5, staminaCost: 32, material: 'PURPLE_DYE', defaultCmd: 3416 },
+      { id: 'gomu_king_cobra', name: 'Gear 4 Snakeman: King Cobra', description: '[Gear 4 Snakeman] Đòn kết liễu đầu rắn khổng lồ xuyên phá 26 block và công phá địa hình (0 drop)!', damage: 17.5, cooldownSec: 14, staminaCost: 40, material: 'ECHO_SHARD', defaultCmd: 3417 },
+      // Gear 5: Thần Mặt Trời Nika (4 chiêu độc quyền Gear 5)
+      { id: 'gomu_dawn_pistol', name: 'Gear 5: Dawn Pistol', description: '[Gear 5 Nika] Tung cú đấm trắng Thần Mặt Trời kèm tia sét xuyên 25 block phá vỡ địa hình (0 drop)!', damage: 16.0, cooldownSec: 5.5, staminaCost: 24, material: 'WHITE_DYE', defaultCmd: 3418 },
+      { id: 'gomu_kaminari', name: 'Gear 5: Gomu Kaminari', description: '[Gear 5 Nika] Nắm lấy tia sét từ bầu trời ném thẳng 28 block giáng thiên lôi & phá block (0 drop)!', damage: 18.0, cooldownSec: 10, staminaCost: 34, material: 'GLOWSTONE_DUST', defaultCmd: 3419 },
+      { id: 'gomu_gigant', name: 'Gear 5: Gomu Gigant', description: '[Gear 5 Nika] Hóa thân khổng lồ giậm chấn động 9.5 block nghiền nát địa hình không rơi vật phẩm!', damage: 19.0, cooldownSec: 13, staminaCost: 38, material: 'SUGAR', defaultCmd: 3420 },
+      { id: 'gomu_bajrang', name: 'Gear 5: Bajrang Gun (Nika)', description: '[Gear 5 Nika] Tuyệt kỹ tối thượng giáng nắm đấm khổng lồ Thần Mặt Trời từ không trung đập nát 9.5 block (0 drop)!', damage: 23.0, cooldownSec: 19, staminaCost: 48, material: 'YELLOW_DYE', defaultCmd: 2107 },
     ],
   },
   'Ope Ope no Mi': {
@@ -552,6 +576,7 @@ export const PLAYABLE_FRUITS_MAP: Record<string, PlayableFruitSpec> = {
       { id: 'yomi_soulking', name: 'Hồn Vương Xuất Khiếu (Soul King)', description: 'Triển khai lãnh địa linh hồn 8 block trong 5 giây làm tê cóng và suy yếu mọi kẻ địch.', damage: 10.0, cooldownSec: 16, staminaCost: 38, material: 'CYAN_DYE', defaultCmd: 2123 },
     ],
   },
+  ...EXTRA_PLAYABLE_FRUITS_MAP,
 };
 
 interface RawCatalogEntry {

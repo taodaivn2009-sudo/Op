@@ -29,6 +29,9 @@ public final class SQLiteStorage {
     public record BountyEntry(UUID uuid, String playerName, long bounty, String fruitId, int characterLevel) {
     }
 
+    public record FruitOwnershipRecord(UUID uuid, String playerName, String fruitId) {
+    }
+
     private final OnePiecePlugin plugin;
     private final File dbFile;
     private final ExecutorService dbExecutor;
@@ -250,6 +253,55 @@ public final class SQLiteStorage {
             plugin.getLogger().log(Level.SEVERE, "Error loading Top Bounties from SQLite", ex);
         }
         return out;
+    }
+
+    public List<FruitOwnershipRecord> loadAllOwnedFruitsSync() {
+        List<FruitOwnershipRecord> out = new ArrayList<>();
+        String sql = """
+            SELECT uuid, player_name, fruit_id
+            FROM player_profiles
+            WHERE fruit_id IS NOT NULL AND fruit_id != '' AND LOWER(fruit_id) != 'none';
+        """;
+        try {
+            ensureConnected();
+            try (PreparedStatement ps = connection.prepareStatement(sql);
+                 ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    try {
+                        UUID id = UUID.fromString(rs.getString("uuid"));
+                        String name = rs.getString("player_name");
+                        if (name == null || name.isBlank()) name = id.toString().substring(0, 8);
+                        String fid = rs.getString("fruit_id");
+                        if (fid != null && !fid.isBlank() && !"none".equalsIgnoreCase(fid)) {
+                            out.add(new FruitOwnershipRecord(id, name, fid.toLowerCase()));
+                        }
+                    } catch (IllegalArgumentException ignored) {
+                    }
+                }
+            }
+        } catch (SQLException ex) {
+            plugin.getLogger().log(Level.SEVERE, "Error loading owned Devil Fruits from SQLite", ex);
+        }
+        return out;
+    }
+
+    public CompletableFuture<Void> clearOfflinePlayerFruitAsync(UUID uuid) {
+        return CompletableFuture.runAsync(() -> clearOfflinePlayerFruitSync(uuid), dbExecutor);
+    }
+
+    public void clearOfflinePlayerFruitSync(UUID uuid) {
+        if (uuid == null) return;
+        String sql = "UPDATE player_profiles SET fruit_id = 'none', fruit_mastery = 0, fruit_mastery_xp = 0.0, updated_at = ? WHERE uuid = ?;";
+        try {
+            ensureConnected();
+            try (PreparedStatement ps = connection.prepareStatement(sql)) {
+                ps.setLong(1, System.currentTimeMillis());
+                ps.setString(2, uuid.toString());
+                ps.executeUpdate();
+            }
+        } catch (SQLException ex) {
+            plugin.getLogger().log(Level.SEVERE, "Error clearing offline player fruit in SQLite for " + uuid, ex);
+        }
     }
 
     public CompletableFuture<Void> saveProfileAsync(PlayerProfile profile) {

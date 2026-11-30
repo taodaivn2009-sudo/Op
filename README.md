@@ -4,8 +4,8 @@ Plugin Minecraft sinh tồn nhập vai chủ đề **One Piece** xây dựng cho
 
 ## 1. Giới thiệu tính năng nổi bật
 
-- **32 Trái Ác Quỷ kích hoạt & 123 Chiêu thức VFX 3D:** Đầy đủ 3 hệ **Logia**, **Zoan (Thường / Cổ Đại / Thần Thoại)** và **Paramecia**, mỗi trái sở hữu từ **3 đến 5 chiêu thức** kèm hiệu ứng hạt, âm thanh và nội tại riêng biệt.
-- **Sách Bách Khoa 126 Trái Ác Quỷ:** Giao diện Chest GUI trực quan giúp tra cứu toàn bộ 126 Trái Ác Quỷ theo hệ và xem rõ 32 trái đang hoạt động trên máy chủ.
+- **141 Trái Ác Quỷ kích hoạt (100% trọn bộ PDF) & 727 Chiêu thức VFX 3D:** Đầy đủ 3 hệ **Logia**, **Zoan (Thường / Cổ Đại / Thần Thoại)**, **Paramecia**, **Nhân Tạo (SMILE)** và **Ngoại Truyện (Movie)** — mỗi trái sở hữu từ **5 đến 24 chiêu thức** (riêng Gomu Gomu sở hữu bộ 4 chiêu riêng biệt cho từng Gear 1–5 + 1 Công tắc Gear gọn đúng 5 ô Hotbar!).
+- **Sách Bách Khoa 141 Trái Ác Quỷ:** Giao diện Chest GUI trực quan giúp tra cứu toàn bộ 141 Trái Ác Quỷ theo hệ, 100% đều kích hoạt chơi trực tiếp trên máy chủ.
 - **Điều khiển thống nhất PC & PE + Chống mất/dupe đồ:**
   - Dùng vật phẩm chiêu thức (Chuột phải trên PC / Chạm giữ trên PE), đồng bộ bằng `PersistentDataContainer` (PDC) và `CustomModelData`.
   - Chặn vứt item chiêu ra đất, chặn cất vào rương/Shulker/khung tranh.
@@ -13,8 +13,8 @@ Plugin Minecraft sinh tồn nhập vai chủ đề **One Piece** xây dựng cho
   - **Nhược điểm nước sâu:** Người ăn Trái Ác Quỷ khi chạm nước sâu hơn 1 block sẽ bị làm chậm, yếu, khóa toàn bộ kỹ năng và bị kéo chìm.
 - **Lưu trữ SQLite bất đồng bộ:** Tự động lưu hồ sơ RPG, chỉ số, Thông Thạo, Haki và Tiền Truy Nã không gây tụt TPS.
 - **Công trình thế giới, Tàu ngoài khơi & Hệ thống Vũ Khí One Piece:** Tự sinh cân bằng **Nhà Gỗ Cướp Biển, Làng Bỏ Hoang, Tháp Canh Hải Quân** trên đất liền và **Chiến Thuyền Hải Tặc, Chiến Hạm Hải Quân** ngoài đại dương; Cướp Biển dùng **Dao Hải Tặc** & một số cầm **Súng Hỏa Mai**, Hải Quân cầm **Súng Trường Hải Quân**; rương kho báu chứa lương thực, nguyên liệu, Trái Ác Quỷ, **Tinh Chất Đá Biển** cùng tỷ lệ cực hiếm loot được **Súng & Đạn Chì** (hỗ trợ bắn Đạn Phủ Haki Vũ Trang xuyên Logia!).
-- **Hệ Thống 10 Chủng Tộc (GrandLine Race System) & Ngoại Hình 3D (PC & PE):** Chọn miễn phí 1 lần bằng `/race` (**Nhân Tộc, Người Cá, Tộc Thú Mink, Nguyệt Nhân Lunarian, Người Trời Skypiean, Tộc Ba Mắt, Người Khổng Lồ, Buccaneer, Tộc Quỷ Oni, Tộc Dài**), tiến hóa 4 bậc (I→IV), Thông Thạo Tộc Lv.1–6, 5 Nhiệm Vụ Chính + Daily + Boss + Thức Tỉnh + Nhiệm Vụ Bí Mật, và Vé Đổi Chủng Tộc (giữ nguyên tiến độ tộc cũ). Đồng thời hiển thị thật ngoại hình 3D bằng kích thước `Attribute.SCALE` & tạo hình hạt cho toàn bộ 10 Zoan, 3 loại Haki, Logia và 10 Chủng Tộc!
-- **Trọn bộ Resource Pack 16×16 Pixel Art (173 vật phẩm):** Có sẵn bản **Java (`.zip`)**, **Bedrock/PE (`.mcpack`)** và file ánh xạ **Geyser v2 (`onepiece_mappings.json`)** được đóng gói tự động trên GitHub Releases.
+- **Hệ Thống 10 Chủng Tộc (GrandLine Race System) & Ngoại Hình 3D (PC & PE):** Chọn miễn phí 1 lần bằng `/race` (**Nhân Tộc, Người Cá, Tộc Thú Mink, Nguyệt Nhân Lunarian, Người Trời Skypiean, Tộc Ba Mắt, Người Khổng Lồ, Buccaneer, Tộc Quỷ Oni, Tộc Dài**), tiến hóa 4 bậc (I→IV), Thông Thạo Tộc Lv.1–6, 5 Nhiệm Vụ Chính + Daily + Boss + Thức Tỉnh + Nhiệm Vụ Bí Mật, và Vé Đổi Chủng Tộc (giữ nguyên tiến độ tộc cũ). Đồng thời hiển thị thật ngoại hình 3D bằng kích thước `Attribute.SCALE` & `BlockDisplay` cho toàn bộ Zoan, Gomu Gear 2–5, Haki, Logia và 10 Chủng Tộc!
+- **Trọn bộ Resource Pack 16×16 Pixel Art (892 vật phẩm):** Có sẵn bản **Java (`.zip`)**, **Bedrock/PE (`.mcpack`)** và file ánh xạ **Geyser v2 (`onepiece_mappings.json`)** được đóng gói tự động trên GitHub Releases.
 
 ---
 
@@ -47,7 +47,7 @@ Plugin Minecraft sinh tồn nhập vai chủ đề **One Piece** xây dựng cho
 | `/myprofile` | `/profile`, `/opprofile`, `/hoso` | Xem hồ sơ chi tiết của bản thân (Cấp, Tiền Truy Nã, 3 chỉ số, Trái Ác Quỷ, Thông Thạo, Stamina, Haki). |
 | `/skills` | `/chieu`, `/opskills` | Xem danh sách chiêu thức của trái hiện tại, trạng thái mở/khóa theo Thông Thạo, hồi chiêu thực tế và Stamina tiêu hao. |
 | `/syncitems` | `/opitems`, `/getitems` | Đồng bộ và cấp lại toàn bộ Item Chiêu, Item Haki đã mở khóa và Sách Bách Khoa vào túi đồ (hồi lệnh 5 giây). |
-| `/codex` | `/bachkhoa`, `/opbook` | Mở nhanh Sách Bách Khoa tra cứu 126 Trái Ác Quỷ theo hệ. |
+| `/codex` | `/bachkhoa`, `/opbook` | Mở nhanh Sách Bách Khoa tra cứu 141 Trái Ác Quỷ theo hệ. |
 | `/pack` | `/resourcepack`, `/oppack`, `/taigoi` | Kích hoạt tải lại gói tài nguyên 16×16 ngay trong game (PC) hoặc kiểm tra trạng thái tự nạp Geyser (PE). |
 | `/board` | `/hud`, `/sidebar` | Bật/tắt bảng chỉ số & đếm ngược hồi chiêu chiêu thức ở cạnh phải màn hình (tối ưu cho PC & PE). |
 | `/shop` | `/cuahang`, `/opshop` | Mở Cửa Hàng Sinh Tồn 27 ô đổi Kim Cương lấy **Tinh Chất Đá Biển**. |
@@ -55,9 +55,9 @@ Plugin Minecraft sinh tồn nhập vai chủ đề **One Piece** xây dựng cho
 | `/bounty top` | `/truyna top`, `/topbounty top` | Xem Bảng Xếp Hạng **Top 10 Hải Tặc** có Tiền Truy Nã cao nhất server. |
 | `/haki <armament\|observation\|conqueror>` | — | Bật/tắt nhanh Haki Vũ Trang, Haki Quan Sát hoặc bùng phát Haki Bá Vương (khi đã mở khóa). |
 | `/fruit info` | — | Xem tóm tắt Trái Ác Quỷ hiện tại, nội tại, chiêu thức và cấp Haki. |
-| `/fruit book` | — | Mở Sách Bách Khoa 126 Trái Ác Quỷ. |
+| `/fruit book` | — | Mở Sách Bách Khoa 141 Trái Ác Quỷ. |
 | `/race [info\|quests\|evolve\|mode\|boss\|reroll]` | `/toc`, `/chungtoc` | Mở bảng chọn Chủng Tộc miễn phí 1 lần, quản lý tiến hóa 4 bậc, nhiệm vụ tộc, đổi chế độ và gọi Boss tộc. |
-| `/fruit list` | — | Liệt kê danh sách 32 `fruit_id` đang kích hoạt trên server. |
+| `/fruit list` | — | Liệt kê danh sách 141 `fruit_id` đang kích hoạt trên server. |
 
 > **Chế độ Sáng tạo (Creative):** Người chơi ở chế độ Creative (hoặc có quyền Admin) dùng được thêm `/fruit remover` (nhận Đá Hải Lâu Tẩy Trái Creative) và `/fruit clear` (tự xóa Trái Ác Quỷ của mình).
 
@@ -117,7 +117,7 @@ Plugin Minecraft sinh tồn nhập vai chủ đề **One Piece** xây dựng cho
 
 ## 5. Cài đặt siêu gọn (Tự động nạp Resource Pack cho PC & PE)
 
-Người chơi **PC và PE KHÔNG cần tải hay cài thủ công bất kỳ gói tài nguyên nào** — chỉ cần vào server là tự động nạp đủ 162 hình ảnh 16×16:
+Người chơi **PC và PE KHÔNG cần tải hay cài thủ công bất kỳ gói tài nguyên nào** — chỉ cần vào server là tự động nạp đủ 892 hình ảnh 16×16:
 
 1. Tải duy nhất file **Plugin JAR (`*-build-*.jar`)** từ mục **GitHub Releases** và thả vào thư mục `plugins/` của máy chủ **PaperMC 26.3 (Java 25)**.
 2. **Với PC (Java Edition):** Plugin đã nhúng sẵn đường dẫn cố định và mã `SHA-1` từ bản phát hành mới nhất, tự động gửi gói tài nguyên chồng lên (không ghi đè pack cũ của server) khi người chơi vào game.

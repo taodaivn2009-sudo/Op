@@ -17,9 +17,11 @@ import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.BlockData;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.potion.PotionEffect;
@@ -34,7 +36,106 @@ import java.util.UUID;
 
 public final class SkillEffects {
 
+    private static final Set<Material> PROTECTED_BLOCKS = Set.of(
+            Material.WATER, Material.LAVA, Material.BUBBLE_COLUMN,
+            Material.BEDROCK, Material.BARRIER, Material.END_PORTAL_FRAME, Material.END_PORTAL,
+            Material.NETHER_PORTAL, Material.END_GATEWAY, Material.COMMAND_BLOCK,
+            Material.CHAIN_COMMAND_BLOCK, Material.REPEATING_COMMAND_BLOCK, Material.STRUCTURE_BLOCK,
+            Material.STRUCTURE_VOID, Material.JIGSAW, Material.LIGHT, Material.REINFORCED_DEEPSLATE,
+            Material.OBSIDIAN, Material.CRYING_OBSIDIAN, Material.RESPAWN_ANCHOR,
+            Material.SPAWNER, Material.TRIAL_SPAWNER, Material.VAULT,
+            Material.BEACON, Material.CONDUIT, Material.DRAGON_EGG,
+            Material.CHEST, Material.TRAPPED_CHEST, Material.ENDER_CHEST, Material.BARREL,
+            Material.HOPPER, Material.DROPPER, Material.DISPENSER,
+            Material.FURNACE, Material.BLAST_FURNACE, Material.SMOKER, Material.BREWING_STAND,
+            Material.ENCHANTING_TABLE, Material.ANVIL, Material.CHIPPED_ANVIL, Material.DAMAGED_ANVIL,
+            Material.SMITHING_TABLE, Material.CRAFTING_TABLE, Material.LODESTONE, Material.SHULKER_BOX
+    );
+
     private SkillEffects() {
+    }
+
+    /**
+     * Bảo vệ tuyệt đối rương chứa đồ, cổng, spawner, bedrock, obsidian và các khối không thể phá.
+     */
+    public static boolean isProtectedFromSkillDestruction(Block block) {
+        if (block == null) return true;
+        Material mat = block.getType();
+        if (mat.isAir() || mat.getHardness() < 0.0f) return true;
+        if (PROTECTED_BLOCKS.contains(mat)) return true;
+        String name = mat.name();
+        if (name.endsWith("_SHULKER_BOX") || name.endsWith("_BED")
+                || name.endsWith("_SIGN") || name.endsWith("_HANGING_SIGN")) {
+            return true;
+        }
+        return block.getState() instanceof InventoryHolder;
+    }
+
+    /**
+     * Phá hủy địa hình bằng chiêu mạnh hoặc kiếm khí: TUYỆT ĐỐI KHÔNG RƠI VẬT PHẨM (setType AIR, 0 drop)
+     * kèm giới hạn số block mỗi lần thi triển để bảo vệ TPS.
+     */
+    public static int destroyBlocksNoDrop(OnePiecePlugin plugin, Player caster, Location center,
+                                          double radius, int maxBlocksOverride, boolean isSlash) {
+        if (plugin == null || center == null || center.getWorld() == null || radius <= 0.2) {
+            return 0;
+        }
+        if (!plugin.getConfig().getBoolean("combat.block-destruction.enabled", true)) {
+            return 0;
+        }
+        String subKey = isSlash ? "combat.block-destruction.sword-slashes" : "combat.block-destruction.heavy-skills";
+        if (!plugin.getConfig().getBoolean(subKey, true)) {
+            return 0;
+        }
+        int configCap = Math.max(1, plugin.getConfig().getInt("combat.block-destruction.max-blocks-per-cast", 180));
+        int cap = Math.min(Math.max(1, maxBlocksOverride), configCap);
+
+        World world = center.getWorld();
+        int r = (int) Math.ceil(radius);
+        double rSq = radius * radius;
+        int cx = center.getBlockX();
+        int cy = center.getBlockY();
+        int cz = center.getBlockZ();
+        int minY = world.getMinHeight() + 1;
+        int maxY = world.getMaxHeight() - 1;
+
+        boolean protectCasterFloor = !isSlash && caster != null
+                && caster.getWorld().equals(world)
+                && caster.getLocation().distanceSquared(center) <= 9.0;
+        int casterFootY = caster != null ? caster.getLocation().getBlockY() : Integer.MIN_VALUE;
+
+        int broken = 0;
+        int debrisSpawned = 0;
+        for (int dx = -r; dx <= r && broken < cap; dx++) {
+            for (int dz = -r; dz <= r && broken < cap; dz++) {
+                int dyMin = isSlash ? -1 : Math.max(-r, -(int) Math.ceil(radius * 0.75));
+                for (int dy = dyMin; dy <= r && broken < cap; dy++) {
+                    double distSq = (dx * dx) + (dy * dy * 1.15) + (dz * dz);
+                    if (distSq > rSq) continue;
+                    int by = cy + dy;
+                    if (by < minY || by > maxY) continue;
+                    if (protectCasterFloor && by < casterFootY && Math.abs(dx) <= 1 && Math.abs(dz) <= 1) {
+                        continue;
+                    }
+                    Block block = world.getBlockAt(cx + dx, by, cz + dz);
+                    if (isProtectedFromSkillDestruction(block)) continue;
+
+                    BlockData brokenData = block.getBlockData();
+                    // setType(Material.AIR, false): Xóa block trực tiếp, TUYỆT ĐỐI KHÔNG rơi ra vật phẩm!
+                    block.setType(Material.AIR, false);
+                    broken++;
+                    if (debrisSpawned < 14 && (broken == 1 || broken % 3 == 0)) {
+                        world.spawnParticle(Particle.BLOCK, block.getLocation().add(0.5, 0.5, 0.5),
+                                4, 0.25, 0.25, 0.25, 0.05, brokenData, true);
+                        debrisSpawned++;
+                    }
+                }
+            }
+        }
+        if (broken > 0) {
+            world.playSound(center, Sound.BLOCK_STONE_BREAK, isSlash ? 0.65f : 0.95f, isSlash ? 1.2f : 0.8f);
+        }
+        return broken;
     }
 
     public static double scaledDamage(OnePiecePlugin plugin, PlayerProfile profile, double baseDamage) {
@@ -304,16 +405,25 @@ public final class SkillEffects {
                     double d = stepStart + ((stepEnd - stepStart) * s) / subSteps;
                     Location point = start.clone().add(direction.clone().multiply(d));
 
-                    if (point.getBlock().getType().isSolid()) {
-                        world.spawnParticle(Particle.EXPLOSION, point, 2, 0.2, 0.2, 0.2, 0, null, true);
-                        spawnFx(world, point, particle, dust, 18, 0.45, 0.45, 0.45, 0.06);
-                        spawnRing(world, point, 2.0, 18, particle, dust);
-                        world.playSound(point, Sound.ENTITY_GENERIC_EXPLODE, 0.65f, 1.25f);
-                        if (lightningStrike) {
-                            world.strikeLightningEffect(point);
+                    Block hitBlock = point.getBlock();
+                    if (hitBlock.getType().isSolid()) {
+                        boolean isSlashBeam = (particle == Particle.SWEEP_ATTACK);
+                        if (isSlashBeam && !isProtectedFromSkillDestruction(hitBlock)) {
+                            destroyBlocksNoDrop(plugin, caster, point, 1.15, 16, true);
+                        } else {
+                            if (baseDamage >= 12.0 && hitRadius >= 2.2) {
+                                destroyBlocksNoDrop(plugin, caster, point, Math.min(3.4, hitRadius * 1.15), 95, false);
+                            }
+                            world.spawnParticle(Particle.EXPLOSION, point, 2, 0.2, 0.2, 0.2, 0, null, true);
+                            spawnFx(world, point, particle, dust, 18, 0.45, 0.45, 0.45, 0.06);
+                            spawnRing(world, point, 2.0, 18, particle, dust);
+                            world.playSound(point, Sound.ENTITY_GENERIC_EXPLODE, 0.65f, 1.25f);
+                            if (lightningStrike) {
+                                world.strikeLightningEffect(point);
+                            }
+                            cancel();
+                            return;
                         }
-                        cancel();
-                        return;
                     }
 
                     // Đuôi xoắn ốc kép theo sau viên đạn
@@ -486,6 +596,10 @@ public final class SkillEffects {
             }
         }.runTaskTimer(plugin, 0L, 1L);
 
+        if (baseDamage >= 12.5 && radius >= 6.5) {
+            destroyBlocksNoDrop(plugin, caster, center, Math.min(4.4, radius * 0.48), 115, false);
+        }
+
         for (Entity entity : world.getNearbyEntities(center, radius, radius * 0.85, radius)) {
             if (entity instanceof LivingEntity target && !target.equals(caster)) {
                 dealSkillDamage(plugin, caster, profile, target, baseDamage, knockback, effects);
@@ -633,6 +747,9 @@ public final class SkillEffects {
                 if (step % 4 == 0) {
                     world.playSound(base, sound, 0.65f, 1.05f);
                 }
+                if (baseDamage >= 12.0 && step % 2 == 0) {
+                    destroyBlocksNoDrop(plugin, caster, base.clone().add(0, 1.2, 0), Math.min(2.0, funnelRadius * 0.65), 18, false);
+                }
 
                 for (Entity e : world.getNearbyEntities(base.clone().add(0, 2.0, 0), funnelRadius + 0.6, 3.2, funnelRadius + 0.6)) {
                     if (e instanceof LivingEntity target && !target.equals(caster)) {
@@ -669,6 +786,7 @@ public final class SkillEffects {
         Set<UUID> hitTargets = new HashSet<>();
         double halfRad = Math.toRadians(arcWidthDeg * 0.5);
 
+        final int[] brokenTotal = {0};
         new BukkitRunnable() {
             int step = 1;
             final int totalSteps = 10;
@@ -692,6 +810,10 @@ public final class SkillEffects {
                     spawnFx(world, pt, particle, dust, 2, 0.06, 0.12, 0.06, 0.01);
                     if (i % 3 == 0) {
                         world.spawnParticle(Particle.SWEEP_ATTACK, pt, 1, 0, 0, 0, 0);
+                    }
+                    // Kiếm khí chém xẻ địa hình dọc cánh cung (KHÔNG rơi vật phẩm)
+                    if (i % 2 == 0 && brokenTotal[0] < 110) {
+                        brokenTotal[0] += destroyBlocksNoDrop(plugin, caster, pt, 0.9, Math.min(10, 110 - brokenTotal[0]), true);
                     }
                 }
 
@@ -807,6 +929,9 @@ public final class SkillEffects {
                 if (lightningStrike) {
                     world.strikeLightningEffect(strikeLoc);
                 }
+                if (damage >= 9.0) {
+                    destroyBlocksNoDrop(plugin, caster, strikeLoc, 2.5, 52, false);
+                }
                 for (Entity e : world.getNearbyEntities(strikeLoc, 4.2, 4.5, 4.2)) {
                     if (e instanceof LivingEntity target && !target.equals(caster)) {
                         target.setNoDamageTicks(0);
@@ -901,6 +1026,7 @@ public final class SkillEffects {
                         spawnRing(world, impact, radius * 0.65, 24, trailParticle, null);
                         spawnRing(world, impact, radius, 34, Particle.FLAME, null);
                         world.playSound(impact, Sound.ENTITY_GENERIC_EXPLODE, 1.3f, 0.72f);
+                        destroyBlocksNoDrop(plugin, caster, impact, Math.min(5.0, Math.max(2.8, radius * 0.56)), 165, false);
                         for (Entity e : world.getNearbyEntities(impact, radius, radius, radius)) {
                             if (e instanceof LivingEntity target && !target.equals(caster)) {
                                 dealSkillDamage(plugin, caster, profile, target, damage, 1.05,

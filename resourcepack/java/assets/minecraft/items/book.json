@@ -1,0 +1,83 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:custom_model_data",
+    "index": 0,
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "minecraft:item/book"
+    },
+    "entries": [
+      {
+        "threshold": 1077,
+        "model": {
+          "type": "minecraft:model",
+          "model": "onepiece:item/fruit_buku_buku"
+        }
+      },
+      {
+        "threshold": 1078,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/book"
+        }
+      },
+      {
+        "threshold": 2422,
+        "model": {
+          "type": "minecraft:model",
+          "model": "onepiece:item/skill_buku_book_flight"
+        }
+      },
+      {
+        "threshold": 2423,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/book"
+        }
+      },
+      {
+        "threshold": 2425,
+        "model": {
+          "type": "minecraft:model",
+          "model": "onepiece:item/skill_buku_book_world"
+        }
+      },
+      {
+        "threshold": 2426,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/book"
+        }
+      },
+      {
+        "threshold": 2569,
+        "model": {
+          "type": "minecraft:model",
+          "model": "onepiece:item/skill_maki_bunshin"
+        }
+      },
+      {
+        "threshold": 2570,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/book"
+        }
+      },
+      {
+        "threshold": 3100,
+        "model": {
+          "type": "minecraft:model",
+          "model": "onepiece:item/encyclopedia_book"
+        }
+      },
+      {
+        "threshold": 3101,
+        "model": {
+          "type": "minecraft:model",
+          "model": "minecraft:item/book"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "OnePieceFruits PE Pack",
+    "description": "One Piece Resource Pack 16x16 Vanilla (870 vật phẩm: 141 Trái, 711 Chiêu, 10 Chủng Tộc, Haki, Vũ Khí, Sách & Đá Biển) cho GeyserMC",
+    "uuid": "8b2c4e10-7a11-4d8e-9b52-202626300001",
+    "version": [
+      2,
+      1,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "8b2c4e10-7a11-4d8e-9b52-202626300002",
+      "version": [
+        2,
+        1,
+        0
+      ]
+    }
+  ]
+}

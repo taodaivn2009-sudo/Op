@@ -16,16 +16,20 @@ interface EncyclopediaViewProps {
 
 type CodexFilter = 'ALL' | 'PLAYABLE' | FruitCategory;
 
+const countCat = (cat: FruitCategory) => ENCYCLOPEDIA_FRUITS.filter((e) => e.category === cat).length;
+const TOTAL_SKILLS_COUNT = PLAYABLE_FRUITS.reduce((sum, f) => sum + (f.playable?.skills.length ?? 0), 0);
+const TOTAL_ZOAN_COUNT = countCat('ZOAN_NORMAL') + countCat('ZOAN_ANCIENT') + countCat('ZOAN_MYTHICAL');
+
 const FILTER_OPTIONS: Array<{ id: CodexFilter; label: string }> = [
-  { id: 'PLAYABLE', label: '32 Trái Chơi Được' },
-  { id: 'ALL', label: 'Tất cả (126)' },
-  { id: 'LOGIA', label: 'Logia (13)' },
-  { id: 'ZOAN_NORMAL', label: 'Zoan Thường (19)' },
-  { id: 'ZOAN_ANCIENT', label: 'Zoan Cổ Đại (9)' },
-  { id: 'ZOAN_MYTHICAL', label: 'Zoan Thần Thoại (9)' },
-  { id: 'PARAMECIA', label: 'Paramecia (70)' },
-  { id: 'ARTIFICIAL', label: 'Nhân Tạo (2)' },
-  { id: 'MOVIE', label: 'Movie (4)' },
+  { id: 'PLAYABLE', label: `${PLAYABLE_FRUITS.length} Trái Chơi Được` },
+  { id: 'ALL', label: `Tất cả (${ENCYCLOPEDIA_FRUITS.length})` },
+  { id: 'LOGIA', label: `Logia (${countCat('LOGIA')})` },
+  { id: 'ZOAN_NORMAL', label: `Zoan Thường (${countCat('ZOAN_NORMAL')})` },
+  { id: 'ZOAN_ANCIENT', label: `Zoan Cổ Đại (${countCat('ZOAN_ANCIENT')})` },
+  { id: 'ZOAN_MYTHICAL', label: `Zoan Thần Thoại (${countCat('ZOAN_MYTHICAL')})` },
+  { id: 'PARAMECIA', label: `Paramecia (${countCat('PARAMECIA')})` },
+  { id: 'ARTIFICIAL', label: `Nhân Tạo (${countCat('ARTIFICIAL')})` },
+  { id: 'MOVIE', label: `Movie (${countCat('MOVIE')})` },
 ];
 
 export function EncyclopediaView({ config, onJumpToCode }: EncyclopediaViewProps) {
@@ -70,20 +74,20 @@ export function EncyclopediaView({ config, onJumpToCode }: EncyclopediaViewProps
             Bách Khoa Trái Ác Quỷ One Piece
           </h1>
           <p className="mt-1 text-sm text-slate-400">
-            Toàn bộ 126 Trái Ác Quỷ trích xuất từ tài liệu PDF đính kèm — tích hợp sẵn trong lệnh <code className="text-amber-300">/fruit book</code> và Item Sách Tra Cứu trên cả PC &amp; PE.
+            Trọn bộ {ENCYCLOPEDIA_FRUITS.length} Trái Ác Quỷ trích xuất từ tài liệu PDF đính kèm (100% chơi được với {TOTAL_SKILLS_COUNT} chiêu thức riêng) — tích hợp sẵn trong lệnh <code className="text-amber-300">/fruit book</code> và Item Sách Tra Cứu trên cả PC &amp; PE.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 tabular-nums">
           <span>
-            <strong className="font-semibold text-amber-400">{PLAYABLE_FRUITS.length}</strong> trái chơi được
+            <strong className="font-semibold text-amber-400">{PLAYABLE_FRUITS.length}/{ENCYCLOPEDIA_FRUITS.length}</strong> trái chơi được
           </span>
           <span aria-hidden="true" className="text-slate-700">·</span>
           <span>
-            <strong className="font-semibold text-slate-100">{ENCYCLOPEDIA_FRUITS.length}</strong> mục Bách Khoa
+            <strong className="font-semibold text-slate-100">{TOTAL_SKILLS_COUNT}</strong> chiêu thức (≥5/trái)
           </span>
           <span aria-hidden="true" className="text-slate-700">·</span>
-          <span>10 Logia / 10 Zoan / 12 Paramecia</span>
+          <span>{countCat('LOGIA')} Logia / {TOTAL_ZOAN_COUNT} Zoan / {countCat('PARAMECIA')} Paramecia / {countCat('ARTIFICIAL') + countCat('MOVIE')} Khác</span>
         </div>
       </div>
 

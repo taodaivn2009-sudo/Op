@@ -247,7 +247,8 @@ public final class WorldLootListener implements Listener {
         // 3. Rơi Trái Ác Quỷ, Cuộn Haki Bá Vương, Tinh Chất Đá Biển & Tiền Truy Nã từ Boss / Quái Biển / PvP
         if (type == EntityType.WITHER) {
             if (rng.nextDouble() < plugin.getConfig().getDouble("world-loot.boss-drops.wither-fruit-chance", 0.35)) {
-                event.getDrops().add(itemFactory.createPhysicalFruitItem(fruitManager.getWeightedRandomFruit()));
+                DevilFruit dropFruit = fruitManager.getWeightedRandomFruit();
+                if (dropFruit != null) event.getDrops().add(itemFactory.createPhysicalFruitItem(dropFruit));
             }
             if (rng.nextDouble() < plugin.getConfig().getDouble("world-loot.boss-drops.wither-conqueror-chance", 0.25)) {
                 event.getDrops().add(itemFactory.createConquerorScrollItem());
@@ -256,7 +257,8 @@ public final class WorldLootListener implements Listener {
             progressionManager.awardBounty(killer, profile, reward, "Hạ gục Boss Wither");
         } else if (type == EntityType.WARDEN) {
             if (rng.nextDouble() < plugin.getConfig().getDouble("world-loot.boss-drops.warden-fruit-chance", 0.35)) {
-                event.getDrops().add(itemFactory.createPhysicalFruitItem(fruitManager.getWeightedRandomFruit()));
+                DevilFruit dropFruit = fruitManager.getWeightedRandomFruit();
+                if (dropFruit != null) event.getDrops().add(itemFactory.createPhysicalFruitItem(dropFruit));
             }
             if (rng.nextDouble() < plugin.getConfig().getDouble("world-loot.boss-drops.warden-conqueror-chance", 0.30)) {
                 event.getDrops().add(itemFactory.createConquerorScrollItem());
@@ -265,7 +267,8 @@ public final class WorldLootListener implements Listener {
             progressionManager.awardBounty(killer, profile, reward, "Hạ gục Boss Warden");
         } else if (type == EntityType.ELDER_GUARDIAN) {
             if (rng.nextDouble() < plugin.getConfig().getDouble("world-loot.boss-drops.elder-guardian-fruit-chance", 0.25)) {
-                event.getDrops().add(itemFactory.createPhysicalFruitItem(fruitManager.getWeightedRandomFruit()));
+                DevilFruit dropFruit = fruitManager.getWeightedRandomFruit();
+                if (dropFruit != null) event.getDrops().add(itemFactory.createPhysicalFruitItem(dropFruit));
             }
             if (rng.nextDouble() < plugin.getConfig().getDouble("world-loot.boss-drops.elder-guardian-conqueror-chance", 0.15)) {
                 event.getDrops().add(itemFactory.createConquerorScrollItem());
@@ -330,7 +333,8 @@ public final class WorldLootListener implements Listener {
                     event.getDrops().add(itemFactory.createLeadBulletItem(rng.nextInt(2, 5)));
                 }
                 if (rng.nextDouble() < 0.18) {
-                    event.getDrops().add(itemFactory.createPhysicalFruitItem(fruitManager.getWeightedRandomFruit()));
+                    DevilFruit dropFruit = fruitManager.getWeightedRandomFruit();
+                    if (dropFruit != null) event.getDrops().add(itemFactory.createPhysicalFruitItem(dropFruit));
                 }
                 if (rng.nextDouble() < 0.20) {
                     event.getDrops().add(itemFactory.createSeaPrismEssenceItem());
@@ -371,7 +375,8 @@ public final class WorldLootListener implements Listener {
                     event.getDrops().add(itemFactory.createSeaPrismEssenceItem());
                 }
                 if (rng.nextDouble() < 0.15) {
-                    event.getDrops().add(itemFactory.createPhysicalFruitItem(fruitManager.getWeightedRandomFruit()));
+                    DevilFruit dropFruit = fruitManager.getWeightedRandomFruit();
+                    if (dropFruit != null) event.getDrops().add(itemFactory.createPhysicalFruitItem(dropFruit));
                 }
             }
             default -> {
@@ -398,7 +403,9 @@ public final class WorldLootListener implements Listener {
         double chance = plugin.getConfig().getDouble("world-loot.structure-chest-fruit-chance", 0.08);
         if (ThreadLocalRandom.current().nextDouble() < chance) {
             DevilFruit fruit = fruitManager.getWeightedRandomFruit();
-            event.getLoot().add(itemFactory.createPhysicalFruitItem(fruit));
+            if (fruit != null) {
+                event.getLoot().add(itemFactory.createPhysicalFruitItem(fruit));
+            }
         }
     }
 
