@@ -231,6 +231,15 @@ test('all 216 Java 26.3, Bedrock PE & Geyser textures use safe 2D flat base item
   }
   assert.equal(mappedNames.size, 216);
 
+  // Verify Java 26.3 pack.mcmeta uses clean modern min_format/max_format without deprecated supported_formats
+  const packMcmetaRaw = bundle.javaPackFiles.find((f) => f.relativePath === 'pack.mcmeta')?.content;
+  assert.ok(packMcmetaRaw);
+  const packMcmeta = JSON.parse(String(packMcmetaRaw));
+  assert.deepEqual(packMcmeta.pack.min_format, [65, 0]);
+  assert.deepEqual(packMcmeta.pack.max_format, [199, 0]);
+  assert.equal('supported_formats' in packMcmeta.pack, false, 'pack.mcmeta must not include deprecated supported_formats on 1.21.9+/26.3');
+  assert.equal('pack_format' in packMcmeta.pack, false, 'pack.mcmeta must not include conflicting legacy pack_format when min_format >= 65');
+
   // Verify all texture-related Java files on disk match generated project byte-for-byte
   const generatedFiles = buildFullProject(config);
   const byPath = new Map(generatedFiles.map((f) => [f.path, f.content]));
@@ -238,6 +247,7 @@ test('all 216 Java 26.3, Bedrock PE & Geyser textures use safe 2D flat base item
     'src/main/java/com/onepiece/fruits/OnePiecePlugin.java',
     'src/main/java/com/onepiece/fruits/manager/ItemFactory.java',
     'src/main/java/com/onepiece/fruits/manager/ResourcePackManager.java',
+    'src/main/java/com/onepiece/fruits/command/AdminCommand.java',
     'src/main/java/com/onepiece/fruits/book/EncyclopediaGUI.java',
     'src/main/java/com/onepiece/fruits/fruit/LogiaFruits.java',
     'src/main/java/com/onepiece/fruits/fruit/ZoanFruits.java',
@@ -257,9 +267,22 @@ test('all 216 Java 26.3, Bedrock PE & Geyser textures use safe 2D flat base item
 
   const pluginMain = byPath.get('src/main/java/com/onepiece/fruits/OnePiecePlugin.java')!;
   assert.equal(pluginMain.includes('copyDefaults(true)'), true);
+  assert.equal(pluginMain.includes('resourcePackManager.shutdown()'), true);
+
+  const rpMgr = byPath.get('src/main/java/com/onepiece/fruits/manager/ResourcePackManager.java')!;
+  assert.equal(rpMgr.includes('java.pack.mirrors'), true);
+  assert.equal(rpMgr.includes('tryNextMirrorOrFail'), true);
+  assert.equal(rpMgr.includes('isValidZip'), true);
+  assert.equal(rpMgr.includes('HttpServer'), true);
 
   const encGui = byPath.get('src/main/java/com/onepiece/fruits/book/EncyclopediaGUI.java')!;
   assert.equal(encGui.includes('applyFruitModel'), true);
+
+  const diskWorkflow = fs.readFileSync(path.resolve(process.cwd(), '.github/workflows/build-jar.yml'), 'utf8');
+  assert.equal(diskWorkflow.includes('pack-cdn'), true, 'build-jar.yml must publish zero-redirect pack-cdn mirror');
+  assert.equal(diskWorkflow.includes('raw.githubusercontent.com'), true, 'build-jar.yml must include raw.githubusercontent.com mirror');
+  assert.equal(diskWorkflow.includes('cdn.jsdelivr.net'), true, 'build-jar.yml must include jsDelivr CDN mirror');
+  assert.equal(diskWorkflow.includes('java.pack.mirrors='), true, 'build-jar.yml must embed java.pack.mirrors into pack-meta.properties');
 });
 
 

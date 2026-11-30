@@ -148,6 +148,9 @@ public final class OnePiecePlugin extends JavaPlugin {
         if (scoreboardManager != null) {
             scoreboardManager.cleanupAll();
         }
+        if (resourcePackManager != null) {
+            resourcePackManager.shutdown();
+        }
         if (raceManager != null) {
             raceManager.saveAllOnlineProgressBlocking();
         }

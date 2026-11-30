@@ -28,6 +28,10 @@ async function main() {
   const javaBytes = await javaZip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
   const javaPackPath = path.join(outDir, 'onepiece-java-26.3-pack.zip');
   fs.writeFileSync(javaPackPath, javaBytes);
+  const bundledJavaPackPath = path.join(bundleDir, 'onepiece-java-26.3-pack.zip');
+  if (path.resolve(javaPackPath) !== path.resolve(bundledJavaPackPath)) {
+    fs.writeFileSync(bundledJavaPackPath, javaBytes);
+  }
 
   const peZip = new JSZip();
   for (const entry of bundle.bedrockPackFiles) {

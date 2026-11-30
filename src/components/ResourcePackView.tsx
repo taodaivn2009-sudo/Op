@@ -151,7 +151,7 @@ export function ResourcePackView({ config, onNotify }: ResourcePackViewProps) {
                   </h2>
                 </div>
                 <p className="mt-1 text-xs text-slate-400 tabular-nums">
-                  {bundle.javaPackFiles.length} tệp · pack_format 64 (hỗ trợ 1.21.4 – 26.3) · {bundle.materialCount} định tuyến range_dispatch &amp; item_model
+                  {bundle.javaPackFiles.length} tệp · min_format 65–199 (chuẩn 1.21.9 – 26.3+) · {bundle.materialCount} định tuyến range_dispatch &amp; item_model
                 </p>
                 <p className="mt-2 text-xs text-slate-300 leading-relaxed">
                   Chép file <code className="text-amber-300">.zip</code> vào thư mục <code className="text-slate-200">.minecraft/resourcepacks/</code> hoặc gán link tải từ GitHub Releases vào <code className="text-slate-200">resource-pack=</code> trong <code className="text-slate-200">server.properties</code>.

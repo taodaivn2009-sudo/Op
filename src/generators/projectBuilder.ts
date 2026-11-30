@@ -37,6 +37,7 @@ export async function downloadProjectAsZip(config: PluginConfig, files: ProjectF
   }
   const javaPackBytes = await javaZip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
   zip.file('packs/onepiece-java-26.3-pack.zip', javaPackBytes);
+  zip.file('src/main/resources/bundled-packs/onepiece-java-26.3-pack.zip', javaPackBytes);
 
   const peZip = new JSZip();
   for (const entry of bundle.bedrockPackFiles) {

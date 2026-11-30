@@ -64,12 +64,15 @@ jobs:
 
       - name: Prepare Resource Packs & Embed Auto-Load Metadata into JAR
         id: build_packs
+        env:
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           PACK_DIR="${RUNNER_TEMP}/onepiece-packs"
           rm -rf "$PACK_DIR"
           mkdir -p "$PACK_DIR" src/main/resources/bundled-packs
 
+          RELEASE_TAG="build-${{ github.run_number }}-${{ github.run_attempt }}"
           JAVA_PACK_NAME="onepiece-java-26.3-pack.zip"
           JAVA_PACK_PATH="${PACK_DIR}/${JAVA_PACK_NAME}"
           PE_PACK_NAME="onepiece-pe-bedrock-pack.mcpack"
@@ -82,6 +85,7 @@ jobs:
             npx tsx scripts/generate-packs.ts --out-dir "$PACK_DIR" --bundle-dir "src/main/resources/bundled-packs"
           elif [ -f "packs/${JAVA_PACK_NAME}" ] && [ -f "src/main/resources/bundled-packs/${PE_PACK_NAME}" ] && [ -f "src/main/resources/bundled-packs/onepiece_mappings.json" ]; then
             cp "packs/${JAVA_PACK_NAME}" "$JAVA_PACK_PATH"
+            cp "packs/${JAVA_PACK_NAME}" "src/main/resources/bundled-packs/${JAVA_PACK_NAME}"
             cp "src/main/resources/bundled-packs/${PE_PACK_NAME}" "$PE_PACK_PATH"
             cp "src/main/resources/bundled-packs/onepiece_mappings.json" "$GEYSER_MAP_PATH"
           else
@@ -89,22 +93,61 @@ jobs:
             exit 1
           fi
 
+          cp "$JAVA_PACK_PATH" "src/main/resources/bundled-packs/${JAVA_PACK_NAME}"
+
           JAVA_PACK_SHA1=$(sha1sum "$JAVA_PACK_PATH" | awk '{print $1}')
           PE_PACK_SHA1=$(sha1sum "$PE_PACK_PATH" | awk '{print $1}')
           GEYSER_MAP_SHA1=$(sha1sum "$GEYSER_MAP_PATH" | awk '{print $1}')
 
-          JAVA_FIXED_URL="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/${JAVA_PACK_NAME}"
+          # Publish zero-redirect static CDN mirror on orphan branch 'pack-cdn' (does not touch main/master)
+          CDN_COMMIT_SHA=""
+          CDN_TMP="${RUNNER_TEMP}/pack-cdn-repo"
+          rm -rf "$CDN_TMP"
+          mkdir -p "$CDN_TMP"
+          cp "$JAVA_PACK_PATH" "${CDN_TMP}/${JAVA_PACK_NAME}"
+          if (
+            cd "$CDN_TMP"
+            git init -q -b pack-cdn
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "${JAVA_PACK_NAME}"
+            git commit -q -m "Publish Java resource pack for ${RELEASE_TAG} (${JAVA_PACK_SHA1})"
+            git push -q --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" pack-cdn:refs/heads/pack-cdn
+          ); then
+            CDN_COMMIT_SHA=$(git -C "$CDN_TMP" rev-parse HEAD)
+            echo "Published zero-redirect pack-cdn mirror at commit: ${CDN_COMMIT_SHA}"
+          else
+            echo "::warning::Could not push pack-cdn mirror branch; falling back to GitHub Releases URLs."
+          fi
+
+          TAG_RELEASE_URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/${JAVA_PACK_NAME}"
+          LATEST_RELEASE_URL="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/${JAVA_PACK_NAME}"
+
+          if [ -n "$CDN_COMMIT_SHA" ]; then
+            RAW_CDN_URL="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${CDN_COMMIT_SHA}/${JAVA_PACK_NAME}"
+            JSDELIVR_CDN_URL="https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${CDN_COMMIT_SHA}/${JAVA_PACK_NAME}"
+            JAVA_PRIMARY_URL="${RAW_CDN_URL}"
+            JAVA_MIRRORS="${RAW_CDN_URL},${JSDELIVR_CDN_URL},${TAG_RELEASE_URL},${LATEST_RELEASE_URL}"
+          else
+            JAVA_PRIMARY_URL="${TAG_RELEASE_URL}"
+            JAVA_MIRRORS="${TAG_RELEASE_URL},${LATEST_RELEASE_URL}"
+          fi
+
           cat > src/main/resources/bundled-packs/pack-meta.properties <<EOF
-          java.pack.url=${JAVA_FIXED_URL}
+          java.pack.url=${JAVA_PRIMARY_URL}
+          java.pack.mirrors=${JAVA_MIRRORS}
           java.pack.sha1=${JAVA_PACK_SHA1}
+          java.pack.tag=${RELEASE_TAG}
           bedrock.pack.sha1=${PE_PACK_SHA1}
           geyser.mapping.sha1=${GEYSER_MAP_SHA1}
           EOF
 
-          echo "Java Pack URL : ${JAVA_FIXED_URL}"
-          echo "Java Pack SHA1: ${JAVA_PACK_SHA1}"
-          echo "PE Pack SHA1  : ${PE_PACK_SHA1}"
+          echo "Java Primary URL : ${JAVA_PRIMARY_URL}"
+          echo "Java Mirrors     : ${JAVA_MIRRORS}"
+          echo "Java Pack SHA1   : ${JAVA_PACK_SHA1}"
+          echo "PE Pack SHA1     : ${PE_PACK_SHA1}"
 
+          echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
           echo "java_pack_path=$JAVA_PACK_PATH" >> "$GITHUB_OUTPUT"
           echo "java_pack_name=$JAVA_PACK_NAME" >> "$GITHUB_OUTPUT"
           echo "java_pack_sha1=$JAVA_PACK_SHA1" >> "$GITHUB_OUTPUT"
@@ -210,7 +253,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          TAG="build-${{ github.run_number }}-${{ github.run_attempt }}"
+          TAG="${{ steps.build_packs.outputs.release_tag }}"
           TITLE="Plugin & Resource Packs Build #${{ github.run_number }}"
           ASSET_PATH="${{ steps.prepare_asset.outputs.asset_path }}"
           ASSET_NAME="${{ steps.prepare_asset.outputs.asset_name }}"

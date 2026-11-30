@@ -16,14 +16,19 @@ resource-pack:
   enabled: true
   # false: Vẫn cho PC vào chơi nếu bấm từ chối (gõ /pack để tải lại). true: Bắt buộc tải pack mới cho vào chơi.
   required: false
-  join-delay-ticks: 20
-  # Để trống để tự dùng link cố định + SHA-1 mới nhất từ GitHub Releases đã nhúng sẵn trong file .jar
+  join-delay-ticks: 60
+  # Để trống để tự dùng các mirror tốc độ cao (raw.githubusercontent, jsDelivr, GitHub Releases) + tự xác thực SHA-1
   java-url: ""
   java-sha1: ""
   prompt-message: "Tải gói tài nguyên OnePieceFruits (216 hình ảnh Trái Ác Quỷ, Chiêu, Chủng Tộc, Vũ Khí & Haki 16x16)?"
   kick-message: "Server yêu cầu bật gói tài nguyên OnePieceFruits! Hãy bật 'Server Resource Packs: Enabled' rồi vào lại."
   # Tự động giải nén gói PE (.mcpack) và mapping vào plugins/Geyser-Spigot khi server khởi động
   auto-sync-geyser: true
+  # Tùy chọn: Bật máy chủ HTTP nội bộ tự phát gói Java Pack nhúng trong .jar (dùng cho repo private / LAN / mạng chặn GitHub)
+  local-http:
+    enabled: false
+    port: 25580
+    public-host: ""
 
 # Bảng chỉ số & đếm ngược hồi chiêu ở cạnh phải màn hình (Sidebar Scoreboard cho PC & PE)
 sidebar:

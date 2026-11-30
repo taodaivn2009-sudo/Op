@@ -88,11 +88,9 @@ export function buildResourcePackBundle(config: PluginConfig): FullResourcePackB
     content: JSON.stringify(
       {
         pack: {
-          pack_format: 64,
-          min_format: [46, 0],
-          max_format: [99, 0],
-          supported_formats: { min_inclusive: 46, max_inclusive: 99 },
           description: `${config.pluginName} Java 26.3 Pack (${assets.length} Pixel Art 16x16 Items)`,
+          min_format: [65, 0],
+          max_format: [199, 0],
         },
       },
       null,

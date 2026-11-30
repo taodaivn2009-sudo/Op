@@ -111,12 +111,15 @@ ${workflowResolveBlock}
 
       - name: Package Resource Packs & Embed Auto-Load Metadata into JAR
         id: build_packs
+        env:
+          GH_TOKEN: \${{ github.token }}
         shell: bash
         run: |
           PACK_DIR="\${RUNNER_TEMP}/onepiece-packs"
           rm -rf "$PACK_DIR"
           mkdir -p "$PACK_DIR" src/main/resources/bundled-packs
 
+          RELEASE_TAG="paper-jar-build-\${GITHUB_RUN_NUMBER}-\${GITHUB_RUN_ATTEMPT}"
           JAVA_PACK_NAME="onepiece-java-26.3-pack.zip"
           JAVA_PACK_PATH="\${PACK_DIR}/\${JAVA_PACK_NAME}"
           PE_PACK_NAME="onepiece-pe-bedrock-pack.mcpack"
@@ -125,12 +128,14 @@ ${workflowResolveBlock}
 
           if [ -f "packs/\${JAVA_PACK_NAME}" ] && [ -f "src/main/resources/bundled-packs/\${PE_PACK_NAME}" ]; then
             cp "packs/\${JAVA_PACK_NAME}" "$JAVA_PACK_PATH"
+            cp "packs/\${JAVA_PACK_NAME}" "src/main/resources/bundled-packs/\${JAVA_PACK_NAME}"
             cp "src/main/resources/bundled-packs/\${PE_PACK_NAME}" "$PE_PACK_PATH"
             cp "src/main/resources/bundled-packs/onepiece_mappings.json" "$GEYSER_MAP_PATH"
           else
             (cd resourcepack/java && zip -rq "$JAVA_PACK_PATH" .)
             (cd resourcepack/bedrock && zip -rq "$PE_PACK_PATH" .)
             cp resourcepack/geyser/custom_mappings/onepiece_mappings.json "$GEYSER_MAP_PATH"
+            cp "$JAVA_PACK_PATH" "src/main/resources/bundled-packs/\${JAVA_PACK_NAME}"
             cp "$PE_PACK_PATH" "src/main/resources/bundled-packs/\${PE_PACK_NAME}"
             cp "$GEYSER_MAP_PATH" "src/main/resources/bundled-packs/onepiece_mappings.json"
           fi
@@ -139,14 +144,46 @@ ${workflowResolveBlock}
           PE_PACK_SHA1=$(sha1sum "$PE_PACK_PATH" | awk '{print $1}')
           GEYSER_MAP_SHA1=$(sha1sum "$GEYSER_MAP_PATH" | awk '{print $1}')
 
-          JAVA_FIXED_URL="https://github.com/\${GITHUB_REPOSITORY}/releases/latest/download/\${JAVA_PACK_NAME}"
+          CDN_COMMIT_SHA=""
+          CDN_TMP="\${RUNNER_TEMP}/pack-cdn-repo"
+          rm -rf "$CDN_TMP"
+          mkdir -p "$CDN_TMP"
+          cp "$JAVA_PACK_PATH" "\${CDN_TMP}/\${JAVA_PACK_NAME}"
+          if (
+            cd "$CDN_TMP"
+            git init -q -b pack-cdn
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "\${JAVA_PACK_NAME}"
+            git commit -q -m "Publish Java resource pack for \${RELEASE_TAG} (\${JAVA_PACK_SHA1})"
+            git push -q --force "https://x-access-token:\${GH_TOKEN}@github.com/\${GITHUB_REPOSITORY}.git" pack-cdn:refs/heads/pack-cdn
+          ); then
+            CDN_COMMIT_SHA=$(git -C "$CDN_TMP" rev-parse HEAD)
+          fi
+
+          TAG_RELEASE_URL="https://github.com/\${GITHUB_REPOSITORY}/releases/download/\${RELEASE_TAG}/\${JAVA_PACK_NAME}"
+          LATEST_RELEASE_URL="https://github.com/\${GITHUB_REPOSITORY}/releases/latest/download/\${JAVA_PACK_NAME}"
+
+          if [ -n "$CDN_COMMIT_SHA" ]; then
+            RAW_CDN_URL="https://raw.githubusercontent.com/\${GITHUB_REPOSITORY}/\${CDN_COMMIT_SHA}/\${JAVA_PACK_NAME}"
+            JSDELIVR_CDN_URL="https://cdn.jsdelivr.net/gh/\${GITHUB_REPOSITORY}@\${CDN_COMMIT_SHA}/\${JAVA_PACK_NAME}"
+            JAVA_PRIMARY_URL="\${RAW_CDN_URL}"
+            JAVA_MIRRORS="\${RAW_CDN_URL},\${JSDELIVR_CDN_URL},\${TAG_RELEASE_URL},\${LATEST_RELEASE_URL}"
+          else
+            JAVA_PRIMARY_URL="\${TAG_RELEASE_URL}"
+            JAVA_MIRRORS="\${TAG_RELEASE_URL},\${LATEST_RELEASE_URL}"
+          fi
+
           cat > src/main/resources/bundled-packs/pack-meta.properties <<EOF
-          java.pack.url=\${JAVA_FIXED_URL}
+          java.pack.url=\${JAVA_PRIMARY_URL}
+          java.pack.mirrors=\${JAVA_MIRRORS}
           java.pack.sha1=\${JAVA_PACK_SHA1}
+          java.pack.tag=\${RELEASE_TAG}
           bedrock.pack.sha1=\${PE_PACK_SHA1}
           geyser.mapping.sha1=\${GEYSER_MAP_SHA1}
           EOF
 
+          echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
           echo "java_pack_path=$JAVA_PACK_PATH" >> "$GITHUB_OUTPUT"
           echo "java_pack_name=$JAVA_PACK_NAME" >> "$GITHUB_OUTPUT"
           echo "java_pack_sha1=$JAVA_PACK_SHA1" >> "$GITHUB_OUTPUT"
@@ -649,14 +686,19 @@ resource-pack:
   enabled: true
   # false: Vẫn cho PC vào chơi nếu bấm từ chối (gõ /pack để tải lại). true: Bắt buộc tải pack mới cho vào chơi.
   required: false
-  join-delay-ticks: 20
-  # Để trống để tự dùng link cố định + SHA-1 mới nhất từ GitHub Releases đã nhúng sẵn trong file .jar
+  join-delay-ticks: 60
+  # Để trống để tự dùng các mirror tốc độ cao (raw.githubusercontent, jsDelivr, GitHub Releases) + tự xác thực SHA-1
   java-url: ""
   java-sha1: ""
   prompt-message: "Tải gói tài nguyên OnePieceFruits (216 hình ảnh Trái Ác Quỷ, Chiêu, Chủng Tộc, Vũ Khí & Haki 16x16)?"
   kick-message: "Server yêu cầu bật gói tài nguyên OnePieceFruits! Hãy bật 'Server Resource Packs: Enabled' rồi vào lại."
   # Tự động giải nén gói PE (.mcpack) và mapping vào plugins/Geyser-Spigot khi server khởi động
   auto-sync-geyser: true
+  # Tùy chọn: Bật máy chủ HTTP nội bộ tự phát gói Java Pack nhúng trong .jar (dùng cho repo private / LAN / mạng chặn GitHub)
+  local-http:
+    enabled: false
+    port: 25580
+    public-host: ""
 
 # Bảng chỉ số & đếm ngược hồi chiêu ở cạnh phải màn hình (Sidebar Scoreboard cho PC & PE)
 sidebar:
@@ -996,6 +1038,9 @@ public final class OnePiecePlugin extends JavaPlugin {
         }
         if (scoreboardManager != null) {
             scoreboardManager.cleanupAll();
+        }
+        if (resourcePackManager != null) {
+            resourcePackManager.shutdown();
         }
         if (raceManager != null) {
             raceManager.saveAllOnlineProgressBlocking();

@@ -544,6 +544,8 @@ public final class AdminCommand implements CommandExecutor, TabCompleter {
                         .append(Component.text(" | Bắt buộc: " + (resourcePackManager.isRequired() ? "CÓ" : "KHÔNG"), NamedTextColor.YELLOW)));
                 sender.sendMessage(Component.text("• URL Java Pack: ", NamedTextColor.GRAY)
                         .append(Component.text(url.isEmpty() ? "(Chưa có — build bằng GitHub Actions hoặc đặt trong config.yml)" : url, NamedTextColor.AQUA)));
+                sender.sendMessage(Component.text("• Trạng thái Mirror: ", NamedTextColor.GRAY)
+                        .append(Component.text(resourcePackManager.getActiveMirrorSummary(), NamedTextColor.GREEN)));
                 sender.sendMessage(Component.text("• SHA-1 Java Pack: ", NamedTextColor.GRAY)
                         .append(Component.text(sha1.isEmpty() ? "(Tự tính khi gửi)" : sha1, NamedTextColor.WHITE)));
                 sender.sendMessage(Component.text("• Geyser PE Auto-Sync: ", NamedTextColor.GRAY)
